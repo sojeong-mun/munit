@@ -1,0 +1,34 @@
+# --- 자격증명: 저장소에 절대 커밋 금지 ---
+ghp_*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.env.*
+
+# --- Java / Gradle ---
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+*.class
+*.log
+
+# --- Node / Vite ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
