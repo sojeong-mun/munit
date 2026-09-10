@@ -1,0 +1,41 @@
+# 머닛 (Munit) — 내 소비 연구소
+
+소비 기록·통계에 AI 분석·예측과 예산·챌린지를 결합한 개인 가계부 서비스.
+
+## 저장소 구조
+
+```
+munit/
+├── docs/          기획 산출물 (PRD, 화면 설계서, 컬러 시스템, DB 스키마 설계)
+│   └── db/        데이터 모델·스키마 설계 근거
+├── backend/       Spring Boot 4.1 / Java 21 / PostgreSQL 16  → backend/README.md
+└── frontend/      Vite + React (미착수)
+```
+
+## 브랜치
+
+| 브랜치 | 용도 |
+|---|---|
+| `main` | 릴리스 기준 |
+| `dev` | 통합 브랜치 |
+| `backend` | 백엔드 작업 |
+
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [PRD](docs/prd-munit-20260910.md) | 제품 요구사항, Phase 1~3 범위 |
+| [DB 스키마 설계](docs/db/db-schema-munit-phase1.md) | Phase 1 데이터 모델과 설계 근거 |
+| [컬러 시스템](docs/munit-color-system.md) | 디자인 토큰 |
+| `docs/spec-munit-*.md` | 화면 설계서 8종 |
+
+## Phase 1 진행
+
+- [x] 데이터 모델·스키마 설계 및 마이그레이션 (V1~V3)
+- [x] 인증(가입/로그인/토큰 회전/로그아웃) — Spring Security + JWT
+- [ ] 카테고리·결제수단 CRUD
+- [ ] 지출/수입 기록 CRUD
+- [ ] 고정 지출/수입 규칙 + 자동 생성 스케줄러
+- [ ] 사진·메모 첨부 (S3)
+- [ ] 통계 (일/주/월, 카테고리·결제수단 집계)
+- [ ] 기간 대비 증감
