@@ -56,6 +56,14 @@ function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+/**
+ * 부팅 시 리프레시 쿠키로 세션을 복구한다.
+ * 직접 fetch 하지 말고 이 함수를 쓴다 — BASE_URL 적용과 single-flight 를 함께 물려받아야 한다.
+ */
+export function restoreSession(): Promise<string | null> {
+  return refreshAccessToken();
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   let code = 'UNKNOWN';
   let message = '요청을 처리하지 못했어요';

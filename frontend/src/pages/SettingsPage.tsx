@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { authApi } from '@/features/auth/api';
-import { THEMES, useThemeStore } from '@/stores/themeStore';
+import { THEMES, THEME_LABELS, useThemeStore } from '@/stores/themeStore';
 
 const MENU = [
   { to: '/settings/categories', label: '카테고리 관리' },
@@ -10,14 +10,27 @@ const MENU = [
 ];
 
 export function SettingsPage() {
-  const { data: me } = useQuery({ queryKey: ['me'], queryFn: authApi.me });
+  const { data: me, isPending, isError, refetch } = useQuery({
+    queryKey: ['me'],
+    queryFn: authApi.me,
+  });
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
 
   return (
     <section>
       <h1>설정</h1>
-      <p>{me ? `${me.mascotName}와 함께하는 중` : '불러오는 중…'}</p>
+
+      {isPending && <p role="status">불러오는 중…</p>}
+      {isError && (
+        <p role="alert">
+          내 정보를 불러오지 못했어요{' '}
+          <button type="button" onClick={() => refetch()}>
+            다시 시도
+          </button>
+        </p>
+      )}
+      {me && <p>{`${me.mascotName}와 함께하는 중`}</p>}
 
       <ul>
         {MENU.map(({ to, label }) => (
@@ -28,16 +41,16 @@ export function SettingsPage() {
       </ul>
 
       <h2>테마</h2>
-      <div role="radiogroup" aria-label="테마 선택">
+      {/* radiogroup 역할은 화살표 이동·roving tabindex 를 함께 갖춰야 해서 쓰지 않는다 */}
+      <div className="theme-picker" role="group" aria-label="테마 선택">
         {THEMES.map((value) => (
           <button
             key={value}
             type="button"
-            role="radio"
-            aria-checked={theme === value}
+            aria-pressed={theme === value}
             onClick={() => setTheme(value)}
           >
-            {value}
+            {THEME_LABELS[value]}
           </button>
         ))}
       </div>

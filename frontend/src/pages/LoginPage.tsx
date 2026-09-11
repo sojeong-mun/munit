@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '@/features/auth/api';
 import { ApiError } from '@/lib/apiClient';
 import { useAuthStore } from '@/stores/authStore';
@@ -20,6 +20,10 @@ export function LoginPage() {
   const status = useAuthStore((s) => s.status);
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // ProtectedRoute 가 넘긴 원래 목적지로 돌려보낸다
+  const from = (location.state as { from?: string } | null)?.from ?? '/home';
 
   const {
     register,
@@ -28,7 +32,7 @@ export function LoginPage() {
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   if (status === 'authenticated') {
-    return <Navigate to="/home" replace />;
+    return <Navigate to={from} replace />;
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -39,7 +43,7 @@ export function LoginPage() {
           ? await authApi.login(values.email, values.password)
           : await authApi.signup(values.email, values.password);
       setAccessToken(result.accessToken);
-      navigate('/home', { replace: true });
+      navigate(from, { replace: true });
     } catch (error) {
       setFormError(error instanceof ApiError ? error.message : '잠시 후 다시 시도해주세요');
     }

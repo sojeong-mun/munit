@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#D95845" />
     <title>MUNIT — 내 소비 연구소</title>
+    <script>
+      // 테마를 첫 페인트 전에 적용한다. React 에서 적용하면 배경색이 한 프레임 깜빡인다.
+      // zustand persist 저장 형태는 {state:{theme},version}.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('munit-theme'));
+          var theme = saved && saved.state && saved.state.theme;
+          if (['original', 'sunny', 'celadon', 'sky', 'berry'].indexOf(theme) !== -1) {
+            document.documentElement.dataset.theme = theme;
+          }
+        } catch (e) {
+          // 저장값이 깨졌거나 localStorage 가 막힌 환경. 기본 테마로 둔다.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

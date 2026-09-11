@@ -8,7 +8,7 @@ export function CategoriesPage() {
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const { data: categories, isPending } = useQuery({
+  const { data: categories, isPending, isError, refetch } = useQuery({
     queryKey: ['categories', type],
     queryFn: () => categoryApi.list(type),
   });
@@ -28,14 +28,17 @@ export function CategoriesPage() {
     <section>
       <h1>카테고리 관리</h1>
 
-      <div role="tablist" aria-label="카테고리 유형">
+      {/* tablist 역할은 화살표 이동·tabpanel 연결을 함께 갖춰야 해서 쓰지 않는다 */}
+      <div className="segmented" role="group" aria-label="카테고리 유형">
         {(['EXPENSE', 'INCOME'] as const).map((value) => (
           <button
             key={value}
             type="button"
-            role="tab"
-            aria-selected={type === value}
-            onClick={() => setType(value)}
+            aria-pressed={type === value}
+            onClick={() => {
+              setType(value);
+              setError(null);
+            }}
           >
             {value === 'EXPENSE' ? '지출' : '수입'}
           </button>
@@ -44,6 +47,15 @@ export function CategoriesPage() {
 
       {error && <p role="alert">{error}</p>}
       {isPending && <p role="status">불러오는 중…</p>}
+      {isError && (
+        <p role="alert">
+          목록을 불러오지 못했어요{' '}
+          <button type="button" onClick={() => refetch()}>
+            다시 시도
+          </button>
+        </p>
+      )}
+      {categories?.length === 0 && <p>등록된 카테고리가 없어요. 추가해보세요</p>}
 
       <ul>
         {categories?.map((category) => (

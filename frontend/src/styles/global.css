@@ -108,6 +108,31 @@ button {
   border-radius: 50%;
 }
 
+/* 유형 전환·테마 선택 버튼 그룹. 선택 상태는 aria-pressed 로만 표현한다 */
+.segmented,
+.theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.segmented button,
+.theme-picker button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.segmented button[aria-pressed='true'],
+.theme-picker button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-background);
+  font-weight: 700;
+}
+
 .auth-page {
   max-width: 360px;
   margin: 0 auto;

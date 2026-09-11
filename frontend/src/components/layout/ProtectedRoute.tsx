@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { restoreSession } from '@/lib/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 
 /**
@@ -18,9 +19,8 @@ export function ProtectedRoute() {
     }
     attempted.current = true;
 
-    fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { accessToken: string } | null) => setAccessToken(body?.accessToken ?? null))
+    restoreSession()
+      .then((accessToken) => setAccessToken(accessToken))
       .catch(() => setAccessToken(null));
   }, [status, setAccessToken]);
 
