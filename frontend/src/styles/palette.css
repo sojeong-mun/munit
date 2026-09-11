@@ -1,0 +1,155 @@
+/* Layer 1 — 원시 팔레트. 색 변경은 이 파일만 고친다.
+   -hl = base + 38% white, -shade = base − 18% (munit-logo-system.md §3-2)
+   -strong = base 에 16% 감광을 배경 대비 4.5:1 달성까지 반복 (munit-design-system.md §5-1)
+   --logo-* 는 로고 전용 대비 보정값이라 --brand-* 와 다르다 (munit-logo-system.md §6) */
+
+:root,
+[data-theme='original'] {
+  --brand-1: #D95845;
+  --brand-1-strong: #993E31;
+  --brand-1-hl: #E7978C;
+  --brand-1-shade: #B24839;
+  --brand-2: #E5B34C;
+  --brand-2-strong: #725926;
+  --brand-2-hl: #EFD090;
+  --brand-2-shade: #BC933E;
+  --brand-3: #7F9255;
+  --brand-3-strong: #5A673C;
+  --brand-3-hl: #B0BB96;
+  --brand-3-shade: #687846;
+
+  --base: #F5EDDF;
+  --ink: #24211D;
+  --line: #3C3730;
+  --raised: #F9F4EC;
+  --sunken: #E8E1D3;
+  --tint: #F1D8C9;
+  --muted: #5F5A53;
+  --subtle: #BAB4A9;
+  --hover: #8B3B2F;
+  --press: #7D372C;
+
+  --logo-1: #D95845;
+  --logo-2: #C09640;
+  --logo-3: #7F9255;
+}
+
+[data-theme='sunny'] {
+  --brand-1: #E5B83F;
+  --brand-1-strong: #725C1F;
+  --brand-1-hl: #EFD388;
+  --brand-1-shade: #BC9734;
+  --brand-2: #E87545;
+  --brand-2-strong: #A45331;
+  --brand-2-hl: #F1A98C;
+  --brand-2-shade: #BE6039;
+  --brand-3: #5F784D;
+  --brand-3-strong: #506541;
+  --brand-3-hl: #9CAB91;
+  --brand-3-shade: #4E623F;
+
+  --base: #FFF2D2;
+  --ink: #29251E;
+  --line: #3E3729;
+  --raised: #FFF7E4;
+  --sunken: #F2E6C7;
+  --tint: #FBEABD;
+  --muted: #655E50;
+  --subtle: #C3B9A0;
+  --hover: #69551F;
+  --press: #604F1F;
+
+  --logo-1: #C09B35;
+  --logo-2: #E87545;
+  --logo-3: #5F784D;
+}
+
+[data-theme='celadon'] {
+  --brand-1: #78A978;
+  --brand-1-strong: #476447;
+  --brand-1-hl: #ABCAAB;
+  --brand-1-shade: #628B62;
+  --brand-2: #A34C67;
+  --brand-2-strong: #A34C67;
+  --brand-2-hl: #C690A1;
+  --brand-2-shade: #863E54;
+  --brand-3: #D3A74A;
+  --brand-3-strong: #7D632C;
+  --brand-3-hl: #E4C88F;
+  --brand-3-shade: #AD893D;
+
+  --base: #EEF0DF;
+  --ink: #29302A;
+  --line: #37402F;
+  --raised: #F5F6EC;
+  --sunken: #E2E4D4;
+  --tint: #DDE6D1;
+  --muted: #60665D;
+  --subtle: #B7BAAC;
+  --hover: #435E44;
+  --press: #405840;
+
+  --logo-1: #78A978;
+  --logo-2: #A34C67;
+  --logo-3: #B18C3E;
+}
+
+[data-theme='sky'] {
+  --brand-1: #69ADD0;
+  --brand-1-strong: #3E677B;
+  --brand-1-hl: #A2CCE2;
+  --brand-1-shade: #568EAB;
+  --brand-2: #D85B49;
+  --brand-2-strong: #984034;
+  --brand-2-hl: #E7998E;
+  --brand-2-shade: #B14B3C;
+  --brand-3: #D1A94A;
+  --brand-3-strong: #7C642C;
+  --brand-3-hl: #E2CA8F;
+  --brand-3-shade: #AB8B3D;
+
+  --base: #EEF0E8;
+  --ink: #262827;
+  --line: #2F3A3E;
+  --raised: #F5F6F1;
+  --sunken: #E2E4DC;
+  --tint: #DBE7E5;
+  --muted: #5E605D;
+  --subtle: #B6B8B2;
+  --hover: #3B5F71;
+  --press: #385867;
+
+  --logo-1: #5891AF;
+  --logo-2: #D85B49;
+  --logo-3: #B08E3E;
+}
+
+[data-theme='berry'] {
+  --brand-1: #B94769;
+  --brand-1-strong: #9B3C58;
+  --brand-1-hl: #D48DA2;
+  --brand-1-shade: #983A56;
+  --brand-2: #C69BCA;
+  --brand-2-strong: #755C78;
+  --brand-2-hl: #DCC1DE;
+  --brand-2-shade: #A27FA6;
+  --brand-3: #7B9270;
+  --brand-3-strong: #57674F;
+  --brand-3-hl: #ADBBA6;
+  --brand-3-shade: #65785C;
+
+  --base: #F0E7D9;
+  --ink: #292329;
+  --line: #3B2C36;
+  --raised: #F6F1E8;
+  --sunken: #E4DBCE;
+  --tint: #E8D1C9;
+  --muted: #615A5A;
+  --subtle: #B8B0A8;
+  --hover: #8D3952;
+  --press: #80364D;
+
+  --logo-1: #B94769;
+  --logo-2: #A682AA;
+  --logo-3: #7B9270;
+}
