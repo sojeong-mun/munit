@@ -1,6 +1,9 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
+// jsdom에는 index.html의 lang이 없으므로 axe의 html-has-lang 규칙을 만족시킨다.
+document.documentElement.lang = 'ko';
+
 // jsdom은 matchMedia를 구현하지 않는다. 다음 계획에서 들어올 Skeleton·GlitchNumber의
 // reduced-motion 분기 테스트를 위해 미리 둔다. vi.fn()으로 둬 mockReturnValue로 테스트별 제어가 가능하다
 window.matchMedia = vi.fn(

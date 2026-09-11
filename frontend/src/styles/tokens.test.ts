@@ -183,10 +183,17 @@ function rawDeclaration(token: string): string {
 
 describe('tokens.css — var() 참조 무결성', () => {
   it('tokens.css 의 모든 var() 참조가 실제로 선언돼 있다', () => {
-    const referenced = [...tokensSource.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1]);
+    const referenced = [...tokensSource.matchAll(/var\(\s*(--[a-z0-9-]+)\s*[,)]/g)].map((m) => m[1]);
     const declared = new Set([...Object.keys(palette.original), ...tokenNames]);
     const dangling = [...new Set(referenced)].filter((name) => !declared.has(name));
     expect(dangling).toEqual([]);
+  });
+
+  it('폴백 인수가 있는 var() 참조도 찾는다', () => {
+    // 정규식은 var(--x, y)도 잡아 토큰 누락을 방지한다.
+    const sample = 'a: var(--known); b: var(--unknown-token, 1rem);';
+    const names = [...sample.matchAll(/var\(\s*(--[a-z0-9-]+)\s*[,)]/g)].map((m) => m[1]);
+    expect(names).toEqual(['--known', '--unknown-token']);
   });
 });
 
