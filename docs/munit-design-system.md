@@ -83,14 +83,18 @@ frontend/public/fonts/            Pretendard subset 3종 + MonaS10x12
 
 ### 4-1. 자산
 
+`frontend/public/fonts/` 에 아래 4개만 둔다. 정리 완료(36MB → 964KB).
+
 | 서체 | 파일 | 크기 | 역할 |
 | --- | --- | --- | --- |
 | MonaS10x12 | `MonaS10x12.woff2` | 167KB | 픽셀. 라틴·숫자·기호 전용 |
 | Pretendard | `Pretendard-Regular.subset.woff2` | 267KB | 본문. preload |
-| Pretendard | `Pretendard-SemiBold.subset.woff2` | — | 강조 |
-| Pretendard | `Pretendard-Bold.subset.woff2` | — | 제목 |
+| Pretendard | `Pretendard-SemiBold.subset.woff2` | 269KB | 강조 |
+| Pretendard | `Pretendard-Bold.subset.woff2` | 271KB | 제목 |
 
-**저장소에 넣지 않는 것**: Pretendard의 Thin·ExtraLight·Light·Medium·ExtraBold·Black 6종, 비서브셋 woff/woff2 전체, `PretendardVariable.woff2`(2.0MB), MonaS의 `10`·`12`·`8x12`·`12TextKR/JP/SC/TC/HK` 전체.
+**저장소에서 제외한 것**: Pretendard의 Thin·ExtraLight·Light·Medium·ExtraBold·Black 6종, 비서브셋 woff/woff2 전체, `PretendardVariable.woff2`(2.0MB), MonaS의 `10`·`12`·`8x12`·`12TextKR/JP/SC/TC/HK` 전체. 원본 배포본은 저장소 밖에 보관한다.
+
+라이선스 전문은 `frontend/public/fonts/LICENSE/` 에 동봉하고, 어느 파일에 어느 라이선스가 걸리는지는 `frontend/public/fonts/README.md` 에 정리했다.
 
 가변본 2.0MB를 쓰지 않는 이유: 실제로 쓰는 웨이트가 3종이라 서브셋 3개 합계(≈800KB)가 더 가볍다.
 
@@ -122,12 +126,25 @@ MonaS에서 한글본(`12TextKR`, 799KB)을 쓰지 않는 이유: 픽셀로 표�
 
 ### 4-3. 라이선스
 
-| 서체 | 라이선스 | 근거 |
-| --- | --- | --- |
-| Pretendard | SIL Open Font License 1.1 | 배포본 `pretendard.css` 헤더에 명시. 웹 임베딩 허용 |
-| MonaS | **미확인** | 배포 폴더에 라이선스 파일이 없다 |
+전부 웹 임베딩·상용 서비스 사용이 허용된다. 확인 완료(2026-09-11).
 
-**리스크 R1**: MonaS의 출처·재배포 허용 범위를 서비스 공개 전에 확인해야 한다. 확인 전까지는 사내 개발 환경 사용으로 제한하고, 허용 범위가 불명확하면 대체 픽셀 서체로 교체한다. 교체 시 영향 범위는 `--font-display` 하나이므로 토큰 값만 바꾸면 된다.
+| 서체 | 라이선스 | 권리자 |
+| --- | --- | --- |
+| Pretendard | SIL OFL 1.1, RFN `"Pretendard"` | Kil Hyung-jin (2021) |
+| Mona (MonaS 본체) | SIL OFL 1.1, RFN `"Mona"` | Monad ABXY (2025) |
+| Ark Pixel *(Mona 구성 원본)* | SIL OFL 1.1, RFN `"Ark Pixel"` | TakWolf |
+| k8x12 *(Mona 구성 원본)* | 무제한 허용·상용 가능·무보증 | Num Kadoma |
+| M+ FONTS *(Mona 구성 원본)* | 무제한 허용·상용 가능·무보증 | M+ FONTS PROJECT |
+| Noto Emoji *(Mona 구성 원본)* | SIL OFL 1.1 | Google |
+
+실무상 지켜야 할 조건 두 가지.
+
+**1) 라이선스 전문을 함께 배포한다.** OFL은 폰트 재배포 시 저작권 고지와 라이선스 전문 동봉을 요구하고, **웹으로 서빙하는 것도 재배포에 해당한다.** `frontend/public/fonts/LICENSE/` 6개 파일이 그 역할이며, 폰트 파일만 옮기고 이 폴더를 빼면 위반이다.
+
+**2) MonaS를 서브셋하지 않는다.** RFN 조항 때문에 서브셋·개변하면 파생물이 되어 family name에 `Mona`를 쓸 수 없다. 용량을 줄이려 서브셋을 뜨는 순간 `--font-display`의 family name과 `@font-face`를 새 이름으로 전부 바꿔야 한다. 현재는 원본을 그대로 서빙하므로 해당되지 않는다.
+Pretendard의 `*.subset.woff2`는 **배포처가 직접 만들어 `Pretendard` 이름으로 배포한 공식 서브셋**이라 우리 쪽 파생물이 아니다.
+
+OFL은 "폰트 자체만 따로 판매"만 금지하므로, 앱에 번들해 서비스하는 것은 제약이 없다.
 
 ---
 
@@ -584,7 +601,7 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 
 | # | 내용 | 조치 |
 | --- | --- | --- |
-| R1 | MonaS 라이선스 미확인 (배포 폴더에 라이선스 파일 없음) | 서비스 공개 전 출처·재배포 범위 확인. 불명확하면 대체 픽셀 서체로 교체 — 영향 범위는 `--font-display` 토큰 하나 |
+| ~~R1~~ | ~~MonaS 라이선스 미확인~~ | **해소(2026-09-11)**. 전 구성 요소 재배포·상용·웹 임베딩 허용 확인. 잔여 준수 사항은 §4-3의 두 조건(라이선스 전문 동봉, 서브셋 금지) |
 | R2 | MonaS 비트맵 여부·선명 크기 미검증 | §12-3 실측 |
 | R3 | 지출/수입 상호 대비 1.14, 색약 시 2.51 | 부호·텍스트 병기를 API로 강제해 완화. 색만으로는 구분 불가함을 전제로 설계 |
 | R4 | 차트 5색 상호 대비 1.0 | 조각 스트로크 + 라벨 필수로 완화 |
