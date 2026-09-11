@@ -2,25 +2,13 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-    open-in-view: false
-    properties:
-      hibernate:
-        jdbc:
-          time_zone: UTC
   flyway:
     enabled: true
     locations: classpath:db/migration
 
+# datasource 는 IntegrationTestBase 의 @DynamicPropertySource 가 임베디드 PG 로 채운다.
 munit:
-  security:
-    jwt:
-      issuer: munit-api
-      secret: test-only-secret-key-for-junit-0123456789abcdef
-      access-token-ttl: PT30M
-      refresh-token-ttl: P14D
-    cookie:
-      refresh-token-name: munit_rt
-      secure: false
-      same-site: Lax
-  cors:
-    allowed-origins: http://localhost:5173
+  auth:
+    jwt-secret: test-only-secret-key-for-junit-0123456789abcdef
+    cookie-secure: false
+    cookie-same-site: Lax

@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: munit-postgres
+    environment:
+      POSTGRES_DB: munit
+      POSTGRES_USER: munit
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-munit}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - munit-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U munit -d munit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: munit-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-munit}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-munit12345}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - munit-minio:/data
+
+volumes:
+  munit-pgdata:
+  munit-minio:

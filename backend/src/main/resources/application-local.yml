@@ -1,21 +1,12 @@
-# 로컬 개발 전용. 여기 값은 운영에 절대 사용하지 않는다.
 spring:
   datasource:
     password: ${DB_PASSWORD:munit}
-  jpa:
-    properties:
-      hibernate:
-        format_sql: true
 
 munit:
-  security:
-    cookie:
-      # 로컬은 http 라 Secure 쿠키가 전송되지 않는다.
-      secure: false
-      same-site: Lax
+  auth:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-at-least-32-bytes-long}
 
 logging:
   level:
-    org.hibernate.SQL: debug
-    org.hibernate.orm.jdbc.bind: trace
-    com.munit.api: debug
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

@@ -1,24 +1,23 @@
 spring:
   application:
-    name: munit-api
-  # 기본 프로파일을 두지 않는다. local 을 기본으로 깔면 배포 환경에서 프로파일 지정을 빠뜨렸을 때
-  # 개발용 설정(Secure 쿠키 해제 등)이 그대로 켜진다. 로컬 실행은 gradle bootRun 이 local 을 넣어준다.
+    name: munit
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/munit}
+    url: jdbc:postgresql://localhost:5432/munit
     username: ${DB_USERNAME:munit}
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 10
-      connection-timeout: 3000
   jpa:
     hibernate:
-      # Hibernate 가 스키마를 만들게 두면 partial index·CHECK·GENERATED 컬럼이 전부 사라진다.
       ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         jdbc:
           time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -27,39 +26,30 @@ spring:
     default-property-inclusion: non_null
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 32MB
+      enabled: false
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: 8080
   error:
     include-message: never
     include-stacktrace: never
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      show-details: never
-
 munit:
-  security:
-    jwt:
-      issuer: munit-api
-      # HS256 대칭키. 32바이트 이상 필요
-      secret: ${JWT_SECRET}
-      access-token-ttl: PT30M
-      refresh-token-ttl: P14D
-    cookie:
-      refresh-token-name: munit_rt
-      secure: true
-      same-site: Strict
-  cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  timezone: Asia/Seoul
+  limits:
+    category-per-type: 50
+    payment-method: 20
+    attachment-per-transaction: 3
+    attachment-max-bytes: 10485760
+  auth:
+    access-token-ttl: PT30M
+    refresh-token-ttl: P14D
+    jwt-secret: ${JWT_SECRET}
+  storage:
+    bucket: ${S3_BUCKET:munit-local}
+    presign-ttl: PT5M
+    temp-prefix: tmp/
 
 logging:
   level:
-    org.hibernate.SQL: info
+    dev.munit: DEBUG
