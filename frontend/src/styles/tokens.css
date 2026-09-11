@@ -33,26 +33,26 @@
      테마를 바꿨더니 지출 색이 수입 색으로 보이는 사고를 구조로 막는다.
      두 색의 상호 대비는 1.14 뿐이라 색만으로는 구분되지 않는다.
      구분은 Amount·Badge 가 부호와 텍스트를 병기해서 만든다 */
-  --data-expense: #A8402F;
+  --data-expense: #8D3627;
   --data-income: #37624A;
-  --data-neutral: #6B6257;
+  --data-neutral: #5A5249;
 
   /* 차트 5색 = 5테마의 대표색. 상호 대비는 1.0 이므로
      조각 스트로크와 라벨이 필수다 (스펙 §6-1 규칙 4) */
   --chart-1: #993E31;
-  --chart-2: #725C1F;
+  --chart-2: #604D1A;
   --chart-3: #476447;
-  --chart-4: #3E677B;
+  --chart-4: #345767;
   --chart-5: #9B3C58;
 
   /* 상태 — 테마 무관 고정. 에러가 테마에 따라 초록으로 보이면 안 된다.
      -surface 는 해당 색 8% 틴트. 12%면 그 위 글자가 4.41로 AA 미달이다 */
-  --danger: #B02A22;
-  --danger-surface: #EFDDD0;
-  --warning: #7A5A16;
-  --warning-surface: #EBE1CF;
-  --success: #2F6B45;
-  --success-surface: #E5E3D3;
+  --danger: #94231D;
+  --danger-surface: #EDDDCF;
+  --warning: #664C12;
+  --warning-surface: #EAE0CF;
+  --success: #275A3A;
+  --success-surface: #E5E1D2;
   --info: #33607F;
   --info-surface: #E5E2D7;
 

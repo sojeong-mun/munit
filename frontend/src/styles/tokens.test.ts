@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, readRootBlock, readRootVarNames, readThemeBlocks } from '@/test/contrast';
 
@@ -10,6 +11,10 @@ import { contrastRatio, readRootBlock, readRootVarNames, readThemeBlocks } from 
 const testFileUrl = import.meta.url;
 const TOKENS_PATH = fileURLToPath(new URL('./tokens.css', testFileUrl));
 const PALETTE_PATH = fileURLToPath(new URL('./palette.css', testFileUrl));
+const RESET_PATH = fileURLToPath(new URL('./reset.css', testFileUrl));
+const FONTS_CSS_PATH = fileURLToPath(new URL('./fonts.css', testFileUrl));
+const STYLES_DIR = dirname(TOKENS_PATH);
+const FONT_LICENSE_DIR = join(STYLES_DIR, '../../public/fonts/LICENSE');
 
 const AA_TEXT = 4.5;
 
@@ -18,10 +23,12 @@ const tokens = readRootBlock(TOKENS_PATH);
 const tokenNames = readRootVarNames(TOKENS_PATH);
 const palette = readThemeBlocks(PALETTE_PATH);
 
-/** 5테마의 배경 계열. 테마 무관 고정색은 이 전부에서 읽혀야 한다 */
+/** 5테마 × 4표면. 테마 무관 고정색은 이 전부에서 읽혀야 한다 */
 const BACKGROUNDS = Object.entries(palette).flatMap(([theme, vars]) => [
   [`${theme}/base`, vars['--base']] as const,
   [`${theme}/raised`, vars['--raised']] as const,
+  [`${theme}/sunken`, vars['--sunken']] as const,
+  [`${theme}/tint`, vars['--tint']] as const,
 ]);
 
 const REQUIRED_ROLE_TOKENS = [
@@ -174,6 +181,15 @@ function rawDeclaration(token: string): string {
   return match[1].trim();
 }
 
+describe('tokens.css — var() 참조 무결성', () => {
+  it('tokens.css 의 모든 var() 참조가 실제로 선언돼 있다', () => {
+    const referenced = [...tokensSource.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1]);
+    const declared = new Set([...Object.keys(palette.original), ...tokenNames]);
+    const dangling = [...new Set(referenced)].filter((name) => !declared.has(name));
+    expect(dangling).toEqual([]);
+  });
+});
+
 describe('tokens.css — 고도·타이포 형식', () => {
   // munit-logo-system.md 7절: 그라디언트·블러·외곽 글로우 금지
   it.each(['--shadow-hard-sm', '--shadow-hard-md', '--shadow-hard-lg'])(
@@ -199,5 +215,41 @@ describe('tokens.css — 고도·타이포 형식', () => {
     ]) {
       expect(rawDeclaration(token), token).toMatch(/rem$/);
     }
+  });
+});
+
+describe('Global Constraint 점검', () => {
+  it('styles/ 아래 모든 CSS 에 color-mix() 가 없다', () => {
+    const cssFiles = readdirSync(STYLES_DIR).filter((name) => name.endsWith('.css'));
+    for (const file of cssFiles) {
+      const source = readFileSync(join(STYLES_DIR, file), 'utf8');
+      expect(source, file).not.toContain('color-mix(');
+    }
+  });
+
+  it('reset.css 에 prefers-reduced-motion 블록이 있다', () => {
+    const source = readFileSync(RESET_PATH, 'utf8');
+    expect(source).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  });
+
+  it('폰트 라이선스 전문 6개가 모두 존재한다', () => {
+    const required = [
+      'mona.txt',
+      'ark-pixel.txt',
+      'k8x12.txt',
+      'mplus.txt',
+      'noto-emoji.txt',
+      'pretendard.txt',
+    ];
+    for (const file of required) {
+      expect(existsSync(join(FONT_LICENSE_DIR, file)), file).toBe(true);
+    }
+  });
+
+  it('fonts.css 의 unicode-range 가 원화·마이너스·픽셀 장식 문자 범위를 포함한다', () => {
+    const source = readFileSync(FONTS_CSS_PATH, 'utf8');
+    expect(source).toContain('U+20A9');
+    expect(source).toContain('U+2200-22FF');
+    expect(source).toContain('U+2700-27BF');
   });
 });

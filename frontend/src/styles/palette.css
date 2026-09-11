@@ -32,6 +32,7 @@
   --logo-1: #D95845;
   --logo-2: #C09640;
   --logo-3: #7F9255;
+  --logo-border: #3C3730;
 }
 
 [data-theme='sunny'] {
@@ -62,6 +63,7 @@
   --logo-1: #C09B35;
   --logo-2: #E87545;
   --logo-3: #5F784D;
+  --logo-border: #3E3729;
 }
 
 [data-theme='celadon'] {
@@ -92,6 +94,7 @@
   --logo-1: #78A978;
   --logo-2: #A34C67;
   --logo-3: #B18C3E;
+  --logo-border: #37402F;
 }
 
 [data-theme='sky'] {
@@ -122,6 +125,7 @@
   --logo-1: #5891AF;
   --logo-2: #D85B49;
   --logo-3: #B08E3E;
+  --logo-border: #2F3A3E;
 }
 
 [data-theme='berry'] {
@@ -152,4 +156,5 @@
   --logo-1: #B94769;
   --logo-2: #A682AA;
   --logo-3: #7B9270;
+  --logo-border: #3B2C36;
 }

@@ -32,17 +32,24 @@ function collectHexVars(body: string): Record<string, string> {
   return vars;
 }
 
-/** `[data-theme='x'] { ... }` 블록들을 { 테마: { 토큰: HEX } } 로 읽는다 */
+/** `[data-theme='x'] { ... }` 블록들을 { 테마: { 토큰: HEX } } 로 읽는다
+ *  중첩 at-rule 안의 블록은 파싱하지 못한다. 다크 팔레트를 @media 로 넣을 때
+ *  중괄호 균형 파싱으로 바꿔야 한다 */
 export function readThemeBlocks(cssPath: string): Record<string, Record<string, string>> {
   const css = readFileSync(cssPath, 'utf8');
   const blocks: Record<string, Record<string, string>> = {};
   for (const [, theme, body] of css.matchAll(/\[data-theme='([a-z]+)'\][^{]*\{([^}]*)\}/g)) {
+    if (theme in blocks) {
+      throw new Error(`[data-theme='${theme}'] 블록이 중복 선언됐다. 파서가 조용히 덮어써 잘못된 값을 검증하게 된다`);
+    }
     blocks[theme] = collectHexVars(body);
   }
   return blocks;
 }
 
-/** `:root { ... }` 블록의 리터럴 HEX 선언만 읽는다. var() 참조는 무시된다 */
+/** `:root { ... }` 블록의 리터럴 HEX 선언만 읽는다. var() 참조는 무시된다
+ *  중첩 at-rule 안의 블록은 파싱하지 못한다. 다크 팔레트를 @media 로 넣을 때
+ *  중괄호 균형 파싱으로 바꿔야 한다 */
 export function readRootBlock(cssPath: string): Record<string, string> {
   const css = readFileSync(cssPath, 'utf8');
   const merged: Record<string, string> = {};

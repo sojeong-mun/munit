@@ -11,10 +11,10 @@ body,
   margin: 0;
 }
 
+/* 과도기: global.css 가 line-height 를 선언하지 않아 여기서 걸면 기존 화면 전체
+   행간이 바뀐다. global.css 해체 시점에 되살린다 */
 body {
   font-family: var(--font-body);
-  font-size: var(--text-body-md);
-  line-height: var(--leading-normal);
   background: var(--surface);
   color: var(--content);
   -webkit-font-smoothing: antialiased;
@@ -49,7 +49,9 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

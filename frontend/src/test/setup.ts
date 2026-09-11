@@ -1,20 +1,24 @@
+import { vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
-// jsdom은 matchMedia를 구현하지 않는다. reduced-motion 분기를 타는 컴포넌트가 있어 스텁이 필요하다
-window.matchMedia = (query: string) =>
-  ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }) as MediaQueryList;
+// jsdom은 matchMedia를 구현하지 않는다. 다음 계획에서 들어올 Skeleton·GlitchNumber의
+// reduced-motion 분기 테스트를 위해 미리 둔다. vi.fn()으로 둬 mockReturnValue로 테스트별 제어가 가능하다
+window.matchMedia = vi.fn(
+  (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList,
+);
 
 // jsdom의 showModal/close는 미구현이거나 호출 시 예외를 던진다.
-// Overlay 계열 테스트가 여기에 의존하므로 결과가 일정하도록 항상 덮어쓴다
+// 다음 계획에서 들어올 Overlay 계열 테스트를 위해 미리 둔다
 if (window.HTMLDialogElement) {
   window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.open = true;

@@ -39,6 +39,7 @@ const REQUIRED_TOKENS = [
   '--logo-1',
   '--logo-2',
   '--logo-3',
+  '--logo-border',
 ];
 
 const palette = readThemeBlocks(PALETTE_PATH);
