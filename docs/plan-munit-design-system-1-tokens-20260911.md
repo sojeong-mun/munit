@@ -130,6 +130,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     // tsconfig의 paths는 타입 검사에만 적용된다. 번들러 해석은 여기서 따로 맞춰야 한다
+    // (이 파일은 Vite 설정 로더가 별도 경로로 읽어 애셋 URL 치환을 타지 않는다.
+    //  테스트 파일에서는 같은 관용구가 오작동하므로 그쪽은 변수 경유로 쓴다)
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
@@ -276,7 +278,12 @@ import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, relativeLuminance, readThemeBlocks } from '@/test/contrast';
 
-const PALETTE_PATH = fileURLToPath(new URL('./palette.css', import.meta.url));
+// Vite 는 `new URL('상대경로', import.meta.url)` 리터럴 패턴을 소스 변환 단계에서
+// 정적 애셋 URL 로 치환한다. 테스트 파일도 같은 파이프라인을 타므로 그대로 쓰면
+// dev 서버 오리진(http://localhost/...)으로 해석돼 fileURLToPath 가 던진다.
+// import.meta.url 을 변수에 담아 그 패턴 매칭을 피한다
+const testFileUrl = import.meta.url;
+const PALETTE_PATH = fileURLToPath(new URL('./palette.css', testFileUrl));
 const THEMES = ['original', 'sunny', 'celadon', 'sky', 'berry'] as const;
 
 /** 본문 텍스트 기준 (WCAG AA) */
@@ -664,8 +671,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { contrastRatio, readRootBlock, readRootVarNames, readThemeBlocks } from '@/test/contrast';
 
-const TOKENS_PATH = fileURLToPath(new URL('./tokens.css', import.meta.url));
-const PALETTE_PATH = fileURLToPath(new URL('./palette.css', import.meta.url));
+// Vite 는 `new URL('상대경로', import.meta.url)` 리터럴 패턴을 소스 변환 단계에서
+// 정적 애셋 URL 로 치환한다. 테스트 파일도 같은 파이프라인을 타므로 그대로 쓰면
+// dev 서버 오리진(http://localhost/...)으로 해석돼 fileURLToPath 가 던진다.
+// import.meta.url 을 변수에 담아 그 패턴 매칭을 피한다
+const testFileUrl = import.meta.url;
+const TOKENS_PATH = fileURLToPath(new URL('./tokens.css', testFileUrl));
+const PALETTE_PATH = fileURLToPath(new URL('./palette.css', testFileUrl));
 
 const AA_TEXT = 4.5;
 
