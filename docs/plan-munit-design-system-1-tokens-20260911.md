@@ -76,19 +76,27 @@
 
 - [ ] **Step 1: 테스트 의존성 설치**
 
-버전을 고정하지 않는다. Vite 6과 호환되는 Vitest 메이저가 무엇인지 이 문서 작성 시점에 검증하지 못했으므로, 레지스트리가 주는 최신을 받고 해석된 버전을 커밋 메시지에 남긴다.
+**버전을 정확히 고정한다.** 이 환경의 Node는 `v20.10.0`이고, 레지스트리 최신인 `vitest@5` / `jsdom@30`은 Node `>=22.12`를 요구해 워커가 `ERR_REQUIRE_ESM`으로 기동조차 못 한다(실행 중 확인됨). Node를 올리는 것은 이 저장소 밖의 시스템 전역 변경이라 이 계획의 범위가 아니다.
+
+Node 20의 `engines` 요구와 Vite 6의 peer 요구를 **동시에** 만족하는 조합을 찾아 설치한다. `vitest@4` + `jsdom@25`가 출발점이다.
 
 ```bash
-cd frontend && npm i -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom axe-core
+cd frontend && npm i -D --save-exact vitest@4 jsdom@25 @testing-library/react @testing-library/user-event @testing-library/jest-dom axe-core
 ```
 
-설치 후 해석된 버전 확인:
+`^` 대신 `--save-exact`를 쓰는 이유: Node 20에 묶여 있어 캐럿을 두면 다음 `npm i`가 다시 엔진 미달 버전을 끌어온다.
+
+`--force`·`--legacy-peer-deps`를 쓰지 않는다. peer 충돌을 숨기면 런타임에 더 비싼 실패가 된다.
+
+설치 후 세 가지를 확인한다. 하나라도 실패하면 멈추고 보고한다.
 
 ```bash
-cd frontend && node -e "const p=require('./package.json');console.log(p.devDependencies)"
+cd frontend && npm ls --depth=0 && npx vitest --version
 ```
 
-Vitest가 Vite 6과 맞지 않아 설치·실행이 실패하면 그 자리에서 멈추고 보고한다. 임의로 Vite를 다운그레이드하지 않는다 — 앱 빌드 설정을 테스트 도구 때문에 되돌리는 것은 이 태스크의 권한 밖이다.
+기대: unmet peer·invalid 없음, 버전 정상 출력. 세 번째 확인은 Step 7에서 한다 — RED 실패가 환경 오류가 아니라 `palette.css` 부재로 인한 `ENOENT`여야 한다.
+
+임의로 Vite를 다운그레이드하지 않는다 — 앱 빌드 설정을 테스트 도구 때문에 되돌리는 것은 이 태스크의 권한 밖이다.
 
 - [ ] **Step 2: npm 스크립트 추가**
 
@@ -419,6 +427,8 @@ cd frontend && npm test -- src/styles/palette.test.ts
 ```
 
 기대: `palette.css` 파일이 없어 `readThemeBlocks`의 `readFileSync`가 `ENOENT`로 던지며 전체 스위트 실패.
+
+**실패의 종류를 반드시 확인한다.** `ENOENT`가 아닌 오류 — 특히 `ERR_REQUIRE_ESM`이나 워커 기동 실패 — 는 RED가 아니라 환경이 깨진 것이다. 그 경우 Step 8로 넘어가지 말고 Step 1의 버전 조합으로 돌아간다. 파일이 없어서 실패한 것과 러너가 못 뜨는 것을 구분하지 않으면 TDD의 RED가 아무것도 증명하지 못한다.
 
 - [ ] **Step 8: palette.css 작성**
 
