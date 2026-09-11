@@ -9,9 +9,6 @@ spring:
 
 munit:
   security:
-    jwt:
-      # 로컬 전용 더미 키. 운영은 JWT_SECRET 환경변수로 주입한다.
-      secret: ${JWT_SECRET:local-only-dev-secret-do-not-use-in-production-0123456789}
     cookie:
       # 로컬은 http 라 Secure 쿠키가 전송되지 않는다.
       secure: false

@@ -57,6 +57,11 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// 애플리케이션에는 기본 프로파일이 없다. 로컬 실행 편의를 위해 bootRun 에서만 local 을 활성화한다.
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+	systemProperty("spring.profiles.active", "local")
+}
+
 tasks.withType<Test> {
 	useJUnitPlatform()
 	// Zonky embedded-postgres 가 최초 실행 시 PG 바이너리를 내려받아 압축을 푼다.

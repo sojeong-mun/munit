@@ -19,21 +19,33 @@ CREATE USER munit WITH PASSWORD 'munit';
 CREATE DATABASE munit OWNER munit;
 ```
 
-2. 환경변수 설정(로컬은 기본값이 있어 생략 가능)
+2. 환경변수 설정
 
-| 변수 | 기본값(local) | 설명 |
+| 변수 | 기본값 | 설명 |
 |---|---|---|
+| `JWT_SECRET` | **없음(필수)** | HS256 대칭키. 32바이트 이상 |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/munit` | |
 | `DB_USERNAME` | `munit` | |
-| `DB_PASSWORD` | `munit` | 운영은 필수 |
-| `JWT_SECRET` | 로컬 더미값 | **32바이트 이상**. 운영은 필수 |
+| `DB_PASSWORD` | `munit` (local 프로파일) | 운영은 필수 |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | 프론트 개발 서버 |
+
+`JWT_SECRET` 은 기본값을 두지 않았다. 저장소에 시크릿 형태의 문자열을 남기지 않기 위함이다.
+로컬용 키 생성:
+
+```bash
+openssl rand -base64 48
+```
 
 3. 실행
 
 ```bash
 ./gradlew bootRun
 ```
+
+애플리케이션에는 기본 프로파일이 없다. 배포 환경에서 프로파일 지정을 빠뜨렸을 때
+개발용 설정(Secure 쿠키 해제 등)이 켜지는 것을 막기 위해서다.
+`bootRun` 태스크가 `local` 프로파일을 넣어주므로 로컬 실행은 그대로 하면 되고,
+JAR 로 직접 띄울 때는 `--spring.profiles.active` 를 명시해야 한다.
 
 기동 시 Flyway 가 `V1__init.sql` ~ `V3__refresh_tokens.sql` 을 적용한다.
 `spring.jpa.hibernate.ddl-auto` 는 `validate` 로 고정한다. Hibernate 가 스키마를 만들게 두면

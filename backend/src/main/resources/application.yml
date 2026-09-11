@@ -1,8 +1,8 @@
 spring:
   application:
     name: munit-api
-  profiles:
-    default: local
+  # 기본 프로파일을 두지 않는다. local 을 기본으로 깔면 배포 환경에서 프로파일 지정을 빠뜨렸을 때
+  # 개발용 설정(Secure 쿠키 해제 등)이 그대로 켜진다. 로컬 실행은 gradle bootRun 이 local 을 넣어준다.
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/munit}
     username: ${DB_USERNAME:munit}
