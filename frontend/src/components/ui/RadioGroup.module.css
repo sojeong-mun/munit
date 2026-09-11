@@ -1,0 +1,70 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-body-md);
+  color: var(--content);
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+
+.option:has(input:disabled) {
+  background: var(--surface-sunken);
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.option:has(input:focus-visible) {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+
+/* 라디오 자체는 숨기지 않고 시각적으로만 제거한다. 숨기면 포커스를 못 받는다 */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}

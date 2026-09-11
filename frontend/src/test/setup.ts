@@ -1,5 +1,9 @@
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+
+// Vitest 전역 API가 꺼져 있어 Testing Library의 자동 정리가 등록되지 않는다.
+afterEach(cleanup);
 
 // jsdom에는 index.html의 lang이 없으므로 axe의 html-has-lang 규칙을 만족시킨다.
 document.documentElement.lang = 'ko';

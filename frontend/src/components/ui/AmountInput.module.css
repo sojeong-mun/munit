@@ -1,0 +1,55 @@
+/* input 과 단위 표기를 한 테두리 안에 묶는다. 금액은 52px 로 다른 필드보다 높다 */
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-bevel) var(--space-3);
+  background: var(--surface-sunken);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.control:focus-within {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+
+.control[data-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.input {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  background: none;
+  border: none;
+  font-family: var(--font-amount);
+  font-size: var(--text-pixel-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--content);
+  text-align: right;
+}
+
+/* 컨테이너가 focus-within 으로 링을 그리므로 입력 자체의 링은 이중이 된다 */
+.input:focus {
+  outline: none;
+}
+
+.unit {
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  color: var(--content-muted);
+}
+
+.control[data-disabled='true'] {
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.input:disabled {
+  color: var(--content-muted);
+  cursor: not-allowed;
+}

@@ -1,0 +1,25 @@
+.amount {
+  font-family: var(--font-amount);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sm {
+  font-size: var(--text-pixel-sm);
+}
+
+.md {
+  font-size: var(--text-pixel-md);
+}
+
+.lg {
+  font-size: var(--text-pixel-lg);
+}
+
+.expense {
+  color: var(--data-expense);
+}
+
+.income {
+  color: var(--data-income);
+}

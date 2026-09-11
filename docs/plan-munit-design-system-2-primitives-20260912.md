@@ -12,6 +12,32 @@
 
 **선행 계획:** `docs/plan-munit-design-system-1-tokens-20260911.md` (완료, 커밋 `be76168..90ab0f0`)
 
+## 실행 결과 — 2026-09-12
+
+Task 1~6 구현 완료. 아래 단계별 코드는 원래 계획을 보존한 것으로, 실제 API와 사용 조건은 `frontend/src/components/ui/README.md`를 따른다.
+
+| 태스크 | 결과 |
+| --- | --- |
+| 1. 공통 기반 | `cx`·`Labelled`·axe 헬퍼, 토큰 참조 검사 보완. 커밋 `38e31a3` |
+| 2. 액션 | Button·IconButton·Fab, 이름 타입 검사, 최소 너비·안전한 포커스 색상 |
+| 3. 공통 폼 | Field·Input·Textarea, 외부 설명 병합과 오류 우선순위 |
+| 4. 금액 | Amount·AmountInput, 음수 잔액·ref·44px 입력 타깃 |
+| 5. 선택 | Select·Switch·RadioGroup, 행 클릭·전체 비활성화·외부 폼 제출 |
+| 6. 파일·날짜·진입점 | FileInput·DateTimeField·배럴, 공개 폼 이름 계약 테스트 |
+
+계획 예제에서 보완한 사항:
+
+- 공개 폼 8종 모두 상위 설계 원칙의 `Labelled` 유니온 적용. `label: string`만 받던 예제와 이름 중복 허용을 교정했다. 음성 이름 누락·중복은 영구 `*.typecheck.tsx` 검사로 고정했다.
+- Vitest `globals: false`에서는 자동 DOM 정리가 등록되지 않아 `afterEach(cleanup)`을 명시했다.
+- 호출부의 `aria-describedby`·`aria-invalid` 보존, Amount·RadioGroup의 ref·네이티브 속성 전달을 보완했다.
+- 버튼 최소 너비, 금액 input 최소 높이, 스위치 행 클릭·이름/설명 분리·글꼴 확대 시 썸 크기를 교정했다.
+- DateTimeField는 초·밀리초·100년 미만 연도를 보존하며 잘못된 날짜·DST 누락 시각을 거부한다. DST 중복 시각 편집에서는 기존 UTC 오프셋을 유지한다.
+- Task 2~6은 공통 이름 계약과 검증을 함께 반영하기 위해 한 커밋으로 묶는다. Task 1은 기존 커밋을 유지한다.
+
+검증: 최종 전체 테스트 15개 파일·237개 통과(기존 기반 103개 + 추가 134개). 전체 타입 검사·프로덕션 빌드 통과. CSS Modules 7개의 토큰 참조 누락·레거시 색상·금지 색상 표현 없음. 태스크별 리뷰에서 나온 터치 영역·스위치 확대·DST 경고 모두 수정 및 재검토 완료.
+
+남은 범위: 중간 금액 편집 커서 위치, 실제 브라우저 키보드·확대·터치 치수·5개 테마 시각 검증, 쇼케이스·기존 화면 마이그레이션은 계획 ⑤에서 처리한다. 여백·밀도·반경의 최종 시각값은 기존 보류 결정을 유지한다. 별도 브랜드·설정 작업은 이 변경에 포함하지 않는다.
+
 ## 계획 분해 — 어디까지가 이 계획인가
 
 스펙 §8-2의 프리미티브 25종을 한 계획에 담으면 태스크 간 타입·이름 불일치가 생긴다. 의존 순서로 다시 쪼갰다. 앞 계획을 쓸 때 스케치한 3분할을 이 순서로 대체한다.
@@ -97,7 +123,7 @@
 
 ---
 
-- [ ] **Step 1: 실패하는 `cx` 테스트 작성**
+- [x] **Step 1: 실패하는 `cx` 테스트 작성**
 
 `frontend/src/components/ui/cx.test.ts`를 만든다.
 
@@ -124,7 +150,7 @@ describe('cx', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/cx.test.ts
@@ -132,7 +158,7 @@ cd frontend && npm test -- src/components/ui/cx.test.ts
 
 기대: `./cx` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `cx` 구현**
+- [x] **Step 3: `cx` 구현**
 
 `frontend/src/components/ui/cx.ts`를 만든다.
 
@@ -143,7 +169,7 @@ export function cx(...values: Array<string | false | null | undefined>): string 
 }
 ```
 
-- [ ] **Step 4: 테스트 실행해서 통과를 확인**
+- [x] **Step 4: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/cx.test.ts
@@ -151,7 +177,7 @@ cd frontend && npm test -- src/components/ui/cx.test.ts
 
 기대: 4개 PASS.
 
-- [ ] **Step 5: `Labelled` 타입 작성**
+- [x] **Step 5: `Labelled` 타입 작성**
 
 `frontend/src/components/ui/types.ts`를 만든다.
 
@@ -163,7 +189,7 @@ export type Labelled =
   | { label?: never; 'aria-label': string };
 ```
 
-- [ ] **Step 6: `setup.ts`에 문서 언어 설정 추가**
+- [x] **Step 6: `setup.ts`에 문서 언어 설정 추가**
 
 `frontend/src/test/setup.ts`의 import 아래에 추가한다. jsdom은 `documentElement.lang`이 비어 있어 axe의 `html-has-lang` 규칙이 컴포넌트마다 위반으로 뜬다. 실제 앱은 `index.html`에서 설정된다.
 
@@ -173,7 +199,7 @@ export type Labelled =
 document.documentElement.lang = 'ko';
 ```
 
-- [ ] **Step 7: 실패하는 axe 헬퍼 테스트 작성**
+- [x] **Step 7: 실패하는 axe 헬퍼 테스트 작성**
 
 `frontend/src/test/axe.test.tsx`를 만든다. 헬퍼 자체가 위반을 실제로 잡는지 검증한다 — 항상 통과하는 헬퍼는 접근성 테스트를 전부 무력화한다.
 
@@ -205,7 +231,7 @@ describe('expectNoA11yViolations', () => {
 });
 ```
 
-- [ ] **Step 8: 테스트 실행해서 실패를 확인**
+- [x] **Step 8: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/test/axe.test.tsx
@@ -213,7 +239,7 @@ cd frontend && npm test -- src/test/axe.test.tsx
 
 기대: `./axe` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 9: axe 헬퍼 구현**
+- [x] **Step 9: axe 헬퍼 구현**
 
 `frontend/src/test/axe.ts`를 만든다.
 
@@ -243,7 +269,7 @@ export async function expectNoA11yViolations(container: HTMLElement): Promise<vo
 }
 ```
 
-- [ ] **Step 10: 테스트 실행해서 통과를 확인**
+- [x] **Step 10: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/test/axe.test.tsx
@@ -253,7 +279,7 @@ cd frontend && npm test -- src/test/axe.test.tsx
 
 axe가 jsdom에서 뜨지 않거나 타임아웃하면 값을 조작해 억지로 통과시키지 말고 **BLOCKED로 보고하라.** 접근성 검사가 이 계획의 핵심 장치이므로, 작동하지 않는 헬퍼를 남기면 이후 모든 컴포넌트 테스트가 거짓 안심을 준다.
 
-- [ ] **Step 11: 계획 ①의 보류 항목 해소 — `var()` 정규식 확장**
+- [x] **Step 11: 계획 ①의 보류 항목 해소 — `var()` 정규식 확장**
 
 `frontend/src/styles/tokens.test.ts`의 var() 무결성 테스트가 쓰는 정규식 `/var\((--[a-z0-9-]+)\)/g`는 `var(--x, fallback)` 형태를 매치하지 못한다(닫는 괄호가 이름 바로 뒤에 와야 한다). 이 계획의 컴포넌트 CSS가 폴백을 쓰기 시작하면 그 안의 오타를 놓친다.
 
@@ -274,7 +300,7 @@ it('폴백 문법의 var() 참조도 잡는다', () => {
 });
 ```
 
-- [ ] **Step 12: `tokens.css`의 낡은 주석 정정**
+- [x] **Step 12: `tokens.css`의 낡은 주석 정정**
 
 `frontend/src/styles/tokens.css`의 데이터 색 주석이 감광 전 값을 말하고 있다. `--data-expense`가 `#A8402F` → `#8D3627`로 바뀌면서 지출/수입 상호 대비가 `1.14` → `1.12`가 됐다.
 
@@ -282,7 +308,7 @@ it('폴백 문법의 var() 참조도 잡는다', () => {
 
 이 한 줄만 고친다. 색 값은 건드리지 마라.
 
-- [ ] **Step 13: 전체 테스트·타입 확인**
+- [x] **Step 13: 전체 테스트·타입 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck
@@ -290,7 +316,7 @@ cd frontend && npm test && npm run typecheck
 
 기대: 기존 95개 + 신규 8개(`cx` 4 + axe 3 + 폴백 정규식 1) = **103개** 전부 PASS. 타입 에러 없음.
 
-- [ ] **Step 14: 커밋**
+- [x] **Step 14: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui frontend/src/test frontend/src/styles/tokens.css frontend/src/styles/tokens.test.ts && git commit -m "feat: 프리미티브 공통 기반 — cx·Labelled·axe 헬퍼
@@ -328,7 +354,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-- [ ] **Step 1: 실패하는 테스트 작성**
+- [x] **Step 1: 실패하는 테스트 작성**
 
 `frontend/src/components/ui/Button.test.tsx`를 만든다.
 
@@ -487,7 +513,7 @@ describe('Fab', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Button.test.tsx
@@ -495,7 +521,7 @@ cd frontend && npm test -- src/components/ui/Button.test.tsx
 
 기대: `./Button`·`./IconButton`·`./Fab` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `Button.module.css` 작성**
+- [x] **Step 3: `Button.module.css` 작성**
 
 `frontend/src/components/ui/Button.module.css`를 만든다.
 
@@ -595,7 +621,7 @@ cd frontend && npm test -- src/components/ui/Button.test.tsx
 }
 ```
 
-- [ ] **Step 4: `Button.tsx` 작성**
+- [x] **Step 4: `Button.tsx` 작성**
 
 `frontend/src/components/ui/Button.tsx`를 만든다.
 
@@ -633,7 +659,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 `type`의 기본값을 `'button'`으로 두는 이유: 폼 안에 놓인 버튼이 의도치 않게 submit하는 것이 가장 흔한 버그다. submit이 필요한 호출부가 명시하게 한다.
 
-- [ ] **Step 5: `IconButton.tsx` 작성**
+- [x] **Step 5: `IconButton.tsx` 작성**
 
 `frontend/src/components/ui/IconButton.tsx`를 만든다.
 
@@ -683,7 +709,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 
 `label`을 `aria-label`이 아니라 보이지 않는 텍스트로 렌더하는 이유: 아이콘이 `aria-hidden`이므로 접근 가능한 이름이 이 텍스트 하나로 결정된다. `aria-label`을 쓰면 번역 도구가 건너뛰는 경우가 있다. `aria-label`을 직접 넘기는 분기도 `Labelled` 유니온으로 열어 뒀고 그때는 `rest`로 전달된다.
 
-- [ ] **Step 6: `Fab.module.css` 작성**
+- [x] **Step 6: `Fab.module.css` 작성**
 
 `frontend/src/components/ui/Fab.module.css`를 만든다. 위치 지정(`position: fixed` 등)은 넣지 않는다 — 어디에 뜨는지는 레이아웃의 결정이다.
 
@@ -722,7 +748,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 }
 ```
 
-- [ ] **Step 7: `Fab.tsx` 작성**
+- [x] **Step 7: `Fab.tsx` 작성**
 
 `frontend/src/components/ui/Fab.tsx`를 만든다.
 
@@ -747,7 +773,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(props, r
 });
 ```
 
-- [ ] **Step 8: 테스트 실행해서 통과를 확인**
+- [x] **Step 8: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Button.test.tsx
@@ -755,7 +781,7 @@ cd frontend && npm test -- src/components/ui/Button.test.tsx
 
 기대: 18개 PASS.
 
-- [ ] **Step 9: 라벨 강제가 컴파일에서 실제로 걸리는지 확인**
+- [x] **Step 9: 라벨 강제가 컴파일에서 실제로 걸리는지 확인**
 
 `Labelled`가 타입으로 작동하는지 임시 확인한다. `frontend/src/components/ui/Button.test.tsx` 맨 아래에 잠깐 붙여 `npm run typecheck`가 **실패**하는 것을 보고, 확인 후 지운다. 커밋에 포함하지 마라.
 
@@ -773,13 +799,13 @@ cd frontend && npm run typecheck
 
 확인 후 두 줄을 지우고 다시 `npm run typecheck`가 통과하는지 본다.
 
-- [ ] **Step 10: 전체 테스트·타입 확인**
+- [x] **Step 10: 전체 테스트·타입 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck
 ```
 
-- [ ] **Step 11: 커밋**
+- [x] **Step 11: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui && git commit -m "feat: Button·IconButton·Fab 프리미티브
@@ -819,7 +845,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-- [ ] **Step 1: 실패하는 `Field` 테스트 작성**
+- [x] **Step 1: 실패하는 `Field` 테스트 작성**
 
 `frontend/src/components/ui/Field.test.tsx`를 만든다. `Field`는 폼 6종의 배선을 혼자 담당하므로 직접 테스트한다.
 
@@ -919,7 +945,7 @@ describe('Field', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Field.test.tsx
@@ -927,7 +953,7 @@ cd frontend && npm test -- src/components/ui/Field.test.tsx
 
 기대: `./Field` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `Field.module.css` 작성**
+- [x] **Step 3: `Field.module.css` 작성**
 
 ```css
 .field {
@@ -978,7 +1004,7 @@ cd frontend && npm test -- src/components/ui/Field.test.tsx
 }
 ```
 
-- [ ] **Step 4: `Field.tsx` 작성**
+- [x] **Step 4: `Field.tsx` 작성**
 
 ```tsx
 import { useId, type ReactNode } from 'react';
@@ -1053,7 +1079,7 @@ export function Field({
 
 **스프레드 순서는 `{...rest}` 다음 `{...aria}`로 고정한다.** 호출부가 `aria-describedby`를 직접 넘겨도 `Field`의 계산값이 이긴다. 설명 연결의 단일 소유자를 `Field`로 두는 쪽이 안전하다 — 두 값을 병합하면 중복 id·순서 문제가 생기고, 호출부가 이기게 하면 `hint`·`error`가 조용히 낭독기에서 사라진다. 추가 설명이 필요한 호출부는 `hint`를 쓴다.
 
-- [ ] **Step 5: 테스트 실행해서 통과를 확인**
+- [x] **Step 5: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Field.test.tsx
@@ -1061,7 +1087,7 @@ cd frontend && npm test -- src/components/ui/Field.test.tsx
 
 기대: 9개 PASS.
 
-- [ ] **Step 6: 실패하는 `Input`·`Textarea` 테스트 작성**
+- [x] **Step 6: 실패하는 `Input`·`Textarea` 테스트 작성**
 
 `frontend/src/components/ui/Input.test.tsx`를 만든다.
 
@@ -1161,7 +1187,7 @@ describe('Textarea', () => {
 });
 ```
 
-- [ ] **Step 7: 테스트 실행해서 실패를 확인**
+- [x] **Step 7: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Input.test.tsx
@@ -1169,7 +1195,7 @@ cd frontend && npm test -- src/components/ui/Input.test.tsx
 
 기대: `./Input`·`./Textarea` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 8: `Input.tsx` 작성**
+- [x] **Step 8: `Input.tsx` 작성**
 
 ```tsx
 import { forwardRef, type InputHTMLAttributes } from 'react';
@@ -1199,7 +1225,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
 `className`과 `fieldClassName`을 나누는 이유: 컨트롤 자체를 꾸미는 경우와 라벨·오류를 포함한 필드 전체 배치를 조정하는 경우가 다르다. 하나로 합치면 호출부가 어느 쪽에 붙는지 매번 확인해야 한다.
 
-- [ ] **Step 9: `Textarea.tsx` 작성**
+- [x] **Step 9: `Textarea.tsx` 작성**
 
 ```tsx
 import { forwardRef, type TextareaHTMLAttributes } from 'react';
@@ -1236,7 +1262,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 });
 ```
 
-- [ ] **Step 10: 테스트 실행해서 통과를 확인**
+- [x] **Step 10: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Input.test.tsx
@@ -1244,13 +1270,13 @@ cd frontend && npm test -- src/components/ui/Input.test.tsx
 
 기대: 14개 PASS.
 
-- [ ] **Step 11: 전체 테스트·타입 확인**
+- [x] **Step 11: 전체 테스트·타입 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck
 ```
 
-- [ ] **Step 12: 커밋**
+- [x] **Step 12: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui && git commit -m "feat: Field·Input·Textarea 프리미티브
@@ -1286,7 +1312,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-- [ ] **Step 1: 실패하는 `Amount` 테스트 작성**
+- [x] **Step 1: 실패하는 `Amount` 테스트 작성**
 
 `frontend/src/components/ui/Amount.test.tsx`를 만든다.
 
@@ -1365,7 +1391,7 @@ describe('Amount', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Amount.test.tsx
@@ -1373,7 +1399,7 @@ cd frontend && npm test -- src/components/ui/Amount.test.tsx
 
 기대: `./Amount` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `Amount.module.css` 작성**
+- [x] **Step 3: `Amount.module.css` 작성**
 
 ```css
 .amount {
@@ -1403,7 +1429,7 @@ cd frontend && npm test -- src/components/ui/Amount.test.tsx
 }
 ```
 
-- [ ] **Step 4: `Amount.tsx` 작성**
+- [x] **Step 4: `Amount.tsx` 작성**
 
 ```tsx
 import type { HTMLAttributes } from 'react';
@@ -1450,7 +1476,7 @@ export function Amount({ value, type, size = 'md', className, ...rest }: AmountP
 
 부호 문자는 하이픈(`-`)이 아니라 유니코드 마이너스(`−`, U+2212)다. 픽셀 서체의 `unicode-range`에 이 코드포인트가 포함돼 있다(스펙 §4-2).
 
-- [ ] **Step 5: 테스트 실행해서 통과를 확인**
+- [x] **Step 5: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Amount.test.tsx
@@ -1458,7 +1484,7 @@ cd frontend && npm test -- src/components/ui/Amount.test.tsx
 
 기대: 12개 PASS.
 
-- [ ] **Step 6: 실패하는 `AmountInput` 테스트 작성**
+- [x] **Step 6: 실패하는 `AmountInput` 테스트 작성**
 
 `frontend/src/components/ui/AmountInput.test.tsx`를 만든다.
 
@@ -1563,7 +1589,7 @@ describe('AmountInput', () => {
 });
 ```
 
-- [ ] **Step 7: 테스트 실행해서 실패를 확인**
+- [x] **Step 7: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
@@ -1571,7 +1597,7 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
 
 기대: `./AmountInput` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 8: `AmountInput.module.css` 작성**
+- [x] **Step 8: `AmountInput.module.css` 작성**
 
 `.field`·`.label`·`.error`는 `Field.module.css`에 이미 있으므로 다시 만들지 않는다. 이 파일은 금액 입력 고유의 표면만 갖는다.
 
@@ -1621,7 +1647,7 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
 }
 ```
 
-- [ ] **Step 9: `AmountInput.tsx` 작성**
+- [x] **Step 9: `AmountInput.tsx` 작성**
 
 ```tsx
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
@@ -1702,7 +1728,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(functi
 
 **알려진 한계:** 표시값을 매 렌더 `props.value`에서 다시 만들기 때문에, 문자열 중간을 편집하면 커서가 끝으로 간다. 금액은 왼쪽에서 오른쪽으로 입력하는 것이 일반적이라 수용 가능한 범위로 판단했다. 실사용에서 문제가 되면 커서 위치 보정을 별건으로 다룬다.
 
-- [ ] **Step 10: 테스트 실행해서 통과를 확인**
+- [x] **Step 10: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
@@ -1710,13 +1736,13 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
 
 기대: 13개 PASS.
 
-- [ ] **Step 11: 전체 테스트·타입 확인**
+- [x] **Step 11: 전체 테스트·타입 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck
 ```
 
-- [ ] **Step 12: 커밋**
+- [x] **Step 12: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui && git commit -m "feat: Amount·AmountInput 프리미티브
@@ -1759,7 +1785,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-- [ ] **Step 1: 실패하는 `Select` 테스트 작성**
+- [x] **Step 1: 실패하는 `Select` 테스트 작성**
 
 `frontend/src/components/ui/Select.test.tsx`를 만든다.
 
@@ -1846,7 +1872,7 @@ describe('Select', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Select.test.tsx
@@ -1854,7 +1880,7 @@ cd frontend && npm test -- src/components/ui/Select.test.tsx
 
 기대: `./Select` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `Select.tsx` 작성**
+- [x] **Step 3: `Select.tsx` 작성**
 
 ```tsx
 import { forwardRef, type SelectHTMLAttributes } from 'react';
@@ -1899,7 +1925,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 });
 ```
 
-- [ ] **Step 4: 테스트 실행해서 통과를 확인**
+- [x] **Step 4: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Select.test.tsx
@@ -1907,7 +1933,7 @@ cd frontend && npm test -- src/components/ui/Select.test.tsx
 
 기대: 8개 PASS.
 
-- [ ] **Step 5: 실패하는 `Switch` 테스트 작성**
+- [x] **Step 5: 실패하는 `Switch` 테스트 작성**
 
 `frontend/src/components/ui/Switch.test.tsx`를 만든다.
 
@@ -2002,7 +2028,7 @@ describe('Switch', () => {
 });
 ```
 
-- [ ] **Step 6: 테스트 실행해서 실패를 확인**
+- [x] **Step 6: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Switch.test.tsx
@@ -2010,7 +2036,7 @@ cd frontend && npm test -- src/components/ui/Switch.test.tsx
 
 기대: `./Switch` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 7: `Switch.module.css` 작성**
+- [x] **Step 7: `Switch.module.css` 작성**
 
 ```css
 /* 행 전체를 44px 로 잡아 트랙이 24px 이어도 터치 타깃을 확보한다 */
@@ -2083,7 +2109,7 @@ cd frontend && npm test -- src/components/ui/Switch.test.tsx
 }
 ```
 
-- [ ] **Step 8: `Switch.tsx` 작성**
+- [x] **Step 8: `Switch.tsx` 작성**
 
 ```tsx
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
@@ -2138,7 +2164,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
 
 체크박스에 `role="switch"`를 얹는 이유: 켜짐/꺼짐이 체크 여부가 아니라 상태 전환이라는 의미를 전달하면서, 네이티브 체크박스의 키보드 동작(스페이스 토글)과 라벨 연결을 그대로 쓴다. 커스텀 `<button role="switch">`로 만들면 `aria-checked`를 직접 관리해야 한다.
 
-- [ ] **Step 9: 테스트 실행해서 통과를 확인**
+- [x] **Step 9: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/Switch.test.tsx
@@ -2146,7 +2172,7 @@ cd frontend && npm test -- src/components/ui/Switch.test.tsx
 
 기대: 9개 PASS.
 
-- [ ] **Step 10: 실패하는 `RadioGroup` 테스트 작성**
+- [x] **Step 10: 실패하는 `RadioGroup` 테스트 작성**
 
 `frontend/src/components/ui/RadioGroup.test.tsx`를 만든다.
 
@@ -2282,7 +2308,7 @@ describe('RadioGroup', () => {
 });
 ```
 
-- [ ] **Step 11: 테스트 실행해서 실패를 확인**
+- [x] **Step 11: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/RadioGroup.test.tsx
@@ -2290,7 +2316,7 @@ cd frontend && npm test -- src/components/ui/RadioGroup.test.tsx
 
 기대: `./RadioGroup` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 12: `RadioGroup.module.css` 작성**
+- [x] **Step 12: `RadioGroup.module.css` 작성**
 
 ```css
 .group {
@@ -2366,7 +2392,7 @@ cd frontend && npm test -- src/components/ui/RadioGroup.test.tsx
 
 `:has()`를 쓰는 이유: 선택 상태를 라벨 전체 스타일에 반영해야 하는데, 체크된 자식을 부모에서 잡으려면 `:has()`가 필요하다. Chrome 105+·Safari 15.4+·Firefox 121+로 이 앱의 지원 범위에 든다.
 
-- [ ] **Step 13: `RadioGroup.tsx` 작성**
+- [x] **Step 13: `RadioGroup.tsx` 작성**
 
 ```tsx
 import { useId } from 'react';
@@ -2439,7 +2465,7 @@ export function RadioGroup({
 
 `aria-invalid`를 `<fieldset>`에 붙이지 않는 이유: `aria-invalid`는 입력 위젯 역할에 쓰는 속성이고 `group` 역할에는 매핑되지 않는다. 오류는 `role="alert"`와 `aria-describedby`로 전달한다.
 
-- [ ] **Step 14: 테스트 실행해서 통과를 확인**
+- [x] **Step 14: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/RadioGroup.test.tsx
@@ -2447,13 +2473,13 @@ cd frontend && npm test -- src/components/ui/RadioGroup.test.tsx
 
 기대: 8개 PASS.
 
-- [ ] **Step 15: 전체 테스트·타입 확인**
+- [x] **Step 15: 전체 테스트·타입 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck
 ```
 
-- [ ] **Step 16: 커밋**
+- [x] **Step 16: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui && git commit -m "feat: Select·Switch·RadioGroup 프리미티브
@@ -2491,7 +2517,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-- [ ] **Step 1: 실패하는 `FileInput` 테스트 작성**
+- [x] **Step 1: 실패하는 `FileInput` 테스트 작성**
 
 `frontend/src/components/ui/FileInput.test.tsx`를 만든다.
 
@@ -2553,7 +2579,7 @@ describe('FileInput', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+- [x] **Step 2: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/FileInput.test.tsx
@@ -2561,7 +2587,7 @@ cd frontend && npm test -- src/components/ui/FileInput.test.tsx
 
 기대: `./FileInput` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 3: `FileInput.tsx` 작성**
+- [x] **Step 3: `FileInput.tsx` 작성**
 
 ```tsx
 import { forwardRef, type InputHTMLAttributes } from 'react';
@@ -2600,7 +2626,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
 
 선택한 파일명을 이 컴포넌트가 직접 표시하지 않는다. 브라우저가 기본으로 보여주고, 미리보기·삭제가 필요한 화면은 `FileList`를 받아 자기 방식으로 그리는 것이 맞다. 여기서 미리보기를 만들면 쓰지 않는 화면에도 따라붙는다.
 
-- [ ] **Step 4: 테스트 실행해서 통과를 확인**
+- [x] **Step 4: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/FileInput.test.tsx
@@ -2608,7 +2634,7 @@ cd frontend && npm test -- src/components/ui/FileInput.test.tsx
 
 기대: 8개 PASS.
 
-- [ ] **Step 5: 실패하는 `DateTimeField` 테스트 작성**
+- [x] **Step 5: 실패하는 `DateTimeField` 테스트 작성**
 
 `frontend/src/components/ui/DateTimeField.test.tsx`를 만든다.
 
@@ -2711,7 +2737,7 @@ describe('DateTimeField', () => {
 });
 ```
 
-- [ ] **Step 6: 테스트 실행해서 실패를 확인**
+- [x] **Step 6: 테스트 실행해서 실패를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/DateTimeField.test.tsx
@@ -2719,7 +2745,7 @@ cd frontend && npm test -- src/components/ui/DateTimeField.test.tsx
 
 기대: `./DateTimeField` 모듈을 찾을 수 없어 실패.
 
-- [ ] **Step 7: `DateTimeField.tsx` 작성**
+- [x] **Step 7: `DateTimeField.tsx` 작성**
 
 ```tsx
 import { forwardRef, type InputHTMLAttributes } from 'react';
@@ -2788,7 +2814,7 @@ export const DateTimeField = forwardRef<HTMLInputElement, DateTimeFieldProps>(
 
 `match.map(Number)`는 첫 원소(전체 일치 문자열)를 `NaN`으로 만들지만 구조 분해에서 버리므로 문제없다. 나머지 5개는 `\d` 단정을 통과한 숫자 문자열이다.
 
-- [ ] **Step 8: 테스트 실행해서 통과를 확인**
+- [x] **Step 8: 테스트 실행해서 통과를 확인**
 
 ```bash
 cd frontend && npm test -- src/components/ui/DateTimeField.test.tsx
@@ -2796,7 +2822,7 @@ cd frontend && npm test -- src/components/ui/DateTimeField.test.tsx
 
 기대: 12개 PASS.
 
-- [ ] **Step 9: 배럴 작성**
+- [x] **Step 9: 배럴 작성**
 
 `frontend/src/components/ui/index.ts`를 만든다. `Field`는 내보내지 않는다.
 
@@ -2832,7 +2858,7 @@ export { DateTimeField, toLocalInputValue } from './DateTimeField';
 export type { DateTimeFieldProps } from './DateTimeField';
 ```
 
-- [ ] **Step 10: 배럴이 실제로 쓰이는지 확인**
+- [x] **Step 10: 배럴이 실제로 쓰이는지 확인**
 
 배럴이 타입 에러 없이 전부 내보내는지 확인한다. 임시 파일로 확인하고 지운다 — 커밋하지 마라.
 
@@ -2844,7 +2870,7 @@ export default Object.keys(ui).sort();
 
 기대: 타입 에러 없음. `;`로 이어 붙여 typecheck 가 실패해도 임시 파일이 지워지게 했다. 확인 후 `git status`로 `barrel-check.ts`가 남아 있지 않은지 본다 — 남으면 커밋에 섞인다.
 
-- [ ] **Step 11: 전체 테스트·타입·빌드 확인**
+- [x] **Step 11: 전체 테스트·타입·빌드 확인**
 
 ```bash
 cd frontend && npm test && npm run typecheck && npm run build
@@ -2854,7 +2880,7 @@ cd frontend && npm test && npm run typecheck && npm run build
 
 `npm run build`가 `ui/` 폴더를 쓰는 곳이 없어 트리 셰이킹으로 전부 빠질 수 있다. 그건 정상이다 — 화면 연결은 계획 ⑤의 범위다.
 
-- [ ] **Step 12: 커밋**
+- [x] **Step 12: 커밋**
 
 ```bash
 cd .. && git add frontend/src/components/ui && git commit -m "feat: FileInput·DateTimeField 프리미티브 및 ui 배럴

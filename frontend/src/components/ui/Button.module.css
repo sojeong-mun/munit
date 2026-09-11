@@ -1,0 +1,101 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+/* 눌림은 섀도 오프셋만큼 면을 내려앉힌다. 로고의 (+2,+2) 드롭섀도를 모션으로 재사용한다 */
+.button:active:not(:disabled) {
+  transform: translate(var(--space-bevel), var(--space-bevel));
+  box-shadow: none;
+}
+
+.button:disabled {
+  background: var(--surface-sunken);
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.fill {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.fill:hover:not(:disabled) {
+  background: var(--interactive-hover);
+}
+
+.outline {
+  background: var(--surface);
+  color: var(--interactive);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--surface-tint);
+}
+
+/* 보더를 투명으로 둬서 다른 variant 와 크기가 어긋나지 않게 한다 */
+.ghost {
+  background: transparent;
+  color: var(--interactive);
+  border-color: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--surface-tint);
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--content-on-fill);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* 36px. 44px 미만이므로 리스트 내부 인라인 액션에만 쓰고,
+   주변 여백을 포함해 44 를 확보하는 것이 사용 조건이다 */
+.sm {
+  min-width: 36px;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-body-sm);
+}
+
+.md {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+}
+
+.lg {
+  min-width: 52px;
+  min-height: 52px;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-body-lg);
+}
+
+/* 아이콘 전용은 정사각형이라 좌우 패딩을 없애고 최소 너비를 높이에 맞춘다 */
+.iconOnly {
+  padding-inline: var(--space-1);
+  aspect-ratio: 1;
+}
+
+.button:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}

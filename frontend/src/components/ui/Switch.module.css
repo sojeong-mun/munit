@@ -1,0 +1,82 @@
+/* 행 전체를 44px 로 잡아 트랙이 24px 이어도 터치 타깃을 확보한다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-body-md);
+  color: var(--content);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.track {
+  flex: none;
+  appearance: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  background: var(--surface-sunken);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-bevel);
+  inset-inline-start: var(--space-bevel);
+  aspect-ratio: 1;
+  background: var(--content);
+  border-radius: var(--radius-pill);
+  transition:
+    inset-inline-start var(--duration-fast) var(--ease-out),
+    translate var(--duration-fast) var(--ease-out);
+}
+
+.track:checked {
+  background: var(--interactive);
+}
+
+.track:checked::after {
+  background: var(--content-on-fill);
+  inset-inline-start: calc(100% - var(--space-bevel));
+  translate: -100% 0;
+}
+
+.track:disabled {
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.track:disabled::after {
+  background: var(--content-muted);
+}
+
+.row[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.track:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}

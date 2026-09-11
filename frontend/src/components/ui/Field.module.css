@@ -1,0 +1,54 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}
+
+/* 폼 컨트롤 공통 표면. Input·Textarea·Select·FileInput·DateTimeField 가 함께 쓴다.
+   AmountInput 은 input 과 단위 표기를 묶어야 해서 자기 표면을 따로 갖는다 */
+.control {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-sunken);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.control:disabled {
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.control:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
