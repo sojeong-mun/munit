@@ -45,6 +45,7 @@ MUNIT의 Y2K LAB 브랜딩 컬러 시스템 및 UI 그래픽 방향
 | Secondary | `#E87545` |
 | Accent | `#5F784D` |
 | Text | `#29251E` |
+| Border | `#3E3729` |
 
 밝고 장난스러운 **Y2K** 테마.
 
@@ -61,6 +62,7 @@ MUNIT의 Y2K LAB 브랜딩 컬러 시스템 및 UI 그래픽 방향
 | Secondary | `#A34C67` |
 | Accent | `#D3A74A` |
 | Text | `#29302A` |
+| Border | `#37402F` |
 
 조금 차분하고 디자인 스튜디오 같은 느낌의 테마.
 
@@ -79,6 +81,7 @@ MUNIT의 Y2K LAB 브랜딩 컬러 시스템 및 UI 그래픽 방향
 | Secondary | `#D85B49` |
 | Accent | `#D1A94A` |
 | Text | `#262827` |
+| Border | `#2F3A3E` |
 
 **DATA / AI / DIGITAL** 느낌이 강한 테마.
 
@@ -95,6 +98,7 @@ MUNIT의 Y2K LAB 브랜딩 컬러 시스템 및 UI 그래픽 방향
 | Secondary | `#C69BCA` |
 | Accent | `#7B9270` |
 | Text | `#292329` |
+| Border | `#3B2C36` |
 
 중채도 중심의 세련된 레트로 테마.
 

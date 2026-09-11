@@ -212,6 +212,6 @@ munit-berry-lockup.svg      munit-berry-wordmark.svg      munit-berry-compact.sv
 
 - 픽셀 맵을 파이썬으로 정의하고 색상별 병합 path SVG로 렌더. 소스: 세션 워크스페이스 `munit/src/{pix.py, art.py, theme.py, canvas_theme.py}`.
 - 시안 캔버스는 Artifact "Munit 로고 테마 랩"으로 게시.
-- **미결 1**: SUNNY·CELADON·SKY·BERRY의 Border 토큰은 파생값. 색 시스템 문서에 정식 값 추가 필요.
+- ~~**미결 1**: SUNNY·CELADON·SKY·BERRY의 Border 토큰은 파생값. 색 시스템 문서에 정식 값 추가 필요.~~ → **해소(2026-09-11)**. 네 파생값 모두 배경 대비 9.38~10.71로 충분함을 확인하고 그대로 정식값으로 확정, `munit-color-system.md` 각 테마 표에 Border 행을 추가했다. 근거는 `munit-design-system.md` §14.
 - **미결 2**: 다크 배경용 역색 버전, 1색 모노 버전은 아직 없음. 필요 시 추가.
 - **미결 3**: 이전에 제작한 마스코트(코이니/머니) 결합 로고는 이 문서 범위 밖. 별도 계열로 유지할지 폐기할지 미정.
