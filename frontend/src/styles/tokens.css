@@ -1,0 +1,65 @@
+/* MUNIT THEME LAB — 기본 테마는 MUNIT ORIGINAL */
+
+:root,
+[data-theme='original'] {
+  --color-primary: #d95845;
+  --color-secondary: #e5b34c;
+  --color-accent: #7f9255;
+  --color-background: #f5eddf;
+  --color-text: #24211d;
+  --color-border: #3c3730;
+}
+
+[data-theme='sunny'] {
+  --color-primary: #e5b83f;
+  --color-secondary: #e87545;
+  --color-accent: #5f784d;
+  --color-background: #fff2d2;
+  --color-text: #29251e;
+  --color-border: #3c3730;
+}
+
+[data-theme='celadon'] {
+  --color-primary: #78a978;
+  --color-secondary: #a34c67;
+  --color-accent: #d3a74a;
+  --color-background: #eef0df;
+  --color-text: #29302a;
+  --color-border: #343b34;
+}
+
+[data-theme='sky'] {
+  --color-primary: #69add0;
+  --color-secondary: #d85b49;
+  --color-accent: #d1a94a;
+  --color-background: #eef0e8;
+  --color-text: #262827;
+  --color-border: #333533;
+}
+
+[data-theme='berry'] {
+  --color-primary: #b94769;
+  --color-secondary: #c69bca;
+  --color-accent: #7b9270;
+  --color-background: #f0e7d9;
+  --color-text: #292329;
+  --color-border: #352d35;
+}
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --tabbar-height: 60px;
+  --content-max-width: 720px;
+
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'D2Coding', 'SFMono-Regular', Consolas, monospace;
+}
