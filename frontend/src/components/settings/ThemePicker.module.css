@@ -1,0 +1,61 @@
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.option {
+  display: block;
+  cursor: pointer;
+}
+
+/* label[data-theme] 안이라 --surface 등은 해당 테마 값으로 해석된다 (tokens.css 선택자 :root, [data-theme]) */
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  background: var(--surface);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* 선택 표시는 색만이 아니라 보더 + 하드 섀도 형태 변화로 */
+.input:checked + .card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.input:focus-visible + .card {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.name {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-bold);
+}
+
+/* 라틴 대문자 전용이라 픽셀 서체 대상에 해당 (§4-2) */
+.theme {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  color: var(--content-muted);
+  text-align: center;
+}
