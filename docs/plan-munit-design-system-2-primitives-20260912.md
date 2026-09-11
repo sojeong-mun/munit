@@ -4,7 +4,7 @@
 
 **Goal:** 토큰 레이어 위에 액션(Button 계열)·금액(Amount 계열)·폼(Field 계열) 프리미티브 13종을 CSS Modules로 구현하고, 각 컴포넌트의 접근성 계약을 테스트로 고정한다.
 
-**Architecture:** 모든 컴포넌트가 네이티브 요소에 `...rest`를 전달하고 `ref`를 포워딩한다. 상태는 `aria-*`로 표현하고 CSS가 그걸 선택자로 잡는다. 폼 5종의 label·hint·error·`aria-describedby` 배선은 내부 `Field` 컴포넌트 하나에 모아 중복을 없앤다. 라벨 연결은 런타임 경고가 아니라 **TypeScript 유니온 타입으로 강제**한다.
+**Architecture:** 모든 컴포넌트가 네이티브 요소에 `...rest`를 전달하고 `ref`를 포워딩한다. 상태는 `aria-*`로 표현하고 CSS가 그걸 선택자로 잡는다. 폼 6종의 label·hint·error·`aria-describedby` 배선은 내부 `Field` 컴포넌트 하나에 모아 중복을 없앤다. 라벨 연결은 런타임 경고가 아니라 **TypeScript 유니온 타입으로 강제**한다.
 
 **Tech Stack:** React 19, TypeScript 5.6, CSS Modules, Vitest 4.0.0, @testing-library/react 16.3.3, @testing-library/user-event 14.6.7, axe-core 4.13.0
 
@@ -61,8 +61,8 @@
 | `frontend/src/components/ui/IconButton.tsx` *(신규)* | 아이콘 전용 버튼. `Labelled` 필수. `Button.module.css` 공유 |
 | `frontend/src/components/ui/Fab.tsx` *(신규)* | 원형 강조 버튼. `Labelled` 필수. 위치 지정은 하지 않는다 |
 | `frontend/src/components/ui/Amount.tsx` + `.module.css` *(신규)* | 금액 표시. 부호·텍스트 자동 병기 |
-| `frontend/src/components/ui/AmountInput.tsx` *(신규)* | 금액 입력. `type="text"` + `inputMode="numeric"` |
-| `frontend/src/components/ui/Field.tsx` + `.module.css` *(신규)* | 폼 공통 껍데기. label·hint·error와 `aria-describedby`·`aria-invalid` 배선을 한곳에 모은다 |
+| `frontend/src/components/ui/AmountInput.tsx` + `.module.css` *(신규)* | 금액 입력. `type="text"` + `inputMode="numeric"`. 라벨·오류는 `Field`, 표면만 자기 모듈 |
+| `frontend/src/components/ui/Field.tsx` + `.module.css` *(신규)* | 폼 공통 껍데기. label·hint·error와 `aria-describedby`·`aria-invalid` 배선을 한곳에 모은다. `AmountInput`·`Input`·`Textarea`·`Select`·`FileInput`·`DateTimeField` 6종이 쓴다 |
 | `frontend/src/components/ui/Input.tsx` *(신규)* | 단일 행 텍스트 입력 |
 | `frontend/src/components/ui/Textarea.tsx` *(신규)* | 여러 행 텍스트 입력 |
 | `frontend/src/components/ui/Select.tsx` *(신규)* | 네이티브 `<select>` |
@@ -72,7 +72,7 @@
 | `frontend/src/components/ui/DateTimeField.tsx` *(신규)* | `datetime-local` 입력 |
 | `frontend/src/components/ui/index.ts` *(신규)* | 배럴. 호출부가 `@/components/ui`에서 한 번에 가져온다 |
 
-`Field`는 배럴에서 내보내지 않는다. 폼 5종의 내부 구현이고, 커스텀 컨트롤이 필요해지는 시점에 내보낸다.
+`Field`는 배럴에서 내보내지 않는다. 폼 6종의 내부 구현이고, 커스텀 컨트롤이 필요해지는 시점에 내보낸다.
 
 ---
 
@@ -798,7 +798,476 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ---
 
-## Task 3: Amount · AmountInput
+## Task 3: Field · Input · Textarea
+
+**Files:**
+- Create: `frontend/src/components/ui/Field.tsx`
+- Create: `frontend/src/components/ui/Field.module.css`
+- Create: `frontend/src/components/ui/Input.tsx`
+- Create: `frontend/src/components/ui/Textarea.tsx`
+- Test: `frontend/src/components/ui/Field.test.tsx`
+- Test: `frontend/src/components/ui/Input.test.tsx`
+
+**Interfaces:**
+- Consumes: `cx` from `./cx`, `expectNoA11yViolations` from `@/test/axe`
+- Produces:
+  - `Field` — `label: string`, `hint?: string`, `error?: string`, `id?: string`, `extraDescribedBy?: string`, `className?: string`, `children: (aria: FieldAria) => ReactNode`. 배럴에서 내보내지 않는다
+  - `type FieldAria = { id: string; 'aria-describedby': string | undefined; 'aria-invalid': true | undefined }`
+  - `Input` — `label: string`, `hint?: string`, `error?: string`, 그 외 `<input>` 속성
+  - `Textarea` — `label: string`, `hint?: string`, `error?: string`, 그 외 `<textarea>` 속성
+  - `frontend/src/components/ui/Field.module.css` — 폼 6종이 공유하는 `.field`·`.label`·`.hint`·`.error`·`.control` 클래스
+
+---
+
+- [ ] **Step 1: 실패하는 `Field` 테스트 작성**
+
+`frontend/src/components/ui/Field.test.tsx`를 만든다. `Field`는 폼 6종의 배선을 혼자 담당하므로 직접 테스트한다.
+
+```tsx
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { Field } from './Field';
+
+describe('Field', () => {
+  it('라벨을 컨트롤에 연결한다', () => {
+    render(<Field label="이메일">{(aria) => <input {...aria} />}</Field>);
+    expect(screen.getByLabelText('이메일')).toBeInTheDocument();
+  });
+
+  it('hint 를 접근 가능한 설명으로 연결한다', () => {
+    render(
+      <Field label="이메일" hint="회사 메일을 써주세요">
+        {(aria) => <input {...aria} />}
+      </Field>,
+    );
+    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription('회사 메일을 써주세요');
+  });
+
+  it('error 를 접근 가능한 설명으로 연결하고 aria-invalid 를 붙인다', () => {
+    render(
+      <Field label="이메일" error="형식이 올바르지 않아요">
+        {(aria) => <input {...aria} />}
+      </Field>,
+    );
+    const input = screen.getByLabelText('이메일');
+    expect(input).toHaveAccessibleDescription('형식이 올바르지 않아요');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('hint 와 error 가 함께 있으면 둘 다 설명에 넣는다', () => {
+    render(
+      <Field label="이메일" hint="회사 메일을 써주세요" error="형식이 올바르지 않아요">
+        {(aria) => <input {...aria} />}
+      </Field>,
+    );
+    const description = screen.getByLabelText('이메일').getAttribute('aria-describedby');
+    expect(description?.split(' ')).toHaveLength(2);
+    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription(
+      /회사 메일을 써주세요.*형식이 올바르지 않아요/,
+    );
+  });
+
+  it('error 를 alert 로 알린다', () => {
+    render(
+      <Field label="이메일" error="형식이 올바르지 않아요">
+        {(aria) => <input {...aria} />}
+      </Field>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('형식이 올바르지 않아요');
+  });
+
+  it('hint·error 가 없으면 aria-describedby 와 aria-invalid 를 붙이지 않는다', () => {
+    render(<Field label="이메일">{(aria) => <input {...aria} />}</Field>);
+    const input = screen.getByLabelText('이메일');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    expect(input).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('extraDescribedBy 를 설명 앞에 붙인다', () => {
+    render(
+      <Field label="금액" extraDescribedBy="unit" hint="원 단위로 입력해주세요">
+        {(aria) => (
+          <>
+            <input {...aria} />
+            <span id="unit">원</span>
+          </>
+        )}
+      </Field>,
+    );
+    const ids = screen.getByLabelText('금액').getAttribute('aria-describedby')?.split(' ');
+    expect(ids?.[0]).toBe('unit');
+    expect(ids).toHaveLength(2);
+  });
+
+  it('호출부가 준 id 를 쓴다', () => {
+    render(<Field label="이메일" id="email">{(aria) => <input {...aria} />}</Field>);
+    expect(screen.getByLabelText('이메일')).toHaveAttribute('id', 'email');
+  });
+
+  it('id 를 주지 않으면 필드마다 다른 id 를 만든다', () => {
+    render(
+      <>
+        <Field label="이름">{(aria) => <input {...aria} />}</Field>
+        <Field label="별명">{(aria) => <input {...aria} />}</Field>
+      </>,
+    );
+    const first = screen.getByLabelText('이름').getAttribute('id');
+    const second = screen.getByLabelText('별명').getAttribute('id');
+    expect(first).toBeTruthy();
+    expect(first).not.toBe(second);
+  });
+});
+```
+
+- [ ] **Step 2: 테스트 실행해서 실패를 확인**
+
+```bash
+cd frontend && npm test -- src/components/ui/Field.test.tsx
+```
+
+기대: `./Field` 모듈을 찾을 수 없어 실패.
+
+- [ ] **Step 3: `Field.module.css` 작성**
+
+```css
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}
+
+/* 폼 컨트롤 공통 표면. Input·Textarea·Select·FileInput·DateTimeField 가 함께 쓴다.
+   AmountInput 은 input 과 단위 표기를 묶어야 해서 자기 표면을 따로 갖는다 */
+.control {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-sunken);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.control:disabled {
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+```
+
+- [ ] **Step 4: `Field.tsx` 작성**
+
+```tsx
+import { useId, type ReactNode } from 'react';
+import { cx } from './cx';
+import styles from './Field.module.css';
+
+/** Field 가 계산해 컨트롤에 그대로 펼치는 속성들 */
+export interface FieldAria {
+  id: string;
+  'aria-describedby': string | undefined;
+  'aria-invalid': true | undefined;
+}
+
+export interface FieldProps {
+  label: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+  /** 컨트롤에 추가로 연결할 설명 요소의 id. AmountInput 의 단위 표기('원')처럼
+      Field 가 알 수 없는 설명이 있을 때 쓴다 */
+  extraDescribedBy?: string;
+  className?: string;
+  children: (aria: FieldAria) => ReactNode;
+}
+
+/** 폼 6종의 label·hint·error 배선을 한곳에 모은다. 각 컴포넌트가 같은 useId·
+    aria-describedby 조립을 반복하면 한 곳만 틀려도 알아채기 어렵다 */
+export function Field({
+  label,
+  hint,
+  error,
+  id,
+  extraDescribedBy,
+  className,
+  children,
+}: FieldProps) {
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const hintId = `${controlId}-hint`;
+  const errorId = `${controlId}-error`;
+
+  const describedBy = cx(extraDescribedBy, hint && hintId, error && errorId);
+
+  return (
+    <div className={cx(styles.field, className)}>
+      <label className={styles.label} htmlFor={controlId}>
+        {label}
+      </label>
+
+      {children({
+        id: controlId,
+        'aria-describedby': describedBy || undefined,
+        'aria-invalid': error ? true : undefined,
+      })}
+
+      {hint && (
+        <p className={styles.hint} id={hintId}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p className={styles.error} id={errorId} role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+`children`을 함수로 받는 이유: 컨트롤이 `<input>`·`<textarea>`·`<select>`·`<fieldset>`으로 다르기 때문에 `Field`가 직접 렌더할 수 없다. 그렇다고 각 컴포넌트가 배선을 복제하면 한 곳만 틀려도 알아채기 어렵다. 계산된 속성만 넘기고 요소는 호출부가 만든다.
+
+**스프레드 순서는 `{...rest}` 다음 `{...aria}`로 고정한다.** 호출부가 `aria-describedby`를 직접 넘겨도 `Field`의 계산값이 이긴다. 설명 연결의 단일 소유자를 `Field`로 두는 쪽이 안전하다 — 두 값을 병합하면 중복 id·순서 문제가 생기고, 호출부가 이기게 하면 `hint`·`error`가 조용히 낭독기에서 사라진다. 추가 설명이 필요한 호출부는 `hint`를 쓴다.
+
+- [ ] **Step 5: 테스트 실행해서 통과를 확인**
+
+```bash
+cd frontend && npm test -- src/components/ui/Field.test.tsx
+```
+
+기대: 9개 PASS.
+
+- [ ] **Step 6: 실패하는 `Input`·`Textarea` 테스트 작성**
+
+`frontend/src/components/ui/Input.test.tsx`를 만든다.
+
+```tsx
+import { createRef } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expectNoA11yViolations } from '@/test/axe';
+import { Input } from './Input';
+import { Textarea } from './Textarea';
+
+describe('Input', () => {
+  it('라벨로 찾을 수 있다', () => {
+    render(<Input label="이메일" />);
+    expect(screen.getByLabelText('이메일')).toBeInTheDocument();
+  });
+
+  it('입력을 호출부에 전달한다', async () => {
+    const onChange = vi.fn();
+    render(<Input label="이메일" onChange={onChange} />);
+    await userEvent.type(screen.getByLabelText('이메일'), 'a');
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  it('hint 를 설명으로 연결한다', () => {
+    render(<Input label="이메일" hint="회사 메일을 써주세요" />);
+    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription('회사 메일을 써주세요');
+  });
+
+  it('error 를 설명·aria-invalid·alert 로 연결한다', () => {
+    render(<Input label="이메일" error="형식이 올바르지 않아요" />);
+    expect(screen.getByLabelText('이메일')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('형식이 올바르지 않아요');
+  });
+
+  it('rest 속성을 네이티브 input 에 전달한다', () => {
+    render(<Input label="이메일" type="email" autoComplete="email" />);
+    const input = screen.getByLabelText('이메일');
+    expect(input).toHaveAttribute('type', 'email');
+    expect(input).toHaveAttribute('autoComplete', 'email');
+  });
+
+  it('ref 를 네이티브 input 으로 포워딩한다', () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<Input label="이메일" ref={ref} />);
+    expect(ref.current).toBeInstanceOf(HTMLInputElement);
+  });
+
+  it('disabled 를 반영한다', () => {
+    render(<Input label="이메일" disabled />);
+    expect(screen.getByLabelText('이메일')).toBeDisabled();
+  });
+
+  it('접근성 위반이 없다', async () => {
+    const { container } = render(<Input label="이메일" hint="회사 메일을 써주세요" />);
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('Textarea', () => {
+  it('라벨로 찾을 수 있다', () => {
+    render(<Textarea label="메모" />);
+    expect(screen.getByLabelText('메모')).toBeInTheDocument();
+  });
+
+  it('입력을 호출부에 전달한다', async () => {
+    const onChange = vi.fn();
+    render(<Textarea label="메모" onChange={onChange} />);
+    await userEvent.type(screen.getByLabelText('메모'), 'a');
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  it('error 를 aria-invalid 와 alert 로 연결한다', () => {
+    render(<Textarea label="메모" error="200자 이내로 써주세요" />);
+    expect(screen.getByLabelText('메모')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('200자 이내로 써주세요');
+  });
+
+  it('rest 속성을 네이티브 textarea 에 전달한다', () => {
+    render(<Textarea label="메모" rows={5} maxLength={200} />);
+    const textarea = screen.getByLabelText('메모');
+    expect(textarea).toHaveAttribute('rows', '5');
+    expect(textarea).toHaveAttribute('maxLength', '200');
+  });
+
+  it('ref 를 네이티브 textarea 로 포워딩한다', () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<Textarea label="메모" ref={ref} />);
+    expect(ref.current).toBeInstanceOf(HTMLTextAreaElement);
+  });
+
+  it('접근성 위반이 없다', async () => {
+    const { container } = render(<Textarea label="메모" />);
+    await expectNoA11yViolations(container);
+  });
+});
+```
+
+- [ ] **Step 7: 테스트 실행해서 실패를 확인**
+
+```bash
+cd frontend && npm test -- src/components/ui/Input.test.tsx
+```
+
+기대: `./Input`·`./Textarea` 모듈을 찾을 수 없어 실패.
+
+- [ ] **Step 8: `Input.tsx` 작성**
+
+```tsx
+import { forwardRef, type InputHTMLAttributes } from 'react';
+import { cx } from './cx';
+import { Field } from './Field';
+import styles from './Field.module.css';
+
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+  label: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+  fieldClassName?: string;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { label, hint, error, id, className, fieldClassName, ...rest },
+  ref,
+) {
+  return (
+    <Field label={label} hint={hint} error={error} id={id} className={fieldClassName}>
+      {(aria) => <input {...rest} {...aria} ref={ref} className={cx(styles.control, className)} />}
+    </Field>
+  );
+});
+```
+
+`className`과 `fieldClassName`을 나누는 이유: 컨트롤 자체를 꾸미는 경우와 라벨·오류를 포함한 필드 전체 배치를 조정하는 경우가 다르다. 하나로 합치면 호출부가 어느 쪽에 붙는지 매번 확인해야 한다.
+
+- [ ] **Step 9: `Textarea.tsx` 작성**
+
+```tsx
+import { forwardRef, type TextareaHTMLAttributes } from 'react';
+import { cx } from './cx';
+import { Field } from './Field';
+import styles from './Field.module.css';
+
+export interface TextareaProps
+  extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
+  label: string;
+  hint?: string;
+  error?: string;
+  id?: string;
+  fieldClassName?: string;
+}
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  { label, hint, error, id, className, fieldClassName, rows = 3, ...rest },
+  ref,
+) {
+  return (
+    <Field label={label} hint={hint} error={error} id={id} className={fieldClassName}>
+      {(aria) => (
+        <textarea
+          {...rest}
+          {...aria}
+          ref={ref}
+          rows={rows}
+          className={cx(styles.control, className)}
+        />
+      )}
+    </Field>
+  );
+});
+```
+
+- [ ] **Step 10: 테스트 실행해서 통과를 확인**
+
+```bash
+cd frontend && npm test -- src/components/ui/Input.test.tsx
+```
+
+기대: 14개 PASS.
+
+- [ ] **Step 11: 전체 테스트·타입 확인**
+
+```bash
+cd frontend && npm test && npm run typecheck
+```
+
+- [ ] **Step 12: 커밋**
+
+```bash
+cd .. && git add frontend/src/components/ui && git commit -m "feat: Field·Input·Textarea 프리미티브
+
+- Field: 폼 6종의 label·hint·error 와 aria-describedby·aria-invalid 배선을
+  한곳에 모았다. 컨트롤 요소가 input/textarea/select/fieldset 으로 달라
+  children 을 함수로 받아 계산된 속성만 넘긴다. 배럴에서 내보내지 않는다
+- error 는 role=alert 로 알리고 hint 와 함께 있으면 둘 다 설명에 넣는다
+- className(컨트롤)과 fieldClassName(필드 전체)을 분리 — 하나로 합치면
+  호출부가 어느 쪽에 붙는지 매번 확인해야 한다
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+```
+
+---
+
+## Task 4: Amount · AmountInput
 
 **Files:**
 - Create: `frontend/src/components/ui/Amount.tsx`
@@ -809,10 +1278,10 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 - Test: `frontend/src/components/ui/AmountInput.test.tsx`
 
 **Interfaces:**
-- Consumes: `cx` from `./cx`, `expectNoA11yViolations` from `@/test/axe`
+- Consumes: `cx` from `./cx`, `Field` from `./Field`(Task 3), `expectNoA11yViolations` from `@/test/axe`
 - Produces:
   - `Amount` — `value: number`, `type?: 'expense' | 'income'`, `size?: 'sm' | 'md' | 'lg'`(기본 `'md'`), 그 외 `<span>` 속성
-  - `AmountInput` — `label: string`, `value: number`, `onValueChange: (value: number) => void`, `error?: string`, 그 외 `<input>` 속성(`value`·`onChange`·`type`·`inputMode` 제외)
+  - `AmountInput` — `label: string`, `value: number`, `onValueChange: (value: number) => void`, `hint?: string`, `error?: string`, `id?: string`, `fieldClassName?: string`, 그 외 `<input>` 속성(`value`·`onChange`·`type`·`inputMode`·`id` 제외)
   - `AmountType` 타입
 
 ---
@@ -1104,19 +1573,10 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
 
 - [ ] **Step 8: `AmountInput.module.css` 작성**
 
+`.field`·`.label`·`.error`는 `Field.module.css`에 이미 있으므로 다시 만들지 않는다. 이 파일은 금액 입력 고유의 표면만 갖는다.
+
 ```css
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.label {
-  font-size: var(--text-body-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--content);
-}
-
+/* input 과 단위 표기를 한 테두리 안에 묶는다. 금액은 52px 로 다른 필드보다 높다 */
 .control {
   display: flex;
   align-items: center;
@@ -1159,12 +1619,6 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
   font-size: var(--text-body-md);
   color: var(--content-muted);
 }
-
-.error {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  color: var(--danger);
-}
 ```
 
 - [ ] **Step 9: `AmountInput.tsx` 작성**
@@ -1172,6 +1626,7 @@ cd frontend && npm test -- src/components/ui/AmountInput.test.tsx
 ```tsx
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
 import { cx } from './cx';
+import { Field } from './Field';
 import styles from './AmountInput.module.css';
 
 /** 원 단위 정수. 12자리면 999,999,999,999 원까지 담는다 */
@@ -1182,61 +1637,63 @@ const formatter = new Intl.NumberFormat('ko-KR');
 export interface AmountInputProps
   extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
-    'value' | 'onChange' | 'type' | 'inputMode'
+    'value' | 'onChange' | 'type' | 'inputMode' | 'id'
   > {
   label: string;
   value: number;
   onValueChange: (value: number) => void;
+  hint?: string;
   error?: string;
+  id?: string;
+  fieldClassName?: string;
 }
 
 export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(function AmountInput(
-  { label, value, onValueChange, error, id, className, ...rest },
+  { label, value, onValueChange, hint, error, id, className, fieldClassName, ...rest },
   ref,
 ) {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const unitId = `${inputId}-unit`;
-  const errorId = `${inputId}-error`;
+  const unitId = useId();
 
   return (
-    <div className={cx(styles.field, className)}>
-      <label className={styles.label} htmlFor={inputId}>
-        {label}
-      </label>
-
-      <div className={styles.control} data-invalid={error ? 'true' : undefined}>
-        <input
-          {...rest}
-          ref={ref}
-          id={inputId}
-          className={styles.input}
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          // 0 을 표시하면 사용자가 지우고 입력해야 한다
-          value={value === 0 ? '' : formatter.format(value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={cx(unitId, error && errorId)}
-          onChange={(event) => {
-            const digits = event.target.value.replace(/\D/g, '').slice(0, MAX_DIGITS);
-            onValueChange(digits === '' ? 0 : Number(digits));
-          }}
-        />
-        <span className={styles.unit} id={unitId}>
-          원
-        </span>
-      </div>
-
-      {error && (
-        <p className={styles.error} id={errorId} role="alert">
-          {error}
-        </p>
+    <Field
+      label={label}
+      hint={hint}
+      error={error}
+      id={id}
+      extraDescribedBy={unitId}
+      className={fieldClassName}
+    >
+      {(aria) => (
+        <div
+          className={cx(styles.control, className)}
+          data-invalid={error ? 'true' : undefined}
+        >
+          <input
+            {...rest}
+            {...aria}
+            ref={ref}
+            className={styles.input}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            // 0 을 표시하면 사용자가 지우고 입력해야 한다
+            value={value === 0 ? '' : formatter.format(value)}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, '').slice(0, MAX_DIGITS);
+              onValueChange(digits === '' ? 0 : Number(digits));
+            }}
+          />
+          <span className={styles.unit} id={unitId}>
+            원
+          </span>
+        </div>
       )}
-    </div>
+    </Field>
   );
 });
 ```
+
+`Field`를 쓰는 이유: 라벨·오류 렌더와 `useId`·`aria-describedby` 조립을 직접 하면 `Field`와 같은 로직이 두 곳에 생긴다. 단위 표기만 `Field`가 모르는 설명이므로 `extraDescribedBy`로 넘긴다. `data-invalid`는 테두리 색을 바꾸기 위한 것이고 `aria-invalid`는 `Field`가 컨트롤에 직접 붙인다.
 
 `type="number"`를 쓰지 않는 이유 세 가지:
 1. 휠 스크롤·스피너로 값이 의도 없이 바뀐다
@@ -1273,447 +1730,6 @@ cd .. && git add frontend/src/components/ui && git commit -m "feat: Amount·Amou
 - AmountInput: type=\"text\" + inputMode=\"numeric\". type=\"number\" 는
   휠로 값이 바뀌고 콤마 입력 시 valueAsNumber 가 NaN 이 된다
 - 단위 '원'을 aria-describedby 로 연결해 낭독기가 단위를 읽게 한다
-
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
-```
-
----
-
-## Task 4: Field · Input · Textarea
-
-**Files:**
-- Create: `frontend/src/components/ui/Field.tsx`
-- Create: `frontend/src/components/ui/Field.module.css`
-- Create: `frontend/src/components/ui/Input.tsx`
-- Create: `frontend/src/components/ui/Textarea.tsx`
-- Test: `frontend/src/components/ui/Field.test.tsx`
-- Test: `frontend/src/components/ui/Input.test.tsx`
-
-**Interfaces:**
-- Consumes: `cx` from `./cx`, `expectNoA11yViolations` from `@/test/axe`
-- Produces:
-  - `Field` — `label: string`, `hint?: string`, `error?: string`, `id?: string`, `className?: string`, `children: (aria: FieldAria) => ReactNode`. 배럴에서 내보내지 않는다
-  - `type FieldAria = { id: string; 'aria-describedby': string | undefined; 'aria-invalid': true | undefined }`
-  - `Input` — `label: string`, `hint?: string`, `error?: string`, 그 외 `<input>` 속성
-  - `Textarea` — `label: string`, `hint?: string`, `error?: string`, 그 외 `<textarea>` 속성
-  - `frontend/src/components/ui/Field.module.css` — 폼 5종이 공유하는 `.field`·`.label`·`.hint`·`.error`·`.control` 클래스
-
----
-
-- [ ] **Step 1: 실패하는 `Field` 테스트 작성**
-
-`frontend/src/components/ui/Field.test.tsx`를 만든다. `Field`는 폼 5종의 배선을 혼자 담당하므로 직접 테스트한다.
-
-```tsx
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { Field } from './Field';
-
-describe('Field', () => {
-  it('라벨을 컨트롤에 연결한다', () => {
-    render(<Field label="이메일">{(aria) => <input {...aria} />}</Field>);
-    expect(screen.getByLabelText('이메일')).toBeInTheDocument();
-  });
-
-  it('hint 를 접근 가능한 설명으로 연결한다', () => {
-    render(
-      <Field label="이메일" hint="회사 메일을 써주세요">
-        {(aria) => <input {...aria} />}
-      </Field>,
-    );
-    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription('회사 메일을 써주세요');
-  });
-
-  it('error 를 접근 가능한 설명으로 연결하고 aria-invalid 를 붙인다', () => {
-    render(
-      <Field label="이메일" error="형식이 올바르지 않아요">
-        {(aria) => <input {...aria} />}
-      </Field>,
-    );
-    const input = screen.getByLabelText('이메일');
-    expect(input).toHaveAccessibleDescription('형식이 올바르지 않아요');
-    expect(input).toHaveAttribute('aria-invalid', 'true');
-  });
-
-  it('hint 와 error 가 함께 있으면 둘 다 설명에 넣는다', () => {
-    render(
-      <Field label="이메일" hint="회사 메일을 써주세요" error="형식이 올바르지 않아요">
-        {(aria) => <input {...aria} />}
-      </Field>,
-    );
-    const description = screen.getByLabelText('이메일').getAttribute('aria-describedby');
-    expect(description?.split(' ')).toHaveLength(2);
-    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription(
-      /회사 메일을 써주세요.*형식이 올바르지 않아요/,
-    );
-  });
-
-  it('error 를 alert 로 알린다', () => {
-    render(
-      <Field label="이메일" error="형식이 올바르지 않아요">
-        {(aria) => <input {...aria} />}
-      </Field>,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent('형식이 올바르지 않아요');
-  });
-
-  it('hint·error 가 없으면 aria-describedby 와 aria-invalid 를 붙이지 않는다', () => {
-    render(<Field label="이메일">{(aria) => <input {...aria} />}</Field>);
-    const input = screen.getByLabelText('이메일');
-    expect(input).not.toHaveAttribute('aria-describedby');
-    expect(input).not.toHaveAttribute('aria-invalid');
-  });
-
-  it('호출부가 준 id 를 쓴다', () => {
-    render(<Field label="이메일" id="email">{(aria) => <input {...aria} />}</Field>);
-    expect(screen.getByLabelText('이메일')).toHaveAttribute('id', 'email');
-  });
-
-  it('id 를 주지 않으면 필드마다 다른 id 를 만든다', () => {
-    render(
-      <>
-        <Field label="이름">{(aria) => <input {...aria} />}</Field>
-        <Field label="별명">{(aria) => <input {...aria} />}</Field>
-      </>,
-    );
-    const first = screen.getByLabelText('이름').getAttribute('id');
-    const second = screen.getByLabelText('별명').getAttribute('id');
-    expect(first).toBeTruthy();
-    expect(first).not.toBe(second);
-  });
-});
-```
-
-- [ ] **Step 2: 테스트 실행해서 실패를 확인**
-
-```bash
-cd frontend && npm test -- src/components/ui/Field.test.tsx
-```
-
-기대: `./Field` 모듈을 찾을 수 없어 실패.
-
-- [ ] **Step 3: `Field.module.css` 작성**
-
-```css
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.label {
-  font-size: var(--text-body-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--content);
-}
-
-.hint {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  color: var(--content-muted);
-}
-
-.error {
-  margin: 0;
-  font-size: var(--text-body-sm);
-  color: var(--danger);
-}
-
-/* 폼 컨트롤 공통 표면. Input·Textarea·Select·FileInput·DateTimeField 가 함께 쓴다 */
-.control {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-sunken);
-  color: var(--content);
-  border: var(--bevel-width) solid var(--border);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: var(--text-body-md);
-}
-
-.control[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-
-.control:disabled {
-  color: var(--content-muted);
-  border-color: var(--border-subtle);
-  cursor: not-allowed;
-}
-```
-
-- [ ] **Step 4: `Field.tsx` 작성**
-
-```tsx
-import { useId, type ReactNode } from 'react';
-import { cx } from './cx';
-import styles from './Field.module.css';
-
-/** Field 가 계산해 컨트롤에 그대로 펼치는 속성들 */
-export interface FieldAria {
-  id: string;
-  'aria-describedby': string | undefined;
-  'aria-invalid': true | undefined;
-}
-
-export interface FieldProps {
-  label: string;
-  hint?: string;
-  error?: string;
-  id?: string;
-  className?: string;
-  children: (aria: FieldAria) => ReactNode;
-}
-
-/** 폼 5종의 label·hint·error 배선을 한곳에 모은다. 각 컴포넌트가 같은 useId·
-    aria-describedby 조립을 반복하면 한 곳만 틀려도 알아채기 어렵다 */
-export function Field({ label, hint, error, id, className, children }: FieldProps) {
-  const generatedId = useId();
-  const controlId = id ?? generatedId;
-  const hintId = `${controlId}-hint`;
-  const errorId = `${controlId}-error`;
-
-  const describedBy = cx(hint && hintId, error && errorId);
-
-  return (
-    <div className={cx(styles.field, className)}>
-      <label className={styles.label} htmlFor={controlId}>
-        {label}
-      </label>
-
-      {children({
-        id: controlId,
-        'aria-describedby': describedBy || undefined,
-        'aria-invalid': error ? true : undefined,
-      })}
-
-      {hint && (
-        <p className={styles.hint} id={hintId}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p className={styles.error} id={errorId} role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-```
-
-`children`을 함수로 받는 이유: 컨트롤이 `<input>`·`<textarea>`·`<select>`·`<fieldset>`으로 다르기 때문에 `Field`가 직접 렌더할 수 없다. 그렇다고 각 컴포넌트가 배선을 복제하면 한 곳만 틀려도 알아채기 어렵다. 계산된 속성만 넘기고 요소는 호출부가 만든다.
-
-**스프레드 순서는 `{...rest}` 다음 `{...aria}`로 고정한다.** 호출부가 `aria-describedby`를 직접 넘겨도 `Field`의 계산값이 이긴다. 설명 연결의 단일 소유자를 `Field`로 두는 쪽이 안전하다 — 두 값을 병합하면 중복 id·순서 문제가 생기고, 호출부가 이기게 하면 `hint`·`error`가 조용히 낭독기에서 사라진다. 추가 설명이 필요한 호출부는 `hint`를 쓴다.
-
-- [ ] **Step 5: 테스트 실행해서 통과를 확인**
-
-```bash
-cd frontend && npm test -- src/components/ui/Field.test.tsx
-```
-
-기대: 8개 PASS.
-
-- [ ] **Step 6: 실패하는 `Input`·`Textarea` 테스트 작성**
-
-`frontend/src/components/ui/Input.test.tsx`를 만든다.
-
-```tsx
-import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { expectNoA11yViolations } from '@/test/axe';
-import { Input } from './Input';
-import { Textarea } from './Textarea';
-
-describe('Input', () => {
-  it('라벨로 찾을 수 있다', () => {
-    render(<Input label="이메일" />);
-    expect(screen.getByLabelText('이메일')).toBeInTheDocument();
-  });
-
-  it('입력을 호출부에 전달한다', async () => {
-    const onChange = vi.fn();
-    render(<Input label="이메일" onChange={onChange} />);
-    await userEvent.type(screen.getByLabelText('이메일'), 'a');
-    expect(onChange).toHaveBeenCalled();
-  });
-
-  it('hint 를 설명으로 연결한다', () => {
-    render(<Input label="이메일" hint="회사 메일을 써주세요" />);
-    expect(screen.getByLabelText('이메일')).toHaveAccessibleDescription('회사 메일을 써주세요');
-  });
-
-  it('error 를 설명·aria-invalid·alert 로 연결한다', () => {
-    render(<Input label="이메일" error="형식이 올바르지 않아요" />);
-    expect(screen.getByLabelText('이메일')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByRole('alert')).toHaveTextContent('형식이 올바르지 않아요');
-  });
-
-  it('rest 속성을 네이티브 input 에 전달한다', () => {
-    render(<Input label="이메일" type="email" autoComplete="email" />);
-    const input = screen.getByLabelText('이메일');
-    expect(input).toHaveAttribute('type', 'email');
-    expect(input).toHaveAttribute('autoComplete', 'email');
-  });
-
-  it('ref 를 네이티브 input 으로 포워딩한다', () => {
-    const ref = createRef<HTMLInputElement>();
-    render(<Input label="이메일" ref={ref} />);
-    expect(ref.current).toBeInstanceOf(HTMLInputElement);
-  });
-
-  it('disabled 를 반영한다', () => {
-    render(<Input label="이메일" disabled />);
-    expect(screen.getByLabelText('이메일')).toBeDisabled();
-  });
-
-  it('접근성 위반이 없다', async () => {
-    const { container } = render(<Input label="이메일" hint="회사 메일을 써주세요" />);
-    await expectNoA11yViolations(container);
-  });
-});
-
-describe('Textarea', () => {
-  it('라벨로 찾을 수 있다', () => {
-    render(<Textarea label="메모" />);
-    expect(screen.getByLabelText('메모')).toBeInTheDocument();
-  });
-
-  it('입력을 호출부에 전달한다', async () => {
-    const onChange = vi.fn();
-    render(<Textarea label="메모" onChange={onChange} />);
-    await userEvent.type(screen.getByLabelText('메모'), 'a');
-    expect(onChange).toHaveBeenCalled();
-  });
-
-  it('error 를 aria-invalid 와 alert 로 연결한다', () => {
-    render(<Textarea label="메모" error="200자 이내로 써주세요" />);
-    expect(screen.getByLabelText('메모')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByRole('alert')).toHaveTextContent('200자 이내로 써주세요');
-  });
-
-  it('rest 속성을 네이티브 textarea 에 전달한다', () => {
-    render(<Textarea label="메모" rows={5} maxLength={200} />);
-    const textarea = screen.getByLabelText('메모');
-    expect(textarea).toHaveAttribute('rows', '5');
-    expect(textarea).toHaveAttribute('maxLength', '200');
-  });
-
-  it('ref 를 네이티브 textarea 로 포워딩한다', () => {
-    const ref = createRef<HTMLTextAreaElement>();
-    render(<Textarea label="메모" ref={ref} />);
-    expect(ref.current).toBeInstanceOf(HTMLTextAreaElement);
-  });
-
-  it('접근성 위반이 없다', async () => {
-    const { container } = render(<Textarea label="메모" />);
-    await expectNoA11yViolations(container);
-  });
-});
-```
-
-- [ ] **Step 7: 테스트 실행해서 실패를 확인**
-
-```bash
-cd frontend && npm test -- src/components/ui/Input.test.tsx
-```
-
-기대: `./Input`·`./Textarea` 모듈을 찾을 수 없어 실패.
-
-- [ ] **Step 8: `Input.tsx` 작성**
-
-```tsx
-import { forwardRef, type InputHTMLAttributes } from 'react';
-import { cx } from './cx';
-import { Field } from './Field';
-import styles from './Field.module.css';
-
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
-  label: string;
-  hint?: string;
-  error?: string;
-  id?: string;
-  fieldClassName?: string;
-}
-
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, hint, error, id, className, fieldClassName, ...rest },
-  ref,
-) {
-  return (
-    <Field label={label} hint={hint} error={error} id={id} className={fieldClassName}>
-      {(aria) => <input {...rest} {...aria} ref={ref} className={cx(styles.control, className)} />}
-    </Field>
-  );
-});
-```
-
-`className`과 `fieldClassName`을 나누는 이유: 컨트롤 자체를 꾸미는 경우와 라벨·오류를 포함한 필드 전체 배치를 조정하는 경우가 다르다. 하나로 합치면 호출부가 어느 쪽에 붙는지 매번 확인해야 한다.
-
-- [ ] **Step 9: `Textarea.tsx` 작성**
-
-```tsx
-import { forwardRef, type TextareaHTMLAttributes } from 'react';
-import { cx } from './cx';
-import { Field } from './Field';
-import styles from './Field.module.css';
-
-export interface TextareaProps
-  extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
-  label: string;
-  hint?: string;
-  error?: string;
-  id?: string;
-  fieldClassName?: string;
-}
-
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, hint, error, id, className, fieldClassName, rows = 3, ...rest },
-  ref,
-) {
-  return (
-    <Field label={label} hint={hint} error={error} id={id} className={fieldClassName}>
-      {(aria) => (
-        <textarea
-          {...rest}
-          {...aria}
-          ref={ref}
-          rows={rows}
-          className={cx(styles.control, className)}
-        />
-      )}
-    </Field>
-  );
-});
-```
-
-- [ ] **Step 10: 테스트 실행해서 통과를 확인**
-
-```bash
-cd frontend && npm test -- src/components/ui/Input.test.tsx
-```
-
-기대: 14개 PASS.
-
-- [ ] **Step 11: 전체 테스트·타입 확인**
-
-```bash
-cd frontend && npm test && npm run typecheck
-```
-
-- [ ] **Step 12: 커밋**
-
-```bash
-cd .. && git add frontend/src/components/ui && git commit -m "feat: Field·Input·Textarea 프리미티브
-
-- Field: 폼 5종의 label·hint·error 와 aria-describedby·aria-invalid 배선을
-  한곳에 모았다. 컨트롤 요소가 input/textarea/select/fieldset 으로 달라
-  children 을 함수로 받아 계산된 속성만 넘긴다. 배럴에서 내보내지 않는다
-- error 는 role=alert 로 알리고 hint 와 함께 있으면 둘 다 설명에 넣는다
-- className(컨트롤)과 fieldClassName(필드 전체)을 분리 — 하나로 합치면
-  호출부가 어느 쪽에 붙는지 매번 확인해야 한다
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
@@ -2851,7 +2867,7 @@ cd .. && git add frontend/src/components/ui && git commit -m "feat: FileInput·D
   변환 함수를 따로 내보내 테스트로 고정했다
 - 파싱도 new Date(문자열) 대신 정규식으로 부분을 뽑아 조립한다.
   문자열 파싱은 브라우저 구현차가 있다
-- index.ts 배럴. Field 는 폼 5종의 내부 구현이라 내보내지 않는다
+- index.ts 배럴. Field 는 폼 6종의 내부 구현이라 내보내지 않는다
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
