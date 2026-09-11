@@ -54,9 +54,11 @@
 
 ## 3. 레이어 구조
 
+아래 나열은 각 파일의 책임을 설명하는 순서이며 실제 로드 순서가 아니다. 실제 `@import` 순서는 `index.css`가 정한다 — `reset.css`가 `var()`로 토큰을 참조하므로 `fonts → palette → tokens → reset` 순으로 로드해야 한다.
+
 ```
 frontend/src/styles/
-  index.css        아래 파일을 순서대로 @import
+  index.css        아래 파일을 @import (로드 순서는 fonts → palette → tokens → reset)
   reset.css        박스사이징·마진·포커스 링·visually-hidden
   fonts.css        @font-face
   palette.css      원시 팔레트 — [data-theme] 5블록. 색 변경은 이 파일만 수정
@@ -108,7 +110,8 @@ MonaS에서 한글본(`12TextKR`, 799KB)을 쓰지 않는 이유: 픽셀로 표�
   src: url('/fonts/MonaS10x12.woff2') format('woff2');
   font-weight: 400;
   font-display: block;   /* ※ §12 실측 후 확정 */
-  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+2500-25FF, U+2600-26FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20A9, U+2190-21FF,
+    U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
 }
 
 @font-face {
@@ -121,6 +124,7 @@ MonaS에서 한글본(`12TextKR`, 799KB)을 쓰지 않는 이유: 픽셀로 표�
 ```
 
 - MonaS에 `unicode-range`를 거는 이유: 한글이 픽셀 서체로 새는 것을 서체 레이어에서 원천 차단한다. 호출부가 `--font-display`를 한글에 잘못 적용해도 Pretendard로 폴백된다.
+- 위 범위는 라틴·기본 기호(U+0000-00FF 등)에 더해 브랜드 그래픽이 실제로 쓰는 문자를 포함해야 한다 — 마이너스 부호 `−`(U+2212, U+2200-22FF 대역), 원화 기호 `₩`(U+20A9), 픽셀 장식 문자 `● ▲ ▼ ▪ ▫`(U+25A0-25FF)와 `✦`(U+2700-27BF)가 빠지면 이 문자들이 폴백 서체로 샌다.
 - `font-display: block`을 후보로 두는 이유: `swap`이면 비례폭 폴백 → 픽셀 등폭 전환에서 금액 레이아웃이 튄다. 다만 `block`은 최대 3초 텍스트 비표시 구간이 생긴다. **실측 후 확정** (§12).
 - Pretendard Regular만 `<link rel="preload">`.
 
@@ -224,6 +228,8 @@ OFL은 "폰트 자체만 따로 판매"만 금지하므로, 앱에 번들해 서
 
 `--brand-1/2/3`은 로고 문서의 글자 역할 배정(M·i → P, u·t → S, n → A)과 번호가 대응한다. `--logo-*`는 로고용 **대비 보정 후** 값이라 `--brand-*`와 다르며, 로고 문서 6절 값을 그대로 옮긴 것이다.
 
+> **각주**: celadon의 `--brand-2-strong`(`#A34C67`)은 `--brand-2`와 값이 같다. §5-1 공식상 정확하다 — 원색이 이미 배경 대비 4.80이라 감광 0단계에서 목표를 달성했기 때문이다. 다만 §6-1 규칙 2("원색 위에 텍스트를 올리지 않는다")가 이 한 칸에서는 원색과 -strong이 같은 값이라 눈으로 구분되지 않으므로 주의가 필요하다.
+
 ### 5-3. 파생값 산출식
 
 | 토큰 | 공식 | 용도 |
@@ -269,19 +275,19 @@ OFL은 "폰트 자체만 따로 판매"만 금지하므로, 앱에 번들해 서
   --focus-ring: var(--brand-1-strong);
 
   /* 데이터 — 테마 무관 고정 */
-  --data-expense: #A8402F;
+  --data-expense: #8D3627;
   --data-income: #37624A;
-  --data-neutral: #6B6257;
+  --data-neutral: #5A5249;
   --chart-1: #993E31;  /* 토마토 */
-  --chart-2: #725C1F;  /* 머스터드 */
+  --chart-2: #604D1A;  /* 머스터드 */
   --chart-3: #476447;  /* 올리브 */
-  --chart-4: #3E677B;  /* 스카이 */
+  --chart-4: #345767;  /* 스카이 */
   --chart-5: #9B3C58;  /* 베리 */
 
   /* 상태 — 테마 무관 고정 */
-  --danger: #B02A22;   --danger-surface: #EFDDD0;
-  --warning: #7A5A16;  --warning-surface: #EBE1CF;
-  --success: #2F6B45;  --success-surface: #E5E3D3;
+  --danger: #94231D;   --danger-surface: #EDDDCF;
+  --warning: #664C12;  --warning-surface: #EAE0CF;
+  --success: #275A3A;  --success-surface: #E5E1D2;
   --info: #33607F;     --info-surface: #E5E2D7;
 }
 ```
@@ -304,20 +310,22 @@ OFL은 "폰트 자체만 따로 판매"만 금지하므로, 앱에 번들해 서
 
 **3) 지출/수입은 테마 무관 고정.** 테마를 바꿨더니 지출 색이 수입 색으로 보이는 사고를 구조적으로 막는다.
 
-| 토큰 | 값 | 5배경 최저 대비 |
+| 토큰 | 값 | 4표면 최저 대비 |
 | --- | --- | --- |
-| `--data-expense` | `#A8402F` | 4.98 |
-| `--data-income` | `#37624A` | 5.70 |
-| `--data-neutral` | `#6B6257` | 4.88 |
+| `--data-expense` | `#8D3627` | 5.35 |
+| `--data-income` | `#37624A` | 4.78 |
+| `--data-neutral` | `#5A5249` | 5.26 |
+
+`--data-expense`·`--data-neutral`은 실제 배포되는 표면 4종(`--base`/`--raised`/`--sunken`/`--tint`) 전체를 기준으로 재산출한 값이다(구 값은 `--tint` 위에서 AA 미달이었다).
 
 **단, 두 색의 상호 대비는 1.14다.** 둘 다 크림 배경 위에서 읽히려면 둘 다 어두워야 하므로 명도가 겹치는 것은 피할 수 없고, 적록색약 시뮬레이션 후 상호 대비는 2.51까지 떨어진다. 따라서 **부호·텍스트 병기를 컴포넌트 API로 강제한다** — `Amount`·`Badge`는 부호와 텍스트를 자동으로 붙이며 끌 수 없다. 홈 화면 설계서의 "▲▼ + % + 텍스트 병기" 규정과 같은 방향이다.
 
-**4) 차트 5색은 5테마의 대표색.** 전 배경에서 최저 4.99로 AA를 넘지만 **상호 대비는 1.0**이다(전부 같은 명도, 색상만 다름). 도넛 조각은 색만으로 구분되지 않으므로:
+**4) 차트 5색은 5테마의 대표색.** 표면 4종 전체에서 최저 4.52로 AA를 넘지만 **상호 대비는 1.0**이다(전부 같은 명도, 색상만 다름). 도넛 조각은 색만으로 구분되지 않으므로:
 
 - 조각 사이에 `--surface` 색 2px 스트로크를 넣어 경계를 만든다
 - 범례 또는 직접 라벨을 필수로 둔다. `ChartTheme`가 라벨 없이 렌더되는 경로를 만들지 않는다
 
-**5) 상태 색은 테마 무관 고정.** 에러가 테마에 따라 초록으로 보이면 안 된다. 4색 모두 5배경 + `--surface-raised`에서 최저 5.18. `*-surface` 틴트는 해당 색 8% 혼합으로, 그 위에 같은 색 글자를 올려도 최저 4.66이다(12%는 4.41로 미달이라 8%를 채택).
+**5) 상태 색은 테마 무관 고정.** 에러가 테마에 따라 초록으로 보이면 안 된다. 4색 모두 표면 4종(`--base`/`--raised`/`--sunken`/`--tint`) × 5테마 전체에서 최저 4.61. `*-surface` 틴트는 해당 색 8% 혼합으로, 그 위에 같은 색 글자를 올려도 최저 4.66이다(12%는 4.41로 미달이라 8%를 채택). **이 4.66/4.41은 5테마 배경 전체를 기준으로 한 최저치이며, 실제 배포되는 `*-surface`는 테마별이 아니라 original 배경 기준 고정 리터럴 1개다** — original 하나만으로 재계산하면 다른 수치가 나온다.
 
 ---
 
@@ -516,7 +524,7 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 `ErrorRetry`는 `role="alert"` + 재시도 버튼. `Skeleton`은 reduced-motion에서 펄스 정지.
 
 **ChartTheme**
-`--chart-1…5`를 `getComputedStyle(document.documentElement)`로 읽어 배열로 만들고 recharts에 주입한다. `useThemeStore`의 `theme`을 의존성에 넣어 테마 변경 시 재계산한다. 조각 사이 `--surface` 2px 스트로크와 라벨·범례를 필수로 둔다(§6-1 규칙 4).
+`--chart-1…5`를 `getComputedStyle(document.documentElement)`로 읽어 배열로 만들고 recharts에 주입한다. `--chart-1…5` 자체는 §6-1 규칙 4에 따라 테마 무관 고정이라 색 배열은 재계산할 이유가 없다. 테마에 따라 바뀌는 것은 조각 사이 `--surface` 2px 스트로크 색이므로, `useThemeStore`의 `theme`을 의존성에 넣는 것은 스트로크 재계산을 위해서다. 라벨·범례는 필수로 둔다(§6-1 규칙 4).
 
 **브랜드 그래픽**
 
@@ -539,10 +547,10 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 | --- | --- | --- |
 | 본문 텍스트 대비 | 4.5:1 | `--content` 11.72~13.78, `--content-muted` 최저 5.11 |
 | 채워진 면 위 글자 | 4.5:1 | `--content-on-fill` 최저 5.32 (§6-1 표) |
-| 상태·데이터 색 | 4.5:1 | 최저 4.88 |
+| 상태·데이터 색 | 4.5:1 | 최저 4.61 |
 | 색 단독 의존 | 금지 | `Amount`·`Badge`·`StatusDot`이 부호·텍스트 자동 병기 |
 | 터치 타깃 | 44×44 | `Button` `md` 이상 기본. `sm`은 여백 포함 44 확보 조건 |
-| 포커스 표시 | 상시 | `--focus-ring` 2px outline + 2px offset (현재 `global.css` 방식 유지, 색만 `-strong`으로 교정) |
+| 포커스 표시 | 계획 ③에서 확보 | `reset.css`가 `--focus-ring`(`-strong` 단계) 2px outline + 2px offset을 걸지만, 과도기에는 `global.css`가 나중에 로드되며 `:focus-visible`을 원색 `--color-primary`로 덮어써 실제로는 적용되지 않는다. 원색 포커스 링의 배경 대비는 sunny 1.68 / sky 2.15 / celadon 2.35로 5테마 중 3개가 WCAG 1.4.11(3:1) 미달이다 |
 | 모션 | reduced-motion 대응 | 글리치·스텝·펄스 전면 정지 |
 | 오버레이 키보드 | 트랩·Esc·복귀 | `<dialog>` + 복귀 포커스 직접 처리 |
 | 폼 라벨 | 필수 | `Labelled` 타입으로 컴파일 강제 |
@@ -576,7 +584,7 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 | `global.css` `.amount` | `Amount` 컴포넌트 |
 | `global.css` `.visually-hidden`, 포커스 링, 리셋 | `reset.css` |
 | `tokens.css` `--color-*` 6종 | `palette.css` + `tokens.css` 2계층 |
-| `tokens.css` `--font-mono: 'D2Coding'` | 제거 — 해당 파일이 없어 항상 폴백으로 내려가는 죽은 참조 |
+| `tokens.css` `--font-mono: 'D2Coding'` | 계획 ③에서 제거 — 해당 파일이 없어 항상 폴백으로 내려가는 죽은 참조. 현재 `global.css`에 남아 있고 `.amount`가 참조 중이라 아직 지울 수 없다 |
 | `tokens.css` `--tabbar-height`, `--content-max-width` | `tokens.css` 레이아웃 절로 유지 |
 | `CategoriesPage` 등의 손으로 쓴 로딩·에러·빈 마크업 | `Skeleton`·`ErrorRetry`·`EmptyState` |
 
@@ -602,10 +610,11 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 | # | 내용 | 조치 |
 | --- | --- | --- |
 | ~~R1~~ | ~~MonaS 라이선스 미확인~~ | **해소(2026-09-11)**. 전 구성 요소 재배포·상용·웹 임베딩 허용 확인. 잔여 준수 사항은 §4-3의 두 조건(라이선스 전문 동봉, 서브셋 금지) |
-| R2 | MonaS 비트맵 여부·선명 크기 미검증 | **부분 해소(2026-09-11)**. dev 서버(Chrome, DPR 1)에서 실측: unicode-range 대상 16개 문자(`0 9 A Z [ ] _ + − ₩ ● ▲ ▼ ▪ ▫ ✦`) 전부 실제 MonaS 글리프로 렌더 — 두부(tofu) 없음. `A`·`+`는 폭이 시스템 monospace 폴백과 우연히 같아 캔버스 폭 비교만으로는 구분 안 됐으나, 96px 확대 렌더로 눈으로 확인해 실제 픽셀 글리프임을 확인. 12/24/36px 모두 캔버스 nearest-neighbor 확대로 확인 시 하드 엣지 유지, 뚜렷한 흐림 없음 — `--text-pixel-*` 값 변경 불필요. **미해소 잔여**: `font-display: block` vs `swap`의 Slow 3G 하 레이아웃 흔들림 비교는 이번 세션의 Browser pane 도구셋에 네트워크 스로틀링 기능이 없어 미실측. 현재 값(`block`)은 스펙 §4-2 근거(swap 시 비례폭→등폭 전환에서 금액 레이아웃 튐)를 유지하되, 실기기 devtools로 스로틀링 비교 후 최종 확정 필요 |
+| R2 | MonaS 비트맵 여부·선명 크기 미검증 | **부분 해소(2026-09-11)**. dev 서버(Chrome, DPR 1)에서 실측: unicode-range 대상 16개 문자(`0 9 A Z [ ] _ + − ₩ ● ▲ ▼ ▪ ▫ ✦`) 전부 실제 MonaS 글리프로 렌더 — 두부(tofu) 없음. `A`·`+`는 폭이 시스템 monospace 폴백과 우연히 같아 캔버스 폭 비교만으로는 구분 안 됐으나, 96px 확대 렌더로 눈으로 확인해 실제 픽셀 글리프임을 확인. 12/24/36px 모두 캔버스 nearest-neighbor 확대로 확인 시 하드 엣지 유지, 뚜렷한 흐림 없음 — `--text-pixel-*` 값 변경 불필요. `font-display: block` + MonaS 무preload 조합은 느린 회선에서 최대 3초간 금액이 보이지 않는다는 점에 주의 — 계획 ②에서 `Amount` 컴포넌트가 들어오기 전에 `swap`과 비교 실측해 확정해야 한다. **미해소 잔여**: `font-display: block` vs `swap`의 Slow 3G 하 레이아웃 흔들림 비교는 이번 세션의 Browser pane 도구셋에 네트워크 스로틀링 기능이 없어 미실측. 현재 값(`block`)은 스펙 §4-2 근거(swap 시 비례폭→등폭 전환에서 금액 레이아웃 튐)를 유지하되, 실기기 devtools로 스로틀링 비교 후 최종 확정 필요 |
 | R3 | 지출/수입 상호 대비 1.14, 색약 시 2.51 | 부호·텍스트 병기를 API로 강제해 완화. 색만으로는 구분 불가함을 전제로 설계 |
 | R4 | 차트 5색 상호 대비 1.0 | 조각 스트로크 + 라벨 필수로 완화 |
 | R5 | 픽셀 텍스트 px 고정 → "폰트 크기만 키우기" 설정에 미반응 | 적용 범위를 픽셀 서체 대상으로 한정, `Amount`에 `aria-label` 보장. 실사용 문제 확인 시 `--text-pixel-*`을 `rem` + 정수 px 스냅 방식으로 재검토 |
+| R6 | `vitest@4.0.0`의 `@vitest/mocker` 취약점 2건(moderate + critical) 잔존 | 패치판 `4.1.11`은 이 환경 npm(10.2.3)의 arborist 버그로 설치 불가. devDependency이고 critical의 공격 벡터는 Vitest UI 서버인데 저장소 스크립트가 `--ui`를 쓰지 않아 수용·이연했다. **조치**: Node를 22.12+ 로 올려 npm을 갱신할 수 있게 되면 `vitest@4.1.11+`로 올린다 |
 | T1~T6 | §2 보류 항목 | 레퍼런스·기획 확보 후 절 추가 |
 
 ---
