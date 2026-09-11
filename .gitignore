@@ -23,7 +23,9 @@ dist-ssr/
 .vite/
 *.local
 
-# --- IDE ---
+# --- IDE / 도구 ---
+# launch.json 은 공유하고, 개인 권한 설정은 제외한다
+.claude/settings.local.json
 .idea/
 *.iml
 .vscode/
