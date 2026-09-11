@@ -902,7 +902,7 @@ cd frontend && npm test -- src/styles/tokens.test.ts
   --color-primary: #e5b83f;
   --color-background: #fff2d2;
   --color-text: #29251e;
-  --color-border: #3e3729;
+  --color-border: #3c3730;
 }
 
 [data-theme='celadon'] {
