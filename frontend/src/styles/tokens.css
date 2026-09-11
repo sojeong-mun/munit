@@ -1,65 +1,123 @@
-/* MUNIT THEME LAB — 기본 테마는 MUNIT ORIGINAL */
-
-:root,
-[data-theme='original'] {
-  --color-primary: #d95845;
-  --color-secondary: #e5b34c;
-  --color-accent: #7f9255;
-  --color-background: #f5eddf;
-  --color-text: #24211d;
-  --color-border: #3c3730;
-}
-
-[data-theme='sunny'] {
-  --color-primary: #e5b83f;
-  --color-secondary: #e87545;
-  --color-accent: #5f784d;
-  --color-background: #fff2d2;
-  --color-text: #29251e;
-  --color-border: #3c3730;
-}
-
-[data-theme='celadon'] {
-  --color-primary: #78a978;
-  --color-secondary: #a34c67;
-  --color-accent: #d3a74a;
-  --color-background: #eef0df;
-  --color-text: #29302a;
-  --color-border: #343b34;
-}
-
-[data-theme='sky'] {
-  --color-primary: #69add0;
-  --color-secondary: #d85b49;
-  --color-accent: #d1a94a;
-  --color-background: #eef0e8;
-  --color-text: #262827;
-  --color-border: #333533;
-}
-
-[data-theme='berry'] {
-  --color-primary: #b94769;
-  --color-secondary: #c69bca;
-  --color-accent: #7b9270;
-  --color-background: #f0e7d9;
-  --color-text: #292329;
-  --color-border: #352d35;
-}
+/* Layer 2 — 역할 토큰. 테마와 무관하게 고정한다.
+   테마 의존값은 palette.css 의 변수를 가리키고, 테마 무관 고정색은 리터럴로 적는다.
+   다크 팔레트를 넣을 때도 이 파일은 고치지 않는다 */
 
 :root {
+  /* 표면 */
+  --surface: var(--base);
+  --surface-raised: var(--raised);
+  --surface-sunken: var(--sunken);
+  --surface-tint: var(--tint);
+  --scrim: rgb(0 0 0 / 55%);
+
+  /* 내용 */
+  --content: var(--ink);
+  --content-muted: var(--muted);
+  /* 채워진 면 위 글자는 전 테마 크림 고정. 원색 면에 올리면 AA 미달이라
+     면 자체를 --interactive(-strong 단계)로 쓴다 */
+  --content-on-fill: var(--base);
+  --content-link: var(--brand-1-strong);
+
+  /* 경계 */
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --border-subtle: var(--subtle);
+
+  /* 상호작용 */
+  --interactive: var(--brand-1-strong);
+  --interactive-hover: var(--hover);
+  --interactive-press: var(--press);
+  --focus-ring: var(--brand-1-strong);
+
+  /* 데이터 — 테마 무관 고정.
+     테마를 바꿨더니 지출 색이 수입 색으로 보이는 사고를 구조로 막는다.
+     두 색의 상호 대비는 1.14 뿐이라 색만으로는 구분되지 않는다.
+     구분은 Amount·Badge 가 부호와 텍스트를 병기해서 만든다 */
+  --data-expense: #A8402F;
+  --data-income: #37624A;
+  --data-neutral: #6B6257;
+
+  /* 차트 5색 = 5테마의 대표색. 상호 대비는 1.0 이므로
+     조각 스트로크와 라벨이 필수다 (스펙 §6-1 규칙 4) */
+  --chart-1: #993E31;
+  --chart-2: #725C1F;
+  --chart-3: #476447;
+  --chart-4: #3E677B;
+  --chart-5: #9B3C58;
+
+  /* 상태 — 테마 무관 고정. 에러가 테마에 따라 초록으로 보이면 안 된다.
+     -surface 는 해당 색 8% 틴트. 12%면 그 위 글자가 4.41로 AA 미달이다 */
+  --danger: #B02A22;
+  --danger-surface: #EFDDD0;
+  --warning: #7A5A16;
+  --warning-surface: #EBE1CF;
+  --success: #2F6B45;
+  --success-surface: #E5E3D3;
+  --info: #33607F;
+  --info-surface: #E5E2D7;
+
+  /* 타이포 */
+  --font-display: 'MonaS10x12', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-amount: var(--font-display);
+
+  /* 픽셀 서체는 설계 크기의 정수배에서만 선명해 px 정수로 고정한다 */
+  --text-pixel-sm: 12px;
+  --text-pixel-md: 24px;
+  --text-pixel-lg: 36px;
+
+  --text-body-xs: 0.75rem;
+  --text-body-sm: 0.875rem;
+  --text-body-md: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-body-xl: 1.5rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* 간격 — 4px 그리드 */
+  --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  /* 그리드 예외. 보더·섀도 오프셋과 정렬해야 하는 여백에만 쓴다 */
+  --space-bevel: 2px;
 
+  --radius-none: 0;
   --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-appicon: 25%;
 
+  /* 고도 — 블러를 쓰지 않는다. 로고의 (+2,+2) 드롭섀도를 UI 전체 언어로 승격 */
+  --bevel-width: 2px;
+  --shadow-hard-sm: 2px 2px 0 var(--border);
+  --shadow-hard-md: 4px 4px 0 var(--border);
+  --shadow-hard-lg: 6px 6px 0 var(--border);
+
+  --duration-fast: 80ms;
+  --duration-normal: 160ms;
+  --duration-slow: 240ms;
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-sheet: 110;
+
+  /* 레이아웃 — global.css 에서 쓰던 값을 그대로 옮긴다 */
   --tabbar-height: 60px;
   --content-max-width: 720px;
-
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'D2Coding', 'SFMono-Regular', Consolas, monospace;
 }

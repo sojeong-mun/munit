@@ -1,0 +1,39 @@
+/* MonaS 에 unicode-range 를 거는 이유: 한글이 픽셀 서체로 새는 것을 서체 레이어에서
+   원천 차단한다. 호출부가 --font-display 를 한글에 잘못 적용해도 Pretendard 로 폴백된다.
+   범위에는 브랜드 그래픽이 쓰는 −(U+2212) ₩(U+20A9) ●▲▼(U+25xx) ✦(U+2726) 이 포함된다.
+   MonaS 는 OFL 의 Reserved Font Name 대상이라 서브셋하면 이름을 바꿔야 한다. 원본을 그대로 쓴다 */
+@font-face {
+  font-family: 'MonaS10x12';
+  src: url('/fonts/MonaS10x12.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  /* swap 이면 비례폭 폴백 → 픽셀 등폭 전환에서 금액 레이아웃이 튄다.
+     block 은 최대 3초 비표시 구간이 생기므로 Step 12 실측 후 확정한다 */
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20A9, U+2190-21FF,
+    U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

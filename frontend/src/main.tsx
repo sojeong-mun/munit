@@ -6,6 +6,7 @@ import { configureApiClient } from '@/lib/apiClient';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/stores/authStore';
 import { router } from '@/routes';
+import '@/styles/index.css';
 import '@/styles/global.css';
 
 configureApiClient({

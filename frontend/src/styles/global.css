@@ -1,4 +1,45 @@
-@import './tokens.css';
+/* 계획 ③에서 이 블록과 함께 global.css 전체를 제거한다.
+   과도기 동안만 기존 화면을 살려 두기 위한 것으로, 새 컴포넌트는 절대 참조하지 않는다 */
+:root,
+[data-theme='original'] {
+  --color-primary: #d95845;
+  --color-background: #f5eddf;
+  --color-text: #24211d;
+  --color-border: #3c3730;
+}
+
+[data-theme='sunny'] {
+  --color-primary: #e5b83f;
+  --color-background: #fff2d2;
+  --color-text: #29251e;
+  --color-border: #3c3730;
+}
+
+[data-theme='celadon'] {
+  --color-primary: #78a978;
+  --color-background: #eef0df;
+  --color-text: #29302a;
+  --color-border: #343b34;
+}
+
+[data-theme='sky'] {
+  --color-primary: #69add0;
+  --color-background: #eef0e8;
+  --color-text: #262827;
+  --color-border: #333533;
+}
+
+[data-theme='berry'] {
+  --color-primary: #b94769;
+  --color-background: #f0e7d9;
+  --color-text: #292329;
+  --color-border: #352d35;
+}
+
+:root {
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'D2Coding', 'SFMono-Regular', Consolas, monospace;
+}
 
 *,
 *::before,
