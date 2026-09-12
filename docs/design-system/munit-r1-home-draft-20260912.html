@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="ko" data-theme="original">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Munit — R1 기록(홈) 시안 초안</title>
+
+<style>
+/* ==========================================================================
+   fonts — 저장소의 실제 자산을 상대경로로 참조한다.
+   file:// 로 열면 브라우저가 폰트 로드를 막을 수 있다. 그 경우 npx serve 등으로
+   저장소 루트를 띄우고 /docs/design-system/ 경로로 연다.
+   ========================================================================== */
+@font-face {
+  font-family: 'MonaS10x12';
+  src: url('../../frontend/public/fonts/MonaS10x12.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20A9, U+2190-21FF,
+    U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* ==========================================================================
+   palette.css — Layer 1 원시 팔레트 (frontend/src/styles/palette.css 와 동일 값)
+   ========================================================================== */
+:root,
+[data-theme='original'] {
+  --brand-1: #D95845; --brand-1-strong: #993E31; --brand-1-hl: #E7978C; --brand-1-shade: #B24839;
+  --brand-2: #E5B34C; --brand-2-strong: #725926; --brand-2-hl: #EFD090; --brand-2-shade: #BC933E;
+  --brand-3: #7F9255; --brand-3-strong: #5A673C; --brand-3-hl: #B0BB96; --brand-3-shade: #687846;
+  --base: #F5EDDF; --ink: #24211D; --line: #3C3730; --raised: #F9F4EC; --sunken: #E8E1D3;
+  --tint: #F1D8C9; --muted: #5F5A53; --subtle: #BAB4A9; --hover: #8B3B2F; --press: #7D372C;
+  --logo-1: #D95845; --logo-2: #C09640; --logo-3: #7F9255; --logo-border: #3C3730;
+}
+[data-theme='sunny'] {
+  --brand-1: #E5B83F; --brand-1-strong: #725C1F; --brand-1-hl: #EFD388; --brand-1-shade: #BC9734;
+  --brand-2: #E87545; --brand-2-strong: #A45331; --brand-2-hl: #F1A98C; --brand-2-shade: #BE6039;
+  --brand-3: #5F784D; --brand-3-strong: #506541; --brand-3-hl: #9CAB91; --brand-3-shade: #4E623F;
+  --base: #FFF2D2; --ink: #29251E; --line: #3E3729; --raised: #FFF7E4; --sunken: #F2E6C7;
+  --tint: #FBEABD; --muted: #655E50; --subtle: #C3B9A0; --hover: #69551F; --press: #604F1F;
+  --logo-1: #C09B35; --logo-2: #E87545; --logo-3: #5F784D; --logo-border: #3E3729;
+}
+[data-theme='celadon'] {
+  --brand-1: #78A978; --brand-1-strong: #476447; --brand-1-hl: #ABCAAB; --brand-1-shade: #628B62;
+  --brand-2: #A34C67; --brand-2-strong: #A34C67; --brand-2-hl: #C690A1; --brand-2-shade: #863E54;
+  --brand-3: #D3A74A; --brand-3-strong: #7D632C; --brand-3-hl: #E4C88F; --brand-3-shade: #AD893D;
+  --base: #EEF0DF; --ink: #29302A; --line: #37402F; --raised: #F5F6EC; --sunken: #E2E4D4;
+  --tint: #DDE6D1; --muted: #60665D; --subtle: #B7BAAC; --hover: #435E44; --press: #405840;
+  --logo-1: #78A978; --logo-2: #A34C67; --logo-3: #B18C3E; --logo-border: #37402F;
+}
+[data-theme='sky'] {
+  --brand-1: #69ADD0; --brand-1-strong: #3E677B; --brand-1-hl: #A2CCE2; --brand-1-shade: #568EAB;
+  --brand-2: #D85B49; --brand-2-strong: #984034; --brand-2-hl: #E7998E; --brand-2-shade: #B14B3C;
+  --brand-3: #D1A94A; --brand-3-strong: #7C642C; --brand-3-hl: #E2CA8F; --brand-3-shade: #AB8B3D;
+  --base: #EEF0E8; --ink: #262827; --line: #2F3A3E; --raised: #F5F6F1; --sunken: #E2E4DC;
+  --tint: #DBE7E5; --muted: #5E605D; --subtle: #B6B8B2; --hover: #3B5F71; --press: #385867;
+  --logo-1: #5891AF; --logo-2: #D85B49; --logo-3: #B08E3E; --logo-border: #2F3A3E;
+}
+[data-theme='berry'] {
+  --brand-1: #B94769; --brand-1-strong: #9B3C58; --brand-1-hl: #D48DA2; --brand-1-shade: #983A56;
+  --brand-2: #C69BCA; --brand-2-strong: #755C78; --brand-2-hl: #DCC1DE; --brand-2-shade: #A27FA6;
+  --brand-3: #7B9270; --brand-3-strong: #57674F; --brand-3-hl: #ADBBA6; --brand-3-shade: #65785C;
+  --base: #F0E7D9; --ink: #292329; --line: #3B2C36; --raised: #F6F1E8; --sunken: #E4DBCE;
+  --tint: #E8D1C9; --muted: #615A5A; --subtle: #B8B0A8; --hover: #8D3952; --press: #80364D;
+  --logo-1: #B94769; --logo-2: #A682AA; --logo-3: #7B9270; --logo-border: #3B2C36;
+}
+
+/* ==========================================================================
+   tokens.css — Layer 2 역할 토큰
+   선택자가 `:root, [data-theme]` 인 이유: var() 는 선언된 요소에서 치환되므로
+   :root 에만 두면 하위 data-theme 미리보기가 루트 테마 색으로 해석된다.
+   ========================================================================== */
+:root,
+[data-theme] {
+  --surface: var(--base);
+  --surface-raised: var(--raised);
+  --surface-sunken: var(--sunken);
+  --surface-tint: var(--tint);
+  --scrim: rgb(0 0 0 / 55%);
+
+  --content: var(--ink);
+  --content-muted: var(--muted);
+  --content-on-fill: var(--base);
+  --content-link: var(--brand-1-strong);
+
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --border-subtle: var(--subtle);
+
+  --interactive: var(--brand-1-strong);
+  --interactive-hover: var(--hover);
+  --interactive-press: var(--press);
+  --focus-ring: var(--brand-1-strong);
+
+  /* 데이터 — 테마 무관 고정 */
+  --data-expense: #8D3627;
+  --data-income: #37624A;
+  --data-neutral: #5A5249;
+  --chart-1: #993E31; --chart-2: #604D1A; --chart-3: #476447;
+  --chart-4: #345767; --chart-5: #9B3C58;
+
+  /* 상태 — 테마 무관 고정 */
+  --danger: #94231D;  --danger-surface: #EDDDCF;
+  --warning: #664C12; --warning-surface: #EAE0CF;
+  --success: #275A3A; --success-surface: #E5E1D2;
+  --info: #33607F;    --info-surface: #E5E2D7;
+
+  /* 마스코트 */
+  --mascot-1: var(--brand-1); --mascot-1-hl: var(--brand-1-hl); --mascot-1-shade: var(--brand-1-shade);
+  --mascot-2: var(--brand-2); --mascot-2-hl: var(--brand-2-hl); --mascot-2-shade: var(--brand-2-shade);
+  --mascot-3: var(--brand-3); --mascot-3-hl: var(--brand-3-hl); --mascot-3-shade: var(--brand-3-shade);
+  --mascot-face: var(--raised);
+  --mascot-line: var(--line);
+  --mascot-blush: #F2A598;
+
+  /* 실링왁스 — 글자가 올라가지 않는 면이라 원색을 쓴다 */
+  --seal-1: var(--brand-1);
+  --seal-1-hl: var(--brand-1-hl);
+  --seal-1-shade: var(--brand-1-shade);
+  --seal-face: var(--raised);
+  --seal-line: var(--line);
+  --seal-blush: #F2A598;
+
+  /* 로고 워드마크 베벨 — 로고 전용 대비 보정값이라 --brand-* 와 다르다 */
+  --logo-1-hl: #E7978C; --logo-1-shade: #B24839;
+  --logo-2-hl: #D8BE89; --logo-2-shade: #9D7B34;
+  --logo-3-hl: #B0BB96; --logo-3-shade: #687846;
+}
+[data-theme='sunny'] {
+  --logo-1-hl: #D8C182; --logo-1-shade: #9D7F2B;
+  --logo-2-hl: #F1A98C; --logo-2-shade: #BE6039;
+  --logo-3-hl: #9CAB91; --logo-3-shade: #4E623F;
+}
+[data-theme='celadon'] {
+  --logo-1-hl: #ABCAAB; --logo-1-shade: #628B62;
+  --logo-2-hl: #C690A1; --logo-2-shade: #863E54;
+  --logo-3-hl: #CFB887; --logo-3-shade: #917333;
+}
+[data-theme='sky'] {
+  --logo-1-hl: #97BBCD; --logo-1-shade: #487790;
+  --logo-2-hl: #E7998E; --logo-2-shade: #B14B3C;
+  --logo-3-hl: #CEB987; --logo-3-shade: #907433;
+}
+[data-theme='berry'] {
+  --logo-1-hl: #D48DA2; --logo-1-shade: #983A56;
+  --logo-2-hl: #C8B2CA; --logo-2-shade: #886B8B;
+  --logo-3-hl: #ADBBA6; --logo-3-shade: #65785C;
+}
+
+:root {
+  --font-display: 'MonaS10x12', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* 한글이 섞여도 unicode-range 로 Pretendard 에 넘어가도록 폴백에 본문 서체를 둔다 */
+  --font-amount: 'MonaS10x12', 'Pretendard', ui-monospace, SFMono-Regular, monospace;
+
+  --text-pixel-sm: 12px;
+  --text-pixel-md: 24px;
+  --text-pixel-lg: 36px;
+
+  --text-body-xs: 0.75rem;
+  --text-body-sm: 0.875rem;
+  --text-body-md: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-body-xl: 1.5rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-bevel: 2px;
+
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-appicon: 25%;
+
+  --bevel-width: 2px;
+  --shadow-hard-sm: 2px 2px 0 var(--border);
+  --shadow-hard-md: 4px 4px 0 var(--border);
+  --shadow-hard-lg: 6px 6px 0 var(--border);
+
+  --duration-fast: 80ms;
+  --duration-normal: 160ms;
+  --duration-slow: 240ms;
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-sheet: 110;
+
+  --tabbar-height: 60px;
+  --content-max-width: 1200px;
+}
+
+/* --------------------------------------------------------------------------
+   T1(밀도)·T2(반경) 확정값 — munit-phase1-prototype.html 의 제안을 채택했다.
+   반경 4px, 밀도 촘촘. 비교용 토글은 제거했다
+   -------------------------------------------------------------------------- */
+:root {
+  --r-card: var(--radius-sm);
+  --r-ctl: var(--radius-sm);
+  --pad-card: var(--space-3);
+  --gap-stack: var(--space-3);
+  --gap-tight: var(--space-2);
+}
+
+/* ==========================================================================
+   reset
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-normal);
+  background: var(--surface);
+  color: var(--content);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ==========================================================================
+   graphics.css — DOT 패턴·픽셀 장식
+   ========================================================================== */
+.dot-pattern {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.pixel-decor {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  color: var(--border-subtle);
+  letter-spacing: 2px;
+}
+
+/* ==========================================================================
+   브랜드 그래픽 — LabTag / DataTag / StatusDot
+   ========================================================================== */
+.tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  line-height: 1;
+  letter-spacing: 0.5px;
+  font-weight: var(--weight-bold);
+  color: var(--content-muted);
+  white-space: nowrap;
+}
+.tag--lab { color: var(--interactive); }
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+/* 머리글의 상태 표시는 의미색(info)이 아니라 보조 텍스트다. 화면에서 파란색을
+   쓰는 곳이 여기 하나뿐이라 혼자 튄다. info 톤은 실제 알림용으로 남겨 둔다 */
+.status-dot[data-tone='muted'] { color: var(--content-muted); }
+.status-dot[data-tone='info'] { color: var(--info); }
+.status-dot[data-tone='warning'] { color: var(--warning); }
+.status-dot[data-tone='success'] { color: var(--success); }
+
+/* ==========================================================================
+   Amount — 색 단독 의존 금지. 부호를 항상 병기한다
+   ========================================================================== */
+.amount {
+  font-family: var(--font-amount);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.amount[data-type='expense'] { color: var(--data-expense); }
+.amount[data-type='income']  { color: var(--data-income); }
+.amount[data-type='neutral'] { color: var(--data-neutral); }
+.amount[data-size='sm'] { font-size: var(--text-pixel-sm); }
+.amount[data-size='md'] { font-size: var(--text-pixel-md); }
+.amount[data-size='lg'] { font-size: var(--text-pixel-lg); }
+.amount__unit { font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
+
+/* Badge — 방향 화살표 + 퍼센트 + 텍스트를 항상 함께 낸다 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge__arrow { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
+.badge[data-direction='up'] { color: var(--data-expense); }
+.badge[data-direction='down'] { color: var(--data-income); }
+.badge[data-direction='flat'] { color: var(--data-neutral); }
+
+/* ==========================================================================
+   Button / IconButton / Chip / SegmentedControl
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-body-sm);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+.btn[data-variant='fill'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='fill']:hover { background: var(--interactive-hover); }
+.btn[data-variant='outline'] {
+  background: var(--surface-raised);
+  color: var(--content);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='ghost'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--content-link);
+}
+.btn[data-size='sm'] { min-height: 36px; padding: 0 var(--space-3); }
+/* 일간 기록 맨 아래의 추가 버튼. 아직 없는 기록의 자리라 점선으로 비워 둔다.
+   variant 를 붙이지 않는다 — .btn[data-variant] 가 특이도로 배경·보더를 덮는다 */
+.day-add {
+  width: 100%;
+  margin-top: var(--space-2);
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--content-muted);
+  box-shadow: none;
+}
+.day-add:hover { background: var(--surface-raised); }
+.day-add:active { box-shadow: none; transform: translate(1px, 1px); }
+/* 눌림은 이징이 아니라 위치 이동으로 표현한다 — 면이 그림자 자리로 내려앉는다 */
+.btn:active:not([data-variant='ghost']) { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-hard-sm);
+}
+.icon-btn:hover { background: var(--surface-tint); }
+.icon-btn:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 컨트롤 높이는 44px 하나로 맞춘다. 터치 타깃 기준이기도 하고,
+   제각각인 높이가 한 줄에 섞이면 줄이 울퉁불퉁해 보인다 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body-sm);
+  box-shadow: var(--shadow-hard-sm);
+}
+.chip[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+.chip:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 선택이 화면 전체를 재조회하는 필터이므로 tablist 가 아니라 group + aria-pressed 를 쓴다 */
+.segmented {
+  display: inline-flex;
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  overflow: hidden;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hard-sm);
+}
+.segmented button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  border-right: var(--bevel-width) solid var(--border);
+  font-size: var(--text-body-sm);
+}
+.segmented button:last-child { border-right: 0; }
+.segmented button[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+
+/* ==========================================================================
+   Card
+   ========================================================================== */
+.card {
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* ThemePicker — 설정 화면의 Theme Lab 컴포넌트. 이 시안에는 설정 화면이 없어
+   배치하지 않았고, 스타일만 남겨 둔다.
+   fieldset + legend + 숨긴 radio + 카드형 label.
+   각 label 에 data-theme 을 붙여 카드 내부가 그 테마 토큰으로 해석되게 한다.
+   JS 로 색을 계산하지 않고 CSS 만으로 5테마 미리보기가 된다 */
+.theme-picker { border: 0; margin: 0; padding: 0; }
+.theme-picker__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.theme-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-picker label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-raised);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+}
+/* 선택 표시는 색만이 아니라 형태(보더 색 + 하드 섀도)로도 준다 */
+.theme-picker input:checked + label {
+  border-color: var(--border);
+  box-shadow: var(--shadow-hard-sm);
+}
+.theme-picker input:focus-visible + label {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+.theme-picker__name {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+}
+.theme-picker__mascot { font-size: var(--text-body-xs); color: var(--content-muted); }
+
+/* ==========================================================================
+   앱 셸
+   ========================================================================== */
+.app-shell { display: flex; flex-direction: column; min-height: 100%; }
+.app-shell__content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  padding-bottom: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-stack);
+}
+
+/* 헤더 — munit-phase1-prototype.html 에서 가져와 다듬었다.
+   주 메뉴는 하단 탭바가 아니라 헤더 아래 문서 탭으로 둔다 */
+.site-header {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) 0;
+}
+.site-header__row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-4);
+}
+.brand { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.brand svg { display: block; width: 194px; height: 56px; }
+.brand-caption {
+  border-left: 1px solid var(--border-subtle);
+  padding-left: var(--space-4);
+  font-size: var(--text-body-xs);
+  line-height: 1.7;
+}
+.brand-caption span { color: var(--content-muted); }
+.header-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+/* 지금 쓰는 테마를 헤더에 그대로 보여 준다. Theme Lab 카드와 같은 모양이라
+   설정에서 고른 것이 헤더에 그대로 걸려 있다는 게 읽힌다.
+   실제 제품에서는 설정의 Theme Lab 으로 가는 입구다. 이 시안에는 설정 화면이
+   없으므로 누르면 다음 테마로 넘어가게 해 5테마를 확인할 수 있게 두었다 */
+.hdr-theme {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3) 2px;
+  background: var(--surface-raised);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-hard-sm);
+  white-space: nowrap;
+}
+.hdr-theme svg { display: block; }
+.hdr-theme:hover { background: var(--surface-sunken); }
+.hdr-theme:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+.hdr-theme__name { font-family: var(--font-display); font-size: var(--text-pixel-sm); font-weight: var(--weight-bold); }
+.hdr-theme__mascot { font-size: var(--text-body-xs); color: var(--content-muted); }
+
+/* 시안(munit-phase1-prototype)의 형태 언어: 일반 구획 1px, 주요 행동만 2px + 하드 섀도 */
+.hdr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: 44px; padding: 0 var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-weight: var(--weight-semibold); font-size: var(--text-body-sm);
+}
+.hdr-btn:hover { background: var(--surface-sunken); }
+.hdr-btn[data-variant='primary'] {
+  background: var(--interactive); color: var(--content-on-fill);
+  border: var(--bevel-width) solid var(--border);
+  box-shadow: var(--shadow-hard-sm);
+}
+.hdr-btn[data-variant='primary']:hover { background: var(--interactive-hover); }
+.hdr-btn[data-variant='primary']:active { box-shadow: none; transform: translate(2px, 2px); }
+.hdr-icon-btn {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px;
+  border: var(--bevel-width) solid var(--border); border-radius: var(--r-ctl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hard-sm);
+}
+.hdr-icon-btn:hover { background: var(--surface-sunken); }
+.hdr-icon-btn:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 주 메뉴 — 문서 탭 모양. 선택 탭이 본문과 이어져 보이도록 밑변을 덮는다 */
+.main-nav {
+  display: flex; gap: var(--space-1);
+  margin-top: var(--space-6);
+  position: relative;
+  border-bottom: var(--bevel-width) solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.main-nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  display: flex; align-items: center; gap: var(--space-1);
+  min-height: 48px; padding: 0 var(--space-4);
+  border: 1px solid var(--border-subtle); border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--surface-sunken);
+  font-weight: var(--weight-semibold); font-size: var(--text-body-sm);
+  white-space: nowrap;
+  position: relative;
+}
+.nav-btn[aria-current='page'] {
+  border: var(--bevel-width) solid var(--border); border-bottom: 0;
+  background: var(--surface-raised);
+  color: var(--interactive);
+}
+.nav-btn[aria-current='page']::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 2px; background: var(--surface-raised);
+}
+.nav-icon { width: 18px; height: 18px; display: block; }
+
+@media (max-width: 760px) {
+  .site-header { padding-top: var(--space-4); }
+  .brand { gap: var(--space-3); }
+  .brand svg { width: 139px; height: 40px; }
+  .brand-caption { display: none; }
+  .hdr-theme__mascot { display: none; }
+  .main-nav { margin-top: var(--space-4); gap: 0; }
+  .nav-btn { flex: 1; justify-content: center; padding: var(--space-2) var(--space-3); }
+}
+
+/* 필터 바 */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-tight);
+}
+/* 보기 전환은 필터 줄 맨 오른쪽에 붙인다 */
+.filter-bar__views { margin-left: auto; }
+.period-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-hard-sm);
+}
+.period-nav button {
+  display: grid; place-items: center;
+  width: 42px; height: 42px;
+  background: transparent; border: 0;
+  font-family: var(--font-display); font-size: var(--text-pixel-md); line-height: 1;
+}
+.period-nav__label {
+  min-width: 7ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-md);
+  line-height: 1;
+}
+
+
+/* 달력과 일간 기록을 나란히 둔다. 달력이 좁아지지 않도록 본문 폭을 먼저 넓혔다 */
+.records-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-4);
+  align-items: start;
+  margin-top: var(--gap-tight);
+}
+/* 1160px 아래에서는 2단을 푼다. 이보다 좁은 폭에서 옆에 340px 을 떼어 주면
+   달력 칸이 1단일 때보다 작아진다 — 달력을 양보하지 않는 것이 이 배치의 조건이다 */
+@media (max-width: 1160px) {
+  .records-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.day-aside { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.day-aside__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.day-aside__sum {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--space-2); flex-wrap: wrap;
+}
+
+/* 요약 — 달력 카드 안 맨 위 */
+/* DOT 은 화면을 채우지 않는다. 헤드 줄의 빈 폭만 채우는 얇은 띠로 제한한다 */
+.summary__decor {
+  flex: 1;
+  height: 8px;
+  min-width: 24px;
+  margin: 0 var(--space-3);
+}
+.summary { margin-bottom: var(--space-3); }
+.summary__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2); margin-bottom: var(--space-3);
+}
+/* 기록된 지출 / 수입 — 대표 시안의 month-totals 를 따른다.
+   비교 배지는 두지 않는다. 이전 기간 대비는 분석(A1)이 맡는다 */
+.month-totals { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.month-total { display: flex; flex-direction: column; gap: var(--space-1); }
+.month-total__label { font-size: var(--text-body-sm); color: var(--content-muted); }
+.month-total__value { display: flex; align-items: baseline; font-weight: var(--weight-regular); }
+
+.summary__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-stack);
+}
+@media (max-width: 480px) { .summary__grid { grid-template-columns: 1fr; } }
+.summary__cell { display: flex; flex-direction: column; gap: var(--space-2); }
+.summary__label {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content-muted);
+}
+.summary__value { display: flex; align-items: baseline; gap: var(--space-1); flex-wrap: wrap; }
+
+/* 글리치 — 정보가 변하는 순간에만. 상시 장식이 아니다 */
+.glitch { animation: glitch var(--duration-slow) var(--ease-step) 1; }
+@keyframes glitch {
+  0%   { transform: translateX(0);    opacity: 1; }
+  25%  { transform: translateX(-2px); opacity: 0.55; }
+  50%  { transform: translateX(2px);  opacity: 0.85; }
+  75%  { transform: translateX(-1px); opacity: 0.7; }
+  100% { transform: translateX(0);    opacity: 1; }
+}
+
+/* ==========================================================================
+   월간 우표 달력
+   ========================================================================== */
+.calendar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2); flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+.calendar-head__label { font-family: var(--font-display); font-size: var(--text-pixel-sm); color: var(--content-muted); }
+
+/* table-layout: fixed 가 없으면 빈 앞칸(td)이 접혀 7열 폭이 어긋난다 */
+/* 가로는 넉넉히 띄우고 세로는 붙인다. 요일 줄과 첫 주 사이가 뜨는 걸 막는다 */
+.calendar { width: 100%; table-layout: fixed; border-collapse: collapse; }
+/* 요일 줄은 위아래 선으로 가둔다. 달력 머리라는 걸 선이 알려 준다 */
+.calendar thead th {
+  padding: var(--space-1) 0;
+  font-size: var(--text-body-md);
+  font-weight: var(--weight-semibold);
+  /* 테마마다 바뀌는 브랜드 틴트를 깔아 요일 줄을 달력의 머리로 못박는다.
+     글자는 --content 로 올려 5테마 전부 4.5:1 이상을 확보한다 */
+  background: var(--surface-tint);
+  color: var(--content);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
+}
+/* 칸 사이 여백은 td 패딩이 만든다. border-collapse 라 border-spacing 을 못 쓴다.
+   height:1px + .day{height:100%} 는 칸을 행 높이에 맞춰 늘리는 표준 수법이다.
+   이게 없으면 기록 없는 날만 낮게 남는다 */
+.calendar td { padding: 3px; vertical-align: top; height: 1px; }
+.calendar tbody tr:first-child td { padding-top: 10px; }
+
+/* 날짜 칸 — 기록이 없으면 점선 빈 칸, 있으면 실선 카드 위에 우표가 붙는다 */
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 88px;
+  height: 100%;
+  padding: var(--space-1);
+  background: transparent;
+  border: var(--bevel-width) dashed var(--border-subtle);
+  border-radius: var(--r-card);
+  color: var(--content-muted);
+}
+.day[data-empty='false'] {
+  border-style: solid;
+  border-color: var(--border);
+  color: var(--content);
+}
+.day[data-empty='true'] .stamp { visibility: hidden; }
+.day[data-today='true'] { border-color: var(--border-strong); }
+/* 선택은 '상태'라 배경 + 보더 두 가지로 표시한다. 칸을 채우면 우표 사진이 묻힌다 */
+.day[aria-pressed='true'] {
+  background: var(--surface-tint);
+  border-color: var(--interactive);
+}
+.day:active { transform: translate(1px, 1px); }
+/* 픽셀 서체의 정수 배수(12/24/36)를 벗어나지만, 12px 은 달력 칸에서 너무 작고
+   24px 은 우표를 눌러 버린다. 실측해 16px 로 둔다 */
+.day__date { display: flex; align-items: center; gap: 3px; font-family: var(--font-display); font-size: 16px; line-height: 1; }
+/* 표식은 숫자 양옆에 대칭으로 둔다. 한쪽에만 있으면 숫자가 밀려 보인다 */
+.day[aria-pressed='true'] .day__date::before,
+.day[aria-pressed='true'] .day__date::after {
+  content: ''; width: 4px; height: 4px; background: var(--interactive);
+}
+
+/* 우표 — 톱니·아웃라인·액면가 칸을 픽셀 그리드 SVG 로 그린다.
+   clip-path 로 자르면 보더가 함께 잘려 우표 윤곽이 사라진다 */
+.stamp { position: relative; display: block; width: 100%; max-width: 92px; }
+.stamp svg { display: block; width: 100%; height: auto; }
+/* 액면가는 SVG 가 그린 하단 칸 위에 겹쳐 놓는다. 위치는 JS 가 유닛 비율로 계산한다 */
+.stamp__value {
+  position: absolute;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-amount);
+  font-size: 12px; /* 좁은 화면 전용. 데스크톱은 아래 미디어쿼리에서 14px 로 올린다 */
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stamp__value[data-type='expense'] { color: var(--data-expense); }
+.stamp__value[data-type='income'] { color: var(--data-income); }
+.stamp__value[data-type='neutral'] { color: var(--data-neutral); }
+
+/* 좁은 화면에서는 7칸에 6자리 금액이 겨우 들어간다. 페이지·카드 여백과 칸 사이를
+   조이고 자간만 줄여 버틴다. 그래도 모자라는 날(급여일 등)은 Compact 보기를 쓴다 */
+@media (max-width: 620px) {
+  .app-shell__content { padding-left: var(--space-2); padding-right: var(--space-2); }
+  .records-layout > .card { padding: var(--space-2); }
+  .calendar td { padding: 2px 1px; }
+  .day { padding-left: 1px; padding-right: 1px; }
+  .stamp__value { letter-spacing: -1px; }
+}
+
+/* 이달 최다 지출일 표시. 모양은 미정이라 시안에서 두 안을 바꿔 본다 */
+.day__flag { position: absolute; top: -8px; right: -6px; line-height: 0; pointer-events: none; }
+.day__flag svg { display: block; width: 25px; height: auto; }
+
+/* Compact 보기 — 우표 그림만 접고 액면가는 평범한 텍스트로 되돌린다 */
+.calendar[data-mode='compact'] .day { min-height: 52px; justify-content: center; }
+.calendar[data-mode='compact'] .stamp { aspect-ratio: auto !important; max-width: none; }
+.calendar[data-mode='compact'] .stamp svg { display: none; }
+.calendar[data-mode='compact'] .stamp__value {
+  position: static; width: auto !important; height: auto !important;
+}
+
+.legend {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--space-1) 0;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--bevel-width) solid var(--border-subtle);
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+.legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+/* 항목이 이어 붙어 보여 구분이 안 된다. 사이에 세로선을 세운다 */
+.legend span + span::before {
+  content: '';
+  width: 1px; height: 1em;
+  margin: 0 var(--space-4);
+  background: var(--border-subtle);
+}
+.legend svg { display: block; width: 22px; height: auto; }
+
+/* 주간 보기 */
+.week-row {
+  display: grid;
+  grid-template-columns: minmax(88px, auto) 1fr minmax(120px, auto);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--bevel-width) solid var(--border-subtle);
+}
+.week-row:last-child { border-bottom: 0; }
+.week-row__label { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
+.week-bar {
+  height: 16px;
+  background: var(--surface-sunken);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.week-bar span { display: block; height: 100%; background: var(--brand-1); }
+.week-row__amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* ==========================================================================
+   일간 기록 · 거래 카드
+   ========================================================================== */
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--space-2); flex-wrap: wrap;
+}
+.section-head h2 { font-size: var(--text-body-lg); font-weight: var(--weight-bold); }
+.section-head p { font-size: var(--text-body-sm); color: var(--content-muted); }
+
+.tx-list { display: flex; flex-direction: column; gap: var(--space-3); }
+/* 영수증 — 위아래 변만 찢긴 톱니, 좌우는 직선. 모서리는 각진다.
+   clip-path 는 filter 보다 뒤에 적용되므로 한 요소에 같이 걸면 윤곽선이 잘려 사라진다.
+   그래서 종이(.tx__paper)가 잘리고, 바깥 껍데기(.tx)가 윤곽선을 그린다 */
+.tx {
+  filter:
+    drop-shadow(1px 0 0 var(--border)) drop-shadow(-1px 0 0 var(--border))
+    drop-shadow(0 1px 0 var(--border)) drop-shadow(0 -1px 0 var(--border));
+}
+.tx__paper {
+  /* 윗변은 직선(가지런히 뜯어 낸 쪽), 아랫변만 삐뚤빼뚤하게 찢긴다.
+     clip-path 는 filter 보다 뒤에 적용되므로 윤곽선은 바깥 껍데기(.tx)가 그린다 */
+  display: block;
+  background: var(--surface-raised);
+  padding-bottom: 3px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 5px), 97.5% 100%, 95% calc(100% - 5px), 92.5% 100%,
+    90% calc(100% - 5px), 87.5% 100%, 85% calc(100% - 5px), 82.5% 100%, 80% calc(100% - 5px),
+    77.5% 100%, 75% calc(100% - 5px), 72.5% 100%, 70% calc(100% - 5px), 67.5% 100%,
+    65% calc(100% - 5px), 62.5% 100%, 60% calc(100% - 5px), 57.5% 100%, 55% calc(100% - 5px),
+    52.5% 100%, 50% calc(100% - 5px), 47.5% 100%, 45% calc(100% - 5px), 42.5% 100%,
+    40% calc(100% - 5px), 37.5% 100%, 35% calc(100% - 5px), 32.5% 100%, 30% calc(100% - 5px),
+    27.5% 100%, 25% calc(100% - 5px), 22.5% 100%, 20% calc(100% - 5px), 17.5% 100%,
+    15% calc(100% - 5px), 12.5% 100%, 10% calc(100% - 5px), 7.5% 100%, 5% calc(100% - 5px),
+    2.5% 100%, 0% calc(100% - 5px)
+  );
+}
+.tx__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+.tx__summary:hover { background: var(--surface-tint); }
+.tx__icon {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  flex-shrink: 0;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  color: var(--content);
+}
+.tx__icon svg { display: block; width: 28px; height: 28px; }
+.tx__title {
+  flex: 1; min-width: 0;
+  font-size: var(--text-body-sm); font-weight: var(--weight-semibold);
+}
+.tx__amount { flex-shrink: 0; }
+.tx__caret { font-family: var(--font-display); font-size: 14px; color: var(--content-muted); flex-shrink: 0; }
+
+.tx__detail {
+  padding: 0 var(--space-3) var(--space-1);
+  border-top: 0;
+  background: transparent;
+}
+.tx__detail[hidden] { display: none; }
+/* 티켓의 절취선. 카드 끝까지 가지 않고 안쪽 여백만큼 물러난다 */
+.tx__detail::before {
+  content: '';
+  display: block;
+  border-top: 1px dashed var(--border-subtle);
+  margin-bottom: var(--space-3);
+}
+.tx__photo {
+  width: 72px; height: 72px;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  display: grid; place-items: center;
+  line-height: 0;
+}
+.tx__photo svg { display: block; width: 64px; height: 64px; }
+.tx__fields {
+  display: grid; grid-template-columns: 5.5em 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-body-sm);
+}
+.tx__fields dt { color: var(--content-muted); }
+.tx__fields dd { margin: 0; overflow-wrap: anywhere; }
+.tx__actions {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--border-subtle);
+}
+.tx__id { font-family: var(--font-display); font-size: 14px; color: var(--content-muted); }
+.tx__act { display: flex; gap: var(--space-4); }
+
+.text-btn {
+  min-height: 44px; padding: var(--space-2) 0;
+  background: transparent; border: 0;
+  color: var(--content-link);
+  font-size: var(--text-body-sm); font-weight: var(--weight-semibold);
+  text-underline-offset: 4px;
+}
+.text-btn:hover { text-decoration: underline; }
+.text-btn[data-tone='danger'] { color: var(--danger); }
+.tx__field { display: flex; gap: var(--space-2); font-size: var(--text-body-sm); }
+.tx__field dt { min-width: 5.5em; color: var(--content-muted); }
+.tx__field dd { margin: 0; }
+
+.day-group__head {
+  display: flex; align-items: center; gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+}
+.day-group__head:first-child { margin-top: 0; }
+.day-group__date { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
+
+/* ==========================================================================
+   공통 상태 — 빈 / 로딩 / 에러
+   빈 상태만 일간 기록에서 쓴다. 스켈레톤·에러는 실제 데이터를 붙일 때
+   각 영역이 자기 자리에서 이 모습으로 바뀐다. 모아 보여 주는 영역은 두지 않는다
+   ========================================================================== */
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.empty-state h3 { margin: 0; font-size: var(--text-body-md); }
+.empty-state p { font-size: var(--text-body-sm); color: var(--content-muted); }
+
+.skeleton {
+  background: var(--surface-sunken);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  animation: pulse 1.2s var(--ease-step) infinite;
+}
+.skeleton[data-variant='text'] { height: 12px; }
+.skeleton[data-variant='block'] { height: 36px; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.error-retry {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  border-color: var(--danger);
+}
+.error-retry p { font-size: var(--text-body-sm); }
+
+/* ==========================================================================
+   FAB — 기록 추가는 주 메뉴가 아니라 공통 행동이다.
+   헤더 자리를 '현재 테마'에 내주었으므로 전 화면대에서 FAB 가 맡는다
+   ========================================================================== */
+.fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-sticky);
+  display: grid; place-items: center;
+  width: 56px; height: 56px;
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard-md);
+}
+.fab:hover { background: var(--interactive-hover); }
+.fab:active { box-shadow: 0 0 0 var(--border); transform: translate(4px, 4px); }
+
+/* 반복 점멸은 광민감성 발작 위험이 있어 선택이 아니라 필수로 끈다 */
+/* 데스크톱에서는 화면이 넓은 만큼 글자가 작아 보인다. 본문 xs 와 픽셀 sm 을
+   14px 로 올려 **홈 화면의 최소 글자 크기를 14px 로 맞춘다.**
+   우표 액면가만 예외다 — 달력 칸 폭이 14px 금액을 감당하지 못한다 */
+@media (min-width: 761px) {
+  :root {
+    --text-body-xs: 0.875rem;
+    --text-pixel-sm: 14px;
+  }
+  /* 칸이 넉넉한 데스크톱에서는 액면가도 14px 로 맞춘다 */
+  .stamp__value { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+  <!-- ① 헤더 + 주 메뉴 -->
+  <header class="site-header">
+    <div class="site-header__row">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" width="139" height="40" role="img" aria-label="Munit" viewBox="0 0 139 40" shape-rendering="crispEdges">
+
+<path fill="var(--line)" d="M100 3h6v1h-6zM100 15h6v1h-6zM99 4h2v1h-2zM99 9h2v1h-2zM99 16h2v1h-2zM99 33h2v1h-2zM105 4h2v1h-2zM105 16h2v1h-2zM99 5h1v4h-1zM99 17h1v16h-1zM106 5h2v1h-2zM106 17h2v1h-2zM106 6h3v3h-3zM106 18h3v15h-3zM4 9h6v1h-6zM28 9h6v1h-6zM105 9h4v1h-4zM105 33h4v1h-4zM115 9h6v1h-6zM3 10h2v1h-2zM3 33h2v1h-2zM9 10h2v1h-2zM27 10h2v1h-2zM27 33h2v1h-2zM33 10h2v1h-2zM100 10h9v1h-9zM100 34h9v1h-9zM114 10h2v1h-2zM114 30h2v1h-2zM120 10h2v1h-2zM3 11h1v22h-1zM10 11h2v1h-2zM27 11h1v1h-1zM27 25h1v8h-1zM34 11h2v1h-2zM101 11h8v1h-8zM101 35h8v1h-8zM114 11h1v4h-1zM114 21h1v9h-1zM121 11h2v1h-2zM10 12h3v1h-3zM10 19h3v2h-3zM10 23h3v10h-3zM25 12h3v1h-3zM25 19h3v2h-3zM34 12h3v21h-3zM102 12h6v1h-6zM102 36h6v1h-6zM121 12h3v3h-3zM121 22h3v8h-3zM12 13h2v1h-2zM24 13h2v1h-2zM13 14h2v1h-2zM24 14h1v1h-1zM13 15h3v1h-3zM22 15h3v1h-3zM40 15h6v1h-6zM58 15h6v1h-6zM73 15h18v1h-18zM112 15h3v1h-3zM112 19h3v1h-3zM121 15h12v1h-12zM15 16h2v1h-2zM15 24h2v1h-2zM21 16h2v1h-2zM39 16h2v1h-2zM39 30h2v1h-2zM45 16h2v1h-2zM57 16h2v1h-2zM63 16h2v1h-2zM72 16h2v1h-2zM90 16h2v1h-2zM111 16h2v1h-2zM111 18h2v1h-2zM132 16h2v1h-2zM132 28h2v1h-2zM16 17h2v1h-2zM21 17h1v1h-1zM39 17h1v13h-1zM46 17h2v1h-2zM57 17h1v13h-1zM64 17h2v1h-2zM72 17h1v1h-1zM91 17h2v1h-2zM111 17h1v1h-1zM133 17h2v1h-2zM133 29h2v1h-2zM16 18h6v1h-6zM46 18h3v12h-3zM64 18h3v12h-3zM70 18h3v1h-3zM91 18h3v1h-3zM132 18h4v1h-4zM132 30h4v1h-4zM69 19h2v1h-2zM69 33h2v1h-2zM76 19h12v3h-12zM93 19h2v1h-2zM121 19h15v2h-15zM69 20h1v13h-1zM94 20h2v1h-2zM113 20h2v1h-2zM10 21h4v1h-4zM24 21h4v1h-4zM94 21h3v12h-3zM121 21h14v1h-14zM10 22h6v1h-6zM22 22h6v2h-6zM76 22h3v11h-3zM87 22h1v11h-1zM14 23h2v1h-2zM21 24h7v1h-7zM16 25h9v1h-9zM17 26h8v1h-8zM18 27h6v1h-6zM127 27h6v1h-6zM126 28h2v1h-2zM126 29h1v1h-1zM46 30h12v1h-12zM63 30h4v1h-4zM121 30h6v1h-6zM40 31h3v1h-3zM61 31h6v2h-6zM115 31h3v1h-3zM130 31h6v2h-6zM41 32h2v1h-2zM116 32h2v1h-2zM9 33h4v1h-4zM33 33h4v1h-4zM42 33h2v1h-2zM60 33h6v1h-6zM75 33h4v1h-4zM87 33h2v1h-2zM93 33h4v1h-4zM117 33h2v1h-2zM129 33h6v1h-6zM4 34h9v1h-9zM28 34h9v1h-9zM43 34h21v1h-21zM70 34h9v1h-9zM88 34h9v1h-9zM118 34h15v1h-15zM5 35h8v1h-8zM29 35h8v1h-8zM44 35h20v1h-20zM71 35h8v1h-8zM89 35h8v1h-8zM119 35h14v1h-14zM6 36h6v1h-6zM30 36h6v1h-6zM45 36h18v1h-18zM72 36h6v1h-6zM90 36h6v1h-6zM120 36h12v1h-12z"/>
+<path fill="var(--logo-1-shade)" d="M101 4h4v1h-4zM101 16h4v1h-4zM100 5h6v1h-6zM100 17h6v1h-6zM100 6h1v1h-1zM100 18h1v1h-1zM105 6h1v1h-1zM105 18h1v1h-1z"/>
+<path fill="var(--logo-1)" d="M101 6h4v2h-4zM101 18h4v1h-4zM101 31h4v1h-4zM100 19h6v12h-6z"/>
+<path fill="var(--logo-1-hl)" d="M100 7h1v1h-1zM100 31h1v1h-1zM105 7h1v1h-1zM105 31h1v1h-1zM100 8h6v1h-6zM100 32h6v1h-6zM101 9h4v1h-4zM101 33h4v1h-4z"/>
+<path fill="var(--logo-1-shade)" d="M5 10h4v1h-4zM29 10h4v1h-4zM4 11h6v1h-6zM28 11h6v1h-6zM4 12h1v1h-1zM9 12h1v1h-1zM28 12h1v1h-1zM33 12h1v1h-1zM10 13h2v1h-2zM26 13h2v1h-2zM10 14h3v1h-3zM25 14h3v1h-3zM12 15h1v1h-1zM25 15h1v1h-1zM13 16h2v1h-2zM23 16h2v1h-2zM13 17h3v1h-3zM22 17h3v1h-3zM15 18h1v1h-1zM22 18h1v1h-1zM16 19h6v2h-6z"/>
+<path fill="var(--logo-2-shade)" d="M116 10h4v1h-4zM115 11h6v1h-6zM115 12h1v1h-1zM120 12h1v1h-1zM113 16h2v1h-2zM121 16h11v1h-11zM128 28h4v1h-4zM127 29h3v1h-3zM127 30h1v1h-1zM121 31h6v1h-6z"/>
+<path fill="var(--logo-1)" d="M5 12h4v1h-4zM5 31h4v1h-4zM29 12h4v1h-4zM29 31h4v1h-4zM4 13h6v2h-6zM4 17h6v14h-6zM28 13h6v2h-6zM28 17h6v14h-6zM4 15h8v1h-8zM26 15h8v1h-8zM4 16h9v1h-9zM25 16h9v1h-9zM13 18h2v1h-2zM23 18h2v1h-2zM14 19h2v1h-2zM22 19h2v1h-2zM16 21h6v1h-6zM17 22h4v1h-4z"/>
+<path fill="var(--logo-2)" d="M116 12h4v1h-4zM115 13h6v15h-6zM116 28h5v1h-5zM118 29h3v2h-3zM128 30h2v1h-2zM119 31h2v1h-2zM127 31h2v1h-2z"/>
+<path fill="var(--logo-2-shade)" d="M41 16h4v1h-4zM59 16h4v1h-4zM40 17h6v1h-6zM58 17h6v1h-6zM40 18h1v1h-1zM45 18h1v1h-1zM58 18h1v1h-1zM63 18h1v1h-1zM46 31h12v1h-12z"/>
+<path fill="var(--logo-3-shade)" d="M74 16h16v1h-16zM73 17h3v1h-3zM88 17h3v1h-3zM73 18h1v1h-1zM90 18h1v1h-1zM71 19h2v1h-2zM91 19h2v1h-2zM70 20h3v1h-3zM91 20h3v1h-3zM70 21h1v1h-1zM93 21h1v1h-1z"/>
+<path fill="var(--logo-1-hl)" d="M10 17h3v2h-3zM25 17h3v2h-3zM13 19h1v1h-1zM24 19h1v1h-1zM13 20h3v1h-3zM22 20h3v1h-3zM14 21h2v1h-2zM22 21h2v1h-2zM16 22h1v1h-1zM21 22h1v1h-1zM16 23h6v1h-6zM17 24h4v1h-4zM4 31h1v1h-1zM9 31h1v1h-1zM28 31h1v1h-1zM33 31h1v1h-1zM4 32h6v1h-6zM28 32h6v1h-6zM5 33h4v1h-4zM29 33h4v1h-4z"/>
+<path fill="var(--logo-3-hl)" d="M76 17h12v2h-12zM70 31h1v1h-1zM75 31h1v1h-1zM88 31h1v1h-1zM93 31h1v1h-1zM70 32h6v1h-6zM88 32h6v1h-6zM71 33h4v1h-4zM89 33h4v1h-4z"/>
+<path fill="var(--logo-2-hl)" d="M112 17h3v1h-3zM121 17h12v1h-12zM113 18h2v1h-2zM121 18h11v1h-11zM115 28h1v1h-1zM115 29h3v1h-3zM130 29h3v1h-3zM116 30h2v1h-2zM130 30h2v1h-2zM118 31h1v1h-1zM129 31h1v1h-1zM118 32h12v1h-12zM119 33h10v1h-10z"/>
+<path fill="var(--logo-2)" d="M41 18h4v1h-4zM59 18h4v1h-4zM40 19h6v9h-6zM58 19h6v9h-6zM41 28h5v1h-5zM58 28h5v1h-5zM43 29h3v2h-3zM58 29h3v2h-3zM44 31h2v1h-2zM58 31h2v1h-2z"/>
+<path fill="var(--logo-3)" d="M74 18h2v1h-2zM88 18h2v1h-2zM73 19h3v2h-3zM88 19h3v2h-3zM71 21h5v1h-5zM88 21h5v1h-5zM70 22h6v9h-6zM88 22h6v9h-6zM71 31h4v1h-4zM89 31h4v1h-4z"/>
+<path fill="var(--logo-2-hl)" d="M40 28h1v1h-1zM63 28h1v1h-1zM40 29h3v1h-3zM61 29h3v1h-3zM41 30h2v1h-2zM61 30h2v1h-2zM43 31h1v1h-1zM60 31h1v1h-1zM43 32h18v1h-18zM44 33h16v1h-16z"/>
+</svg>
+        <p class="brand-caption"><b>머닛</b><br><span>내 소비 연구소</span></p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="hdr-theme" id="hdrTheme" aria-label="테마 바꾸기"></button>
+        <button type="button" class="hdr-icon-btn" aria-label="설정"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="주 메뉴">
+      <button type="button" class="nav-btn" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h5"/>
+        </svg>기록
+      </button>
+      <button type="button" class="nav-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20h17M7 16V9M12 16V4M17 16v-5"/>
+        </svg>분석
+      </button>
+      <button type="button" class="nav-btn"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>설정</button>
+    </nav>
+  </header>
+
+  <main class="app-shell__content">
+
+    <!-- ② 기간 · 필터 -->
+    <section aria-label="기간과 필터">
+      <div class="filter-bar">
+        <div class="period-nav">
+          <button type="button" id="prevMonth" aria-label="이전 달">&#8592;</button>
+          <span class="period-nav__label" id="periodLabel">2026.09</span>
+          <button type="button" id="nextMonth" aria-label="다음 달">&#8594;</button>
+        </div>
+        <button type="button" class="chip" aria-pressed="false">유형 전체</button>
+        <button type="button" class="chip" aria-pressed="true">카테고리 3</button>
+        <button type="button" class="chip" aria-pressed="false">결제수단 전체</button>
+
+        <div class="segmented filter-bar__views" role="group" aria-label="보기 전환" id="viewGroup">
+          <button type="button" data-view="month" aria-pressed="true">월간</button>
+          <button type="button" data-view="week" aria-pressed="false">주간</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 요약 + 달력 + 일간 기록 -->
+    <section aria-label="기록">
+      <div class="records-layout">
+        <div class="card">
+      <section class="summary" aria-labelledby="summaryHeading">
+        <div class="summary__head">
+          <h2 id="summaryHeading" class="tag tag--lab">[ LAB 2609 ]</h2>
+          <span class="summary__decor dot-pattern" aria-hidden="true"></span>
+          <span class="status-dot" data-tone="muted">
+            <span aria-hidden="true">&#9679;</span><span>ANALYZING</span>
+          </span>
+        </div>
+
+        <div class="month-totals">
+          <div class="month-total">
+            <span class="month-total__label">기록된 지출</span>
+            <b class="month-total__value">
+              <span class="amount" data-type="expense" data-size="md" id="sumExpense">−1,284,600</span>
+              <span class="amount__unit" style="color: var(--data-expense)">원</span>
+            </b>
+          </div>
+          <div class="month-total">
+            <span class="month-total__label">기록된 수입</span>
+            <b class="month-total__value">
+              <span class="amount" data-type="income" data-size="md" id="sumIncome">+3,120,000</span>
+              <span class="amount__unit" style="color: var(--data-income)">원</span>
+            </b>
+          </div>
+        </div>
+
+        <!-- 보류: 전월 대비 배지는 분석(A1)이 맡는다. 기록 화면의 달력 위에
+             다시 쌓지 않는다. 홈에 요약을 되살릴 때를 위해 마크업만 남겨 둔다.
+             되살릴 때 glitchSummary() 의 가드도 함께 정리한다.
+        <div class="summary__grid">
+          <div class="summary__cell">
+            <p class="summary__label">이번 달 지출</p>
+            <p class="summary__value">
+              <span class="amount" data-type="expense" data-size="lg" id="sumExpense">−1,284,600</span>
+              <span class="amount__unit" style="color: var(--data-expense)">원</span>
+            </p>
+            <p>
+              <span class="badge" data-direction="down">
+                <span class="badge__arrow" aria-hidden="true">&#9660;</span>
+                <span>12.4% 감소</span>
+              </span>
+              <span style="font-size: var(--text-body-xs); color: var(--content-muted)">전월 대비</span>
+            </p>
+          </div>
+
+          <div class="summary__cell">
+            <p class="summary__label">이번 달 수입</p>
+            <p class="summary__value">
+              <span class="amount" data-type="income" data-size="lg" id="sumIncome">+3,120,000</span>
+              <span class="amount__unit" style="color: var(--data-income)">원</span>
+            </p>
+            <p>
+              <span class="badge" data-direction="flat">
+                <span class="badge__arrow" aria-hidden="true">&#9632;</span>
+                <span>변동 없음</span>
+              </span>
+              <span style="font-size: var(--text-body-xs); color: var(--content-muted)">전월 대비</span>
+            </p>
+          </div>
+        </div>
+        -->
+      </section>
+
+          <!-- 월간 우표 달력 -->
+          <div id="viewMonth">
+            <!-- 보류: Compact / Full 은 원래 명세에 없던 것이라 뺀다.
+                 한 달을 한눈에 보거나 좁은 화면에서 금액이 잘릴 때 쓸모가 있어
+                 지우지 않고 남겨 둔다. 되살릴 때 JS 의 calModeGroup 바인딩도 함께 연다.
+            <div class="calendar-head">
+              <span class="calendar-head__label">[ STAMP CALENDAR ]</span>
+              <div class="segmented" role="group" aria-label="달력 밀도" id="calModeGroup">
+                <button type="button" data-calmode="compact" aria-pressed="false">Compact</button>
+                <button type="button" data-calmode="full" aria-pressed="true">Full</button>
+              </div>
+            </div>
+            -->
+
+            <table class="calendar" id="calendarTable" data-mode="full">
+              <caption class="visually-hidden">2026년 9월 기록 달력. 날짜를 선택하면 옆에 그날의 기록이 나온다</caption>
+              <thead>
+                <tr>
+                  <th scope="col">월</th><th scope="col">화</th><th scope="col">수</th>
+                  <th scope="col">목</th><th scope="col">금</th><th scope="col">토</th><th scope="col">일</th>
+                </tr>
+              </thead>
+              <tbody id="calendarBody"></tbody>
+            </table>
+
+            <!--
+              우표 액면가에 그날 합계(수입 − 지출)를 원 단위로 찍는다. 폭이 모자라는 날은
+              Compact 보기로 우표를 접고 금액만 남긴다. aria-label 에는 항상 전체 금액이 들어간다
+            -->
+            <div class="legend" id="calendarLegend"></div>
+          </div>
+
+          <!-- 주간 보기 -->
+          <div id="viewWeek" hidden></div>
+        </div>
+
+        <!-- 선택한 날의 일간 기록 — 달력 옆에 붙어 같은 화면에서 이어 본다 -->
+        <aside class="day-aside" id="daySection" aria-labelledby="dayHeading">
+          <div class="day-aside__head">
+            <span class="tag">[ DAILY RECORD ]</span>
+            <span class="tag" id="dayCode"></span>
+          </div>
+          <div>
+            <h2 id="dayHeading">9월 12일 (토)</h2>
+            <p id="dayTotal" style="font-size: var(--text-body-xs); color: var(--content-muted)"></p>
+          </div>
+          <div class="tx-list" id="dayList"></div>
+
+          <button type="button" class="btn day-add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true" style="width: 16px; height: 16px">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            이날 기록 추가
+          </button>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ⑦ FAB — 좋은 화면에서만 나타나는 기록 추가 -->
+  <button type="button" class="fab" aria-label="기록 추가">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+         stroke-linecap="round" aria-hidden="true" style="width: 24px; height: 24px">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+</div>
+
+<script>
+/* ==========================================================================
+   mascots — frontend/src/components/brand/mascots.ts 와 같은 정의
+   ========================================================================== */
+const MASCOTS = {
+  chibi: { name: '쪼꼬미', tip: 1, rows: [
+    '.AA........AA.', '.AA........AA.', '..S........S..', '...S......S...',
+    '....PPPPPP....', '..PPPPPPPPPP..', '.PPFFFFFFFFPP.', '.PFFEFFFFEFFP.',
+    'PPFFEFFFFEFFPP', 'PBBFMFMMFMFBBP', 'PPFFFMFFMFFFPP', 'PPPPPPPPPPPPPP',
+    'PP.PP.PP.PP.PP', '..............'] },
+  fluffy: { name: '포근', tip: 2, rows: [
+    '..............', '..............', '...PP.PP.PP...', '..PPPPPPPPPP..',
+    'AAPPPPPPPPPPAA', 'A.PFFFFFFFFP.A', '..PFEFFFFEFP..', '.PPFEFFFFEFPP.',
+    'PPPBMFMMFMBPPP', '.PPFFMFFMFFPP.', '..PPFFFFFFPP..', '...PP.PP.PP...',
+    '..............', '..............'] },
+  slim: { name: '슬림', tip: 1, rows: [
+    '...AA....AA...', '...AA....AA...', '....S....S....', '....S....S....',
+    '...PPPPPPPP...', '..PPPPPPPPPP..', '..PFFFFFFFFP..', 'QQPFFFFFFFFPQQ',
+    'QQPFEFFFFEFPQQ', 'QQPFEFFFFEFPQQ', 'QQPBMFMMFMBPQQ', '..PFFMFFMFFP..',
+    '..PPFFFFFFPP..', '...PPPPPPPP...'] },
+  mori: { name: '모리', tip: 3, rows: [
+    '..AA......AA..', '...AA....AA...', '.....S..S.....', '.....PPPP.....',
+    '...PPPPPPPP...', '..PPPPPPPPPP..', '.PPPPPPPPPPPP.', '.PPFFFFFFFFPP.',
+    'PPFFEFFFFEFFPP', 'PPFFEFFFFEFFPP', 'PPBFMFMMFMFBPP', 'PPFFFMFFMFFFPP',
+    'PPPPPPPPPPPPPP', '.PP.PPPPPP.PP.'] },
+  cat: { name: '고양이', tip: 1, rows: [
+    '..............', '.PP........PP.', '.PBP......PBP.', '.PBPPPPPPPPBP.',
+    '.PPPPPPPPPPPP.', 'PPPPPPPPPPPPPP', 'PPPFFFFFFFFPPP', 'PPFFEFFFFEFFPP',
+    'PPFFEFFFFEFFPP', 'PPBFMFMMFMFBPP', 'PPFFFMFFMFFFPP', '.PPPPPPPPPPPP.',
+    '..PPPPPPPPPP..', '..............'] },
+};
+
+const THEME_MODES = [
+  { theme: 'original', label: 'MUNIT ORIGINAL', mascot: 'chibi' },
+  { theme: 'sunny',    label: 'SUNNY LAB',      mascot: 'fluffy' },
+  { theme: 'celadon',  label: 'CELADON LAB',    mascot: 'slim' },
+  { theme: 'sky',      label: 'SKY DATA',       mascot: 'mori' },
+  { theme: 'berry',    label: 'BERRY NOTE',     mascot: 'cat' },
+];
+
+/* PixelSprite — 아웃라인(4방향) → 드롭섀도 → 베벨 순으로 계산해 가로 런으로 병합한다.
+   fill 은 전부 --mascot-* 토큰 참조라 테마 전환이 CSS 만으로 반영된다 */
+const NON_SOLID = new Set(['.', 'O', 'D', 'S']);
+const BEVELED = new Set(['P', 'A']);
+const LINE = 'var(--mascot-line)';
+
+function tone(slot, edge) {
+  const suffix = edge === 'top' ? '-hl' : edge === 'bottom' ? '-shade' : '';
+  return 'var(--mascot-' + slot + suffix + ')';
+}
+
+function buildSprite(rows, tip, shadow) {
+  const h0 = rows.length;
+  const w0 = Math.max.apply(null, rows.map((r) => r.length));
+  const s = shadow ? 1 : 0;
+  const W = w0 + 2 + s;
+  const H = h0 + 2 + s;
+  const g = Array.from({ length: H }, () => new Array(W).fill('.'));
+  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') g[y + 1][x + 1] = c; }));
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '.' : g[y][x]);
+
+  const edge = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g[y][x] !== '.') continue;
+    if ([at(x, y - 1), at(x + 1, y), at(x, y + 1), at(x - 1, y)].some((c) => c !== '.' && c !== 'S')) edge.push([x, y]);
+  }
+  edge.forEach(([x, y]) => { g[y][x] = 'O'; });
+
+  if (s) {
+    const occ = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] !== '.') occ.push([x, y]);
+    occ.forEach(([x, y]) => { if (at(x + s, y + s) === '.') g[y + s][x + s] = 'D'; });
+  }
+
+  const solid = (c) => !NON_SOLID.has(c);
+  const fillAt = (x, y) => {
+    const c = g[y][x];
+    if (c === '.') return null;
+    if (c === 'F') return 'var(--mascot-face)';
+    if (c === 'B') return 'var(--mascot-blush)';
+    if (c === 'Q') return tone(1, 'bottom');
+    if (c === 'O' || c === 'D' || c === 'S' || c === 'E' || c === 'M') return LINE;
+    if (!BEVELED.has(c)) return LINE;
+    const top = !solid(at(x, y - 1));
+    const bottom = !solid(at(x, y + 1));
+    const slot = c === 'A' ? tip : 1;
+    return tone(slot, top && !bottom ? 'top' : bottom && !top ? 'bottom' : null);
+  };
+
+  const runs = [];
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const fill = fillAt(x, y);
+      if (!fill) { x++; continue; }
+      let x2 = x + 1;
+      while (x2 < W && fillAt(x2, y) === fill) x2++;
+      runs.push({ x, y, w: x2 - x, fill });
+      x = x2;
+    }
+  }
+  return { runs, W, H };
+}
+
+function spriteSvg2(rows, tip, scale, shadow) {
+  const { runs, W, H } = buildSprite(rows, tip, shadow !== false);
+  const rects = runs.map((r) =>
+    '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="1" style="fill:' + r.fill + '"/>'
+  ).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * scale + '" height="' + H * scale +
+    '" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + rects + '</svg>';
+}
+
+function spriteSvg(mascotId, scale, shadow) {
+  const m = MASCOTS[mascotId];
+  return spriteSvg2(m.rows, m.tip, scale, shadow);
+}
+
+/* ==========================================================================
+   시안 컨트롤
+   ========================================================================== */
+const root = document.documentElement;
+
+/* 헤더의 '지금 쓰는 테마' 표시. Theme Lab 카드와 같은 구성이다.
+   시안에서는 눌러서 다음 테마로 넘긴다 — 설정 화면이 아직 없기 때문이다 */
+function cycleTheme() {
+  const i = THEME_MODES.findIndex((m) => m.theme === root.dataset.theme);
+  root.dataset.theme = THEME_MODES[(i + 1) % THEME_MODES.length].theme;
+  renderHeaderTheme();
+  // 사진 없는 날의 우표는 마스코트라 테마가 바뀌면 달력을 다시 그린다
+  renderCalendar();
+  renderDay();
+}
+
+function renderHeaderTheme() {
+  const mode = THEME_MODES.find((m) => m.theme === root.dataset.theme) || THEME_MODES[0];
+  document.getElementById('hdrTheme').innerHTML =
+    spriteSvg(mode.mascot, 2, false) +
+    '<span class="hdr-theme__name">' + mode.label + '</span>' +
+    '<span class="hdr-theme__mascot">' + MASCOTS[mode.mascot].name + '</span>';
+}
+
+function bindSegmented(groupId, attr, apply) {
+  const group = document.getElementById(groupId);
+  group.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    apply(btn.dataset[attr]);
+  });
+}
+
+/* ==========================================================================
+   목업 데이터 — 2026년 9월
+   ========================================================================== */
+/* 카테고리 아이콘 — 이모지 대신 12x12 픽셀 아트.
+   영수증은 흑백 인쇄물이라 단색(--content)으로 찍는다 */
+const CATEGORY_ICONS = {
+  food: [
+    '............', '............', '...XXXXXX...', '..X......X..',
+    '.X........X.', '.X........X.', 'XXXXXXXXXXXX', '.XXXXXXXXXX.',
+    '..XXXXXXXX..', '...XXXXXX...', '............', '............',
+  ],
+  cafe: [
+    '............', '..XXXXXXX...', '..X.....X...', '..X.....XXX.',
+    '..X.....X.X.', '..X.....XXX.', '..X.....X...', '..XXXXXXX...',
+    '...XXXXX....', '............', '.XXXXXXXXX..', '............',
+  ],
+  transit: [
+    '............', '..XXXXXXXX..', '.X........X.', '.X.XX..XX.X.',
+    '.X.XX..XX.X.', '.X........X.', '.X........X.', '.XXXXXXXXXX.',
+    '.X.X....X.X.', '..XX....XX..', '............', '............',
+  ],
+  living: [
+    '............', '...XX..XX...', '...XX..XX...', '..XXXXXXXX..',
+    '..X......X..', '..X......X..', '..X......X..', '..X......X..',
+    '..XXXXXXXX..', '............', '............', '............',
+  ],
+  culture: [
+    '............', '.XXXXXXXXXX.', '.X........X.', 'XX........XX',
+    'X..........X', 'XX........XX', '.X........X.', '.XXXXXXXXXX.',
+    '............', '............', '............', '............',
+  ],
+  salary: [
+    '............', '..XXXXXXXX..', '.X........X.', '.X..XXXX..X.',
+    '.X.X....X.X.', '.X.X....X.X.', '.X..XXXX..X.', '.X........X.',
+    '..XXXXXXXX..', '............', '............', '............',
+  ],
+};
+
+function catIconSvg(key) {
+  const rows = CATEGORY_ICONS[key] || CATEGORY_ICONS.living;
+  const W = rows[0].length, H = rows.length;
+  let rects = '';
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < W) {
+      if (row[x] !== 'X') { x++; continue; }
+      let x2 = x + 1;
+      while (x2 < W && row[x2] === 'X') x2++;
+      rects += '<rect x="' + x + '" y="' + y + '" width="' + (x2 - x) + '" height="1"/>';
+      x = x2;
+    }
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" fill="currentColor" shape-rendering="crispEdges" ' +
+    'aria-hidden="true" focusable="false">' + rects + '</svg>';
+}
+
+const CATEGORIES = {
+  food:    { label: '식비' },
+  cafe:    { label: '카페·간식' },
+  transit: { label: '교통' },
+  living:  { label: '생활용품' },
+  culture: { label: '문화·여가' },
+  salary:  { label: '급여' },
+};
+
+const TX = [
+  { id: 82, photo: 'food', date: '2026-09-12', time: '19:20', type: 'expense', amount: 24500, cat: 'food',    pay: '신한 체크', memo: '팀 회식 정산 후 내 몫. 다음 주는 도시락으로 줄여보기.' },
+  { id: 81, date: '2026-09-12', time: '13:05', type: 'expense', amount: 4800,  cat: 'cafe',    pay: '카카오페이', memo: '' },
+  { id: 80, date: '2026-09-12', time: '08:40', type: 'expense', amount: 1550,  cat: 'transit', pay: '교통카드',   memo: '' },
+  { id: 79, date: '2026-09-11', time: '21:10', type: 'expense', amount: 38900, cat: 'living',  pay: '현대 카드',  memo: '' },
+  { id: 78, date: '2026-09-11', time: '12:30', type: 'expense', amount: 11000, cat: 'food',    pay: '신한 체크',  memo: '' },
+  { id: 77, photo: 'street', date: '2026-09-10', time: '20:00', type: 'expense', amount: 32000, cat: 'culture', pay: '현대 카드',  memo: '' },
+  { id: 76, date: '2026-09-10', time: '09:15', type: 'expense', amount: 4800,  cat: 'cafe',    pay: '카카오페이', memo: '' },
+  { id: 75, photo: 'food', date: '2026-09-08', time: '19:40', type: 'expense', amount: 62300, cat: 'food',    pay: '신한 체크',  memo: '' },
+  { id: 74, photo: 'cafe', date: '2026-09-07', time: '18:00', type: 'expense', amount: 9800,  cat: 'cafe',    pay: '카카오페이', memo: '' },
+  { id: 73, date: '2026-09-05', time: '10:00', type: 'income',  amount: 3120000, cat: 'salary', pay: '국민 입금', memo: '9월 급여' },
+  { id: 72, photo: 'sky', date: '2026-09-05', time: '13:20', type: 'expense', amount: 145000, cat: 'living', pay: '현대 카드',  memo: '' },
+  { id: 71, date: '2026-09-04', time: '12:10', type: 'expense', amount: 8500,  cat: 'food',    pay: '신한 체크',  memo: '' },
+  { id: 70, photo: 'street', date: '2026-09-03', time: '22:30', type: 'expense', amount: 27400, cat: 'culture', pay: '현대 카드',  memo: '' },
+  { id: 69, date: '2026-09-02', time: '08:35', type: 'expense', amount: 1550,  cat: 'transit', pay: '교통카드',   memo: '' },
+  { id: 68, date: '2026-09-01', time: '19:55', type: 'expense', amount: 53200, cat: 'food',    pay: '신한 체크',  memo: '' },
+];
+
+const YEAR = 2026, MONTH = 8; // 0-based
+const TODAY = '2026-09-12';
+let selectedDate = TODAY;
+
+const won = new Intl.NumberFormat('ko-KR');
+const fmt = (n) => won.format(n);
+const dayLabel = (iso) => {
+  const d = new Date(iso + 'T00:00:00');
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')';
+};
+
+function byDate(iso) { return TX.filter((t) => t.date === iso); }
+function sumOf(list, type) {
+  return list.filter((t) => t.type === type).reduce((a, t) => a + t.amount, 0);
+}
+
+/* ==========================================================================
+   Amount — 부호를 항상 병기하고 aria-label 에 전체 금액 문자열을 넣는다
+   ========================================================================== */
+function amountHtml(value, type, size) {
+  const sign = type === 'income' ? '+' : '−';
+  const label = (type === 'income' ? '수입 ' : '지출 ') + fmt(value) + '원';
+  return '<span class="amount" data-type="' + type + '" data-size="' + size + '" aria-label="' + label + '">' +
+    '<span aria-hidden="true">' + sign + fmt(value) + '</span></span>' +
+    '<span class="amount__unit" aria-hidden="true" style="color: var(--data-' + type + ')">원</span>';
+}
+
+/* ==========================================================================
+   월간 우표 달력
+   ========================================================================== */
+/* 사진 자리 — 실제 사진이 없어 16x16 픽셀 장면으로 대신한다.
+   확정 자산이 아니라 '사진이 우표 안에 들어간 모습'을 보기 위한 대역이다 */
+const PHOTO_SCENES = {
+  sky: {
+    pal: { A: '#A2CCE2', B: '#F9F4EC', C: '#7F9255', D: '#5A673C' },
+    rows: [
+      'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAABBAAAAAAAAA', 'AAAABBBBAAAAAAAA',
+      'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAABBAAA', 'AAAAAAAAAABBBBAA', 'AAAAAAAAAAAAAAAA',
+      'AAAAAAAAAAAAAAAA', 'AAAAAACCCAAAAAAA', 'AAAACCCCCCCAAAAA', 'AACCCCCCCCCCCAAA',
+      'CCCCCCCCCCCCCCCC', 'CCCCCCCCCCCCCCCC', 'CCCDDCCCCCDDCCCC', 'DDDDDDDDDDDDDDDD',
+    ],
+  },
+  cafe: {
+    pal: { A: '#E8E1D3', B: '#F9F4EC', C: '#8D3627', D: '#3C3730' },
+    rows: [
+      'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAADDDDDDDDAAAA',
+      'AAADBBBBBBBBDAAA', 'AAADBCCCCCCBDAAA', 'AAADBCCCCCCBDDAA', 'AAADBCCCCCCBDBDA',
+      'AAADBCCCCCCBDBDA', 'AAADBBBBBBBBDBDA', 'AAAADBBBBBBDDDAA', 'AAAAADDDDDDAAAAA',
+      'AAAAAAAAAAAAAAAA', 'AADDDDDDDDDDDDAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA',
+    ],
+  },
+  street: {
+    pal: { A: '#24211D', B: '#E5B34C', C: '#3C3730', D: '#5F5A53' },
+    rows: [
+      'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AACCCAAAAAACCCCA', 'AACBCAAAAAACBCCA',
+      'AACCCAAACCCCCCCA', 'AACBCAAACBCCBCCA', 'ACCCCAACCCCCCCCA', 'ACBCCAACBCCBCCCA',
+      'CCCCCACCCCCCCCCC', 'CBCCCACBCCCBCCBC', 'CCCCCCCCCCCCCCCC', 'CCBCCCCBCCCBCCCC',
+      'CCCCCCCCCCCCCCCC', 'CCCCBCCCCCBCCCCC', 'CCCCCCCCCCCCCCCC', 'DDDDDDDDDDDDDDDD',
+    ],
+  },
+  food: {
+    pal: { A: '#F9F4EC', B: '#E8E1D3', C: '#D95845', D: '#7F9255', E: '#3C3730' },
+    rows: [
+      'BBBBBBBBBBBBBBBB', 'BBBBBEEEEEEBBBBB', 'BBBEEAAAAAAEEBBB', 'BBEAAAAAAAAAAEBB',
+      'BEAAAAAAAAAAAAEB', 'BEAAADDAAACCAAEB', 'BEAAADDAACCCCAEB', 'BEAAAAAAACCCCAEB',
+      'BEAAAAAAAACCAAEB', 'BEAAADAAAAAAAAEB', 'BEAAAAAAAAAAAAEB', 'BBEAAAAAAAAAAEBB',
+      'BBBEEAAAAAAEEBBB', 'BBBBBEEEEEEBBBBB', 'BBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBBBBB',
+    ],
+  },
+};
+
+/* 가로 런 병합만 하고 좌표는 그대로 둔다. 우표 빌더가 오프셋을 얹는다 */
+function sceneRuns(key) {
+  const scene = PHOTO_SCENES[key] || PHOTO_SCENES.sky;
+  const W = scene.rows[0].length;
+  const H = scene.rows.length;
+  const runs = [];
+  scene.rows.forEach((row, y) => {
+    let x = 0;
+    while (x < W) {
+      const c = row[x];
+      let x2 = x + 1;
+      while (x2 < W && row[x2] === c) x2++;
+      runs.push({ x, y, w: x2 - x, fill: scene.pal[c] });
+      x = x2;
+    }
+  });
+  return { runs, W, H };
+}
+
+/* 거래 카드 안의 사진 자리 — 우표 틀 없이 장면만 */
+function scenePixelSvg(key, scale) {
+  const { runs, W, H } = sceneRuns(key);
+  const rects = runs.map((r) =>
+    '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="1" fill="' + r.fill + '"/>'
+  ).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * scale + '" height="' + H * scale +
+    '" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + rects + '</svg>';
+}
+
+/* ==========================================================================
+   우표 — 픽셀 그리드로 직접 그린다.
+   바깥부터: 드롭섀도 → 1유닛 아웃라인 → 톱니 가장자리 → 종이 → 안쪽 점선 프레임 → 그림
+   ========================================================================== */
+const STAMP_PAD = 2;   // 그림 둘레의 종이 여백(유닛). 좁힐수록 그림이 커 보인다
+const STAMP_VALUE_H = 8; // 그림 아래 액면가 칸의 높이(유닛)
+
+function stampSvg(art, inset, rule) {
+  inset = inset || 0;
+  const PW = art.W + STAMP_PAD * 2;              // 종이 폭
+  const PH = art.H + STAMP_PAD * 2 + STAMP_VALUE_H; // 종이 높이
+  const OFF = 1;                                  // 아웃라인 한 겹
+  const W = PW + OFF * 2;
+  const H = PH + OFF * 2;
+
+  // 종이 실루엣. 가장자리 링은 한 칸 걸러 비워 톱니를 만든다
+  const paper = Array.from({ length: PH }, () => new Array(PW).fill(true));
+  for (let x = 0; x < PW; x++) { if (x % 2 === 1) { paper[0][x] = false; paper[PH - 1][x] = false; } }
+  for (let y = 0; y < PH; y++) { if (y % 2 === 1) { paper[y][0] = false; paper[y][PW - 1] = false; } }
+
+  const at = (x, y) => (x < 0 || y < 0 || x >= PW || y >= PH ? false : paper[y][x]);
+  const cells = [];               // {x, y, fill} — 종이 좌표계
+  const push = (x, y, fill) => cells.push({ x: x + OFF, y: y + OFF, fill });
+
+  // 아웃라인 — 채워진 칸의 4방향 빈 이웃
+  const seen = new Set();
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    if (!paper[y][x]) continue;
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => {
+      const nx = x + dx, ny = y + dy;
+      if (at(nx, ny)) return;
+      const k = nx + ':' + ny;
+      if (seen.has(k)) return;
+      seen.add(k);
+      push(nx, ny, 'var(--seal-line)');
+    });
+  }
+  // 종이
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    if (paper[y][x]) push(x, y, 'var(--surface-raised)');
+  }
+  // 액면가 칸 — 테두리는 두지 않는다. 위치만 잡아 HTML 글자를 얹는다
+  const bx0 = 1, bx1 = PW - 2;
+  const by0 = STAMP_PAD + art.H + 1, by1 = PH - 3;
+
+  /* 마스코트는 배경이 비어 있어 금액과 경계가 생기지 않는다.
+     사진이 없는 날에만 그림과 액면가 사이를 점선으로 끊는다 */
+  if (rule) {
+    for (let x = bx0; x <= bx1; x++) {
+      if ((x + bx0) % 2 === 0) push(x, STAMP_PAD + art.H, 'var(--border-subtle)');
+    }
+  }
+
+  const rects = cells.map((c) =>
+    '<rect x="' + c.x + '" y="' + c.y + '" width="' + (c.w || 1) + '" height="1" style="fill:' + c.fill + '"/>'
+  ).join('');
+
+  /* 그림은 중첩 SVG 로 넣는다. inset 을 주면 같은 우표 틀 안에서 그림만 작아진다 —
+     마스코트를 사진보다 한 단계 작게 앉히기 위한 것이다 */
+  const artRects = art.runs.map((r) =>
+    '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="1" style="fill:' + r.fill + '"/>'
+  ).join('');
+  const inner = '<svg x="' + (STAMP_PAD + OFF + inset) + '" y="' + (STAMP_PAD + OFF + inset) + '"' +
+    ' width="' + (art.W - inset * 2) + '" height="' + (art.H - inset * 2) + '"' +
+    ' viewBox="0 0 ' + art.W + ' ' + art.H + '" shape-rendering="crispEdges">' + artRects + '</svg>';
+
+  const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="crispEdges" ' +
+    'aria-hidden="true" focusable="false">' + rects + inner + '</svg>';
+
+  // 액면가 상자 안쪽(테두리 제외)을 퍼센트로 넘긴다. 우표가 커지고 줄어도 같이 따라간다
+  const ix = bx0 + OFF + 1, iy = by0 + OFF + 1;
+  const iw = (bx1 - bx0 - 1), ih = (by1 - by0 - 1);
+  const box = 'left:' + (ix / W * 100).toFixed(2) + '%;width:' + (iw / W * 100).toFixed(2) +
+    '%;top:' + (iy / H * 100).toFixed(2) + '%;height:' + (ih / H * 100).toFixed(2) + '%';
+  return { svg: svg, box: box, ratio: W + ' / ' + H };
+}
+
+/* 실링왁스 — 과소비 표기. 흘러내린 가장자리와 음각 '!' 로 도장 느낌을 만든다.
+   P 는 베벨 대상이라 위쪽 1유닛에 하이라이트, 아래쪽 1유닛에 음영이 자동으로 붙는다 */
+const SEAL_ROWS = [
+  '.....PPPP.....',
+  '...PPPPPPPP...',
+  '..PPPPPPPPPPP.',
+  '.PPPPPPPPPPPPP',
+  'PPPPPPEEPPPPPP',
+  'PPPPPPEEPPPPPP',
+  'PPPPPPEEPPPPPP',
+  'PPPPPPEEPPPPP.',
+  'PPPPPPPPPPPPP.',
+  'PPPPPPEEPPPPP.',
+  '.PPPPPPPPPPPP.',
+  '.PPPPPPPPPPP..',
+  '..PPPPPPPPP...',
+  '...PP...PP....',
+  '...PP....P....',
+  '....P.........',
+];
+
+/* 스프라이트 빌더는 --mascot-* 를 쓰므로 실링왁스용 토큰으로 바꿔 끼운다 */
+function sealSvg() {
+  return spriteSvg2(SEAL_ROWS, 1, 1).replace(/var\(--mascot-/g, 'var(--seal-');
+}
+
+let calendarMode = 'full';
+
+/* 우표 한 장 — 사진이 있으면 사진, 없으면 현재 테마의 마스코트.
+   마스코트는 14x14 에 아웃라인 한 겹이라 사진보다 한 단계 작게 앉힌다 */
+function stampHtml(list, netType, netText) {
+  const withPhoto = list.find((t) => t.photo);
+  const built = withPhoto
+    ? stampSvg(sceneRuns(withPhoto.photo))
+    : stampSvg(buildSprite(MASCOTS[currentMascot()].rows, MASCOTS[currentMascot()].tip, false), 2);
+  return '<span class="stamp" style="aspect-ratio:' + built.ratio + '">' + built.svg +
+    '<span class="stamp__value" data-type="' + netType + '" style="' + built.box + '" aria-hidden="true">' +
+    netText + '</span></span>';
+}
+
+function renderCalendar() {
+  const first = new Date(YEAR, MONTH, 1);
+  const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
+  // 주 시작은 월요일. munit-phase1-prototype.html 과 같은 기준이다
+  const lead = (first.getDay() + 6) % 7;
+  const cells = [];
+
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  // 이달 최다 지출일 한 곳에만 과소비 표기를 붙인다
+  let peakDay = 0, peakExpense = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const e = sumOf(byDate(isoOf(d)), 'expense');
+    if (e > peakExpense) { peakExpense = e; peakDay = d; }
+  }
+
+  let html = '';
+  for (let i = 0; i < cells.length; i += 7) {
+    html += '<tr>';
+    for (let j = 0; j < 7; j++) {
+      const d = cells[i + j];
+      if (d === null) { html += '<td></td>'; continue; }
+      const iso = isoOf(d);
+      const list = byDate(iso);
+      const exp = sumOf(list, 'expense');
+      const inc = sumOf(list, 'income');
+      const empty = list.length === 0;
+      const net = inc - exp;
+      const netType = net === 0 ? 'neutral' : net > 0 ? 'income' : 'expense';
+      const netText = (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net));
+      const flagged = !empty && d === peakDay && peakExpense > 0;
+
+      let aria = YEAR + '년 ' + (MONTH + 1) + '월 ' + d + '일';
+      aria += empty
+        ? ', 기록 없음'
+        : ', 합계 ' + (net > 0 ? '플러스 ' : net < 0 ? '마이너스 ' : '') + fmt(Math.abs(net)) + '원' +
+          ' (지출 ' + fmt(exp) + '원' + (inc ? ', 수입 ' + fmt(inc) + '원' : '') + ')';
+      if (flagged) aria += ', 이달 최다 지출일';
+      if (iso === TODAY) aria += ', 오늘';
+
+      html += '<td>' +
+        '<button type="button" class="day" data-date="' + iso + '"' +
+          ' data-empty="' + empty + '" data-today="' + (iso === TODAY) + '"' +
+          ' aria-pressed="' + (iso === selectedDate) + '" aria-label="' + aria + '">' +
+          '<span class="day__date">' + String(d).padStart(2, '0') + '</span>' +
+          // 기록 없는 날에도 우표 자리를 잡아 둔다. 칸 높이가 어긋나지 않게 하는 유일한 방법이다
+          stampHtml(empty ? [] : list, netType, netText) +
+          (flagged ? '<span class="day__flag" aria-hidden="true">' + sealSvg() + '</span>' : '') +
+        '</button></td>';
+    }
+    html += '</tr>';
+  }
+  document.getElementById('calendarBody').innerHTML = html;
+  renderCalendarLegend(peakDay);
+}
+
+function isoOf(d) {
+  return YEAR + '-' + String(MONTH + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+
+function renderCalendarLegend(peakDay) {
+  document.getElementById('calendarLegend').innerHTML =
+    '<span>우표 = 그날의 기록. 사진이 있으면 사진, 없으면 마스코트</span>' +
+    '<span>우표 아래 숫자 = 그날 합계(수입 − 지출)</span>' +
+    '<span>점선 칸 = 기록 없음</span>' +
+    '<span>' + sealSvg() + ' 실링왁스 = 이달 최다 지출일' +
+    (peakDay ? ' (' + (MONTH + 1) + '월 ' + peakDay + '일)' : '') + '</span>';
+}
+
+/* ==========================================================================
+   주간 보기
+   ========================================================================== */
+function renderWeek() {
+  const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
+  const weeks = [];
+  let cur = { from: 1, to: null, exp: 0, inc: 0 };
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = isoOf(d);
+    const list = byDate(iso);
+    cur.exp += sumOf(list, 'expense');
+    cur.inc += sumOf(list, 'income');
+    const dow = new Date(YEAR, MONTH, d).getDay();
+    if (dow === 6 || d === daysInMonth) {
+      cur.to = d;
+      weeks.push(cur);
+      cur = { from: d + 1, to: null, exp: 0, inc: 0 };
+    }
+  }
+
+  const max = Math.max.apply(null, weeks.map((w) => w.exp).concat([1]));
+  document.getElementById('viewWeek').innerHTML = weeks.map((w, i) =>
+    '<div class="week-row">' +
+      '<span class="week-row__label">' + String(w.from).padStart(2, '0') + '–' + String(w.to).padStart(2, '0') + '</span>' +
+      '<div class="week-bar"><span style="width:' + Math.round((w.exp / max) * 100) + '%"></span></div>' +
+      /* 금액과 '원'은 한 줄에 묶는다. 열 방향 flex 에 그대로 두면 단위가 다음 줄로 내려간다 */
+      '<div class="week-row__amounts">' +
+        '<span>' + amountHtml(w.exp, 'expense', 'sm') + '</span>' +
+        (w.inc ? '<span>' + amountHtml(w.inc, 'income', 'sm') + '</span>' : '') +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+/* ==========================================================================
+   거래 카드 · 목록 보기
+   ========================================================================== */
+/* 같은 거래가 일간 기록과 목록 보기에 동시에 그려지므로 scope 로 id 를 분리한다.
+   id 가 겹치면 aria-controls 가 숨겨진 쪽 패널을 가리켜 펼침이 동작하지 않는다 */
+function txHtml(t, scope) {
+  const cat = CATEGORIES[t.cat];
+  const panelId = 'tx-' + scope + '-' + t.id;
+  return '<article class="tx"><span class="tx__paper">' +
+    '<button type="button" class="tx__summary" aria-expanded="false" aria-controls="' + panelId + '">' +
+      '<span class="tx__icon">' + catIconSvg(t.cat) + '</span>' +
+      '<b class="tx__title">' + cat.label + '</b>' +
+      '<span class="tx__amount">' + amountHtml(t.amount, t.type, 'md') + '</span>' +
+      '<span class="tx__caret" aria-hidden="true">\u25BC</span>' +
+    '</button>' +
+    '<div class="tx__detail" id="' + panelId + '" hidden>' +
+      (t.photo ? '<div class="tx__photo">' + scenePixelSvg(t.photo, 4) + '</div>' : '') +
+      '<dl class="tx__fields">' +
+        '<dt>거래 날짜</dt><dd>' + dayLabel(t.date) + ' ' + t.time + '</dd>' +
+        '<dt>결제수단</dt><dd>' + t.pay + '</dd>' +
+        (t.memo ? '<dt>메모</dt><dd>' + t.memo + '</dd>' : '') +
+      '</dl>' +
+      '<div class="tx__actions">' +
+        '<span class="tx__id">DATA_' + String(t.id).padStart(3, '0') + '</span>' +
+        '<span class="tx__act">' +
+          '<button type="button" class="text-btn">수정</button>' +
+          '<button type="button" class="text-btn" data-tone="danger">삭제</button>' +
+        '</span>' +
+      '</div>' +
+    '</div>' +
+  '</span></article>';
+}
+
+function renderDay() {
+  const list = byDate(selectedDate);
+  document.getElementById('dayHeading').textContent = dayLabel(selectedDate);
+  document.getElementById('dayCode').textContent = selectedDate.replace(/-/g, '.');
+
+  const exp = sumOf(list, 'expense');
+  const inc = sumOf(list, 'income');
+  const total = document.getElementById('dayTotal');
+  total.innerHTML = list.length
+    ? '지출 ' + fmt(exp) + '원' + (inc ? ' · 수입 ' + fmt(inc) + '원' : '') + ' · ' + list.length + '건'
+    : '';
+
+  document.getElementById('dayList').innerHTML = list.length
+    ? list.map((t) => txHtml(t, 'day')).join('')
+    : '<div class="card empty-state">' +
+        '<span aria-hidden="true">' + spriteSvg(currentMascot(), 4) + '</span>' +
+        '<h3>이 날의 기록이 없어요</h3>' +
+        '<p>지출이나 수입을 남겨 관측을 이어가 볼까요?</p>' +
+      '</div>';
+}
+
+function currentMascot() {
+  const mode = THEME_MODES.find((m) => m.theme === root.dataset.theme);
+  return mode ? mode.mascot : 'chibi';
+}
+
+/* ==========================================================================
+   이벤트
+   ========================================================================== */
+document.getElementById('calendarBody').addEventListener('click', (e) => {
+  const btn = e.target.closest('.day');
+  if (!btn) return;
+  selectedDate = btn.dataset.date;
+  document.querySelectorAll('.day').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.date === selectedDate)));
+  renderDay();
+});
+
+// 거래 펼침 — .is-open 클래스를 만들지 않고 aria-expanded 로만 상태를 표현한다
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.tx__summary');
+  if (!btn) return;
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', String(!open));
+  btn.querySelector('.tx__caret').textContent = open ? '▼' : '▲';
+  document.getElementById(btn.getAttribute('aria-controls')).hidden = open;
+});
+
+/* 보류: Compact / Full 마크업과 함께 되살린다
+bindSegmented('calModeGroup', 'calmode', (v) => {
+  calendarMode = v;
+  document.getElementById('calendarTable').dataset.mode = v;
+});
+*/
+
+bindSegmented('viewGroup', 'view', (v) => {
+  document.getElementById('viewMonth').hidden = v !== 'month';
+  document.getElementById('viewWeek').hidden = v !== 'week';
+});
+
+// 글리치는 수치가 실제로 바뀌는 순간에만 붙인다
+function glitchSummary() {
+  ['sumExpense', 'sumIncome'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return; // 요약 금액을 보류해 둔 동안
+    el.classList.remove('glitch');
+    void el.offsetWidth;
+    el.classList.add('glitch');
+  });
+}
+document.getElementById('prevMonth').addEventListener('click', glitchSummary);
+document.getElementById('nextMonth').addEventListener('click', glitchSummary);
+
+/* 초기 렌더 */
+document.getElementById('hdrTheme').addEventListener('click', cycleTheme);
+renderHeaderTheme();
+renderCalendar();
+renderWeek();
+renderDay();
+</script>
+
+</body>
+</html>
