@@ -392,6 +392,8 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: none;
 }
 .day-add:hover { background: var(--surface-raised); }
+/* 좁은 화면에는 우하단 FAB 가 늘 떠 있다. 같은 행동의 입구를 두 곳에 두지 않는다 */
+@media (max-width: 760px) { .day-add { display: none; } }
 .day-add:active { box-shadow: none; transform: translate(1px, 1px); }
 /* 눌림은 이징이 아니라 위치 이동으로 표현한다 — 면이 그림자 자리로 내려앉는다 */
 .btn:active:not([data-variant='ghost']) { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
@@ -588,14 +590,13 @@ h1, h2, h3, p { margin: 0; }
 
 /* 주 메뉴 — 문서 탭 모양. 선택 탭이 본문과 이어져 보이도록 밑변을 덮는다 */
 .main-nav {
-  display: flex; gap: var(--space-1);
+  display: flex; gap: 0;
   margin-top: var(--space-6);
   position: relative;
   border-bottom: var(--bevel-width) solid var(--border);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.main-nav::-webkit-scrollbar { display: none; }
+/* overflow-x:auto 를 두면 overflow-y 도 auto 가 되어, 선택 탭의 ::after 가
+   부모 밖으로 2px 나가는 만큼 세로 스크롤이 생긴다. 탭이 넘칠 일이 없으므로 뺀다 */
 .nav-btn {
   display: flex; align-items: center; gap: var(--space-1);
   min-height: 48px; padding: 0 var(--space-4);
@@ -624,7 +625,7 @@ h1, h2, h3, p { margin: 0; }
   .brand-caption { display: none; }
   .hdr-theme__mascot { display: none; }
   .main-nav { margin-top: var(--space-4); gap: 0; }
-  .nav-btn { flex: 1; justify-content: center; padding: var(--space-2) var(--space-3); }
+  .nav-btn { flex: 1; justify-content: flex-start; gap: var(--space-2); padding: 0 var(--space-4); }
 }
 
 /* 필터 바 */
@@ -636,6 +637,10 @@ h1, h2, h3, p { margin: 0; }
 }
 /* 보기 전환은 필터 줄 맨 오른쪽에 붙인다 */
 .filter-bar__views { margin-left: auto; }
+.filter-bar__chips { display: flex; flex-wrap: wrap; gap: var(--gap-tight); }
+/* 접기 버튼은 좁은 화면에서만 나온다 */
+.filter-bar__toggle { display: none; }
+.filter-bar__toggle b { font-weight: var(--weight-bold); color: var(--interactive); }
 .period-nav {
   display: inline-flex;
   align-items: center;
@@ -675,7 +680,7 @@ h1, h2, h3, p { margin: 0; }
   .records-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
-.day-aside { display: flex; flex-direction: column; gap: var(--gap-tight); }
+.day-aside { display: flex; flex-direction: column; gap: var(--gap-tight); margin-top: 2px; }
 .day-aside__head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2);
@@ -822,15 +827,41 @@ h1, h2, h3, p { margin: 0; }
    조이고 자간만 줄여 버틴다. 그래도 모자라는 날(급여일 등)은 Compact 보기를 쓴다 */
 @media (max-width: 620px) {
   .app-shell__content { padding-left: var(--space-2); padding-right: var(--space-2); }
+  /* 4) 헤더도 본문과 같은 좌우 여백을 쓴다 */
+  .site-header { padding-left: var(--space-2); padding-right: var(--space-2); }
   .records-layout > .card { padding: var(--space-2); }
   .calendar td { padding: 2px 1px; }
   .day { padding-left: 1px; padding-right: 1px; }
-  .stamp__value { letter-spacing: -1px; }
+  /* 3) 7자리 금액은 한 줄에 들어가지 않는다. 잘라 내지 말고 접는다 */
+  .stamp__value {
+    letter-spacing: -1px;
+    white-space: normal;
+    word-break: keep-all;
+    line-height: 1.05;
+  }
+  /* 좁은 화면에서는 칩 세 개를 늘어놓을 폭이 없다. '필터 n' 한 개로 접고
+     누를 때만 펼친다. 설계서의 '기간·필터 보조 패널'과 같은 취지다 */
+  .filter-bar { align-items: center; }
+  /* 기간 이동 · 필터 · 보기 전환을 한 줄에 앉힌다. 컨트롤 높이만 40px 로 낮추고
+     좌우 여백을 조여 360px 폭에 겨우 들어가게 맞췄다 */
+  .period-nav { order: 1; padding: 0; }
+  .period-nav button { width: 32px; height: 40px; }
+  .period-nav__label { min-width: 0; }
+  .filter-bar__toggle { order: 2; display: inline-flex; min-height: 40px; padding: 0 var(--space-2); }
+  .filter-bar__views { order: 3; margin-left: auto; }
+  .filter-bar__views button { min-height: 40px; padding: 0 var(--space-2); }
+  .filter-bar__chips { order: 4; width: 100%; }
+  .filter-bar__toggle[aria-expanded='false'] + .filter-bar__chips { display: none; }
 }
 
 /* 이달 최다 지출일 표시. 모양은 미정이라 시안에서 두 안을 바꿔 본다 */
 .day__flag { position: absolute; top: -8px; right: -6px; line-height: 0; pointer-events: none; }
 .day__flag svg { display: block; width: 25px; height: auto; }
+/* 좁은 화면에서는 칸이 작아 실링왁스가 우표를 덮는다 */
+@media (max-width: 620px) {
+  .day__flag { top: -6px; right: -5px; }
+  .day__flag svg { width: 20px; }
+}
 
 /* Compact 보기 — 우표 그림만 접고 액면가는 평범한 텍스트로 되돌린다 */
 .calendar[data-mode='compact'] .day { min-height: 52px; justify-content: center; }
@@ -850,8 +881,9 @@ h1, h2, h3, p { margin: 0; }
   color: var(--content-muted);
 }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
-/* 항목이 이어 붙어 보여 구분이 안 된다. 사이에 세로선을 세운다 */
-.legend span + span::before {
+/* 항목이 이어 붙어 보여 구분이 안 된다. 사이에 세로선을 세우되,
+   앞 항목 뒤에 붙인다. 뒤 항목 앞에 두면 줄바꿈될 때 새 줄 맨 앞에 선이 남는다 */
+.legend span:not(:last-child)::after {
   content: '';
   width: 1px; height: 1em;
   margin: 0 var(--space-4);
@@ -900,21 +932,33 @@ h1, h2, h3, p { margin: 0; }
     drop-shadow(0 1px 0 var(--border)) drop-shadow(0 -1px 0 var(--border));
 }
 .tx__paper {
-  /* 윗변은 직선(가지런히 뜯어 낸 쪽), 아랫변만 삐뚤빼뚤하게 찢긴다.
+  /* 윗변은 직선(프린터에서 가지런히 나온 쪽), 아랫변만 손으로 뜯긴다.
+     감열지를 뜯은 잔 결이 기준이다 — 톱니 50개, 깊이 0~4px.
+     진폭을 좁게 두고 x 흔들림도 작게 잡아야 '크게 찢긴 종이'가 아니라
+     '얇은 감열지를 죽 뜯어 낸 자국'으로 읽힌다.
+     좌표는 고정 시드로 한 번 뽑아 굳혔다. 매번 달라지면 시안이 아니다.
      clip-path 는 filter 보다 뒤에 적용되므로 윤곽선은 바깥 껍데기(.tx)가 그린다 */
   display: block;
   background: var(--surface-raised);
-  padding-bottom: 3px;
+  padding-bottom: 4px;
   clip-path: polygon(
-    0 0, 100% 0, 100% calc(100% - 5px), 97.5% 100%, 95% calc(100% - 5px), 92.5% 100%,
-    90% calc(100% - 5px), 87.5% 100%, 85% calc(100% - 5px), 82.5% 100%, 80% calc(100% - 5px),
-    77.5% 100%, 75% calc(100% - 5px), 72.5% 100%, 70% calc(100% - 5px), 67.5% 100%,
-    65% calc(100% - 5px), 62.5% 100%, 60% calc(100% - 5px), 57.5% 100%, 55% calc(100% - 5px),
-    52.5% 100%, 50% calc(100% - 5px), 47.5% 100%, 45% calc(100% - 5px), 42.5% 100%,
-    40% calc(100% - 5px), 37.5% 100%, 35% calc(100% - 5px), 32.5% 100%, 30% calc(100% - 5px),
-    27.5% 100%, 25% calc(100% - 5px), 22.5% 100%, 20% calc(100% - 5px), 17.5% 100%,
-    15% calc(100% - 5px), 12.5% 100%, 10% calc(100% - 5px), 7.5% 100%, 5% calc(100% - 5px),
-    2.5% 100%, 0% calc(100% - 5px)
+    0 0, 100% 0, 100% calc(100% - 2px), 97.61% calc(100% - 3px), 95.94% calc(100% - 0px),
+    93.66% calc(100% - 4px), 92.11% calc(100% - 1px), 90.18% calc(100% - 4px),
+    88.44% calc(100% - 0px), 86.09% calc(100% - 4px), 84.3% calc(100% - 1px),
+    82.34% calc(100% - 2px), 79.62% calc(100% - 3px), 78.18% calc(100% - 1px),
+    75.99% calc(100% - 3px), 74.05% calc(100% - 1px), 72.06% calc(100% - 2px),
+    70.14% calc(100% - 2px), 67.61% calc(100% - 4px), 66.28% calc(100% - 1px),
+    64.44% calc(100% - 2px), 62% calc(100% - 4px), 59.59% calc(100% - 0px),
+    58.44% calc(100% - 3px), 56.37% calc(100% - 1px), 54.01% calc(100% - 4px),
+    51.98% calc(100% - 1px), 49.95% calc(100% - 4px), 47.68% calc(100% - 1px),
+    45.66% calc(100% - 2px), 43.65% calc(100% - 2px), 41.77% calc(100% - 4px),
+    39.7% calc(100% - 1px), 37.84% calc(100% - 4px), 35.67% calc(100% - 1px),
+    33.65% calc(100% - 3px), 31.7% calc(100% - 0px), 29.75% calc(100% - 4px),
+    28.38% calc(100% - 1px), 25.96% calc(100% - 3px), 23.8% calc(100% - 1px),
+    21.6% calc(100% - 3px), 19.84% calc(100% - 0px), 18.17% calc(100% - 4px),
+    15.76% calc(100% - 0px), 13.97% calc(100% - 3px), 11.69% calc(100% - 0px),
+    10.39% calc(100% - 3px), 8.24% calc(100% - 1px), 5.62% calc(100% - 2px),
+    4.16% calc(100% - 3px), 1.93% calc(100% - 0px), 0% calc(100% - 2px)
   );
 }
 .tx__summary {
@@ -941,6 +985,8 @@ h1, h2, h3, p { margin: 0; }
   flex: 1; min-width: 0;
   font-size: var(--text-body-sm); font-weight: var(--weight-semibold);
 }
+/* 좁은 화면의 영수증 첫 줄은 카테고리명뿐이라 여유가 있다. 한 단계 키워 읽기 쉽게 */
+@media (max-width: 760px) { .tx__title { font-size: var(--text-body-md); } }
 .tx__amount { flex-shrink: 0; }
 .tx__caret { font-family: var(--font-display); font-size: 14px; color: var(--content-muted); flex-shrink: 0; }
 
@@ -1134,9 +1180,20 @@ h1, h2, h3, p { margin: 0; }
           <span class="period-nav__label" id="periodLabel">2026.09</span>
           <button type="button" id="nextMonth" aria-label="다음 달">&#8594;</button>
         </div>
-        <button type="button" class="chip" aria-pressed="false">유형 전체</button>
-        <button type="button" class="chip" aria-pressed="true">카테고리 3</button>
-        <button type="button" class="chip" aria-pressed="false">결제수단 전체</button>
+        <button type="button" class="chip filter-bar__toggle" id="filterToggle"
+                aria-expanded="false" aria-controls="filterChips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" aria-hidden="true" style="width: 16px; height: 16px">
+            <path d="M4 6h16M7 12h10M10 18h4"/>
+          </svg>
+          필터 <b>1</b>
+        </button>
+
+        <div class="filter-bar__chips" id="filterChips">
+          <button type="button" class="chip" aria-pressed="false">유형 전체</button>
+          <button type="button" class="chip" aria-pressed="true">카테고리 3</button>
+          <button type="button" class="chip" aria-pressed="false">결제수단 전체</button>
+        </div>
 
         <div class="segmented filter-bar__views" role="group" aria-label="보기 전환" id="viewGroup">
           <button type="button" data-view="month" aria-pressed="true">월간</button>
@@ -1230,8 +1287,8 @@ h1, h2, h3, p { margin: 0; }
               <caption class="visually-hidden">2026년 9월 기록 달력. 날짜를 선택하면 옆에 그날의 기록이 나온다</caption>
               <thead>
                 <tr>
-                  <th scope="col">월</th><th scope="col">화</th><th scope="col">수</th>
-                  <th scope="col">목</th><th scope="col">금</th><th scope="col">토</th><th scope="col">일</th>
+                  <th scope="col">일</th><th scope="col">월</th><th scope="col">화</th>
+                  <th scope="col">수</th><th scope="col">목</th><th scope="col">금</th><th scope="col">토</th>
                 </tr>
               </thead>
               <tbody id="calendarBody"></tbody>
@@ -1622,21 +1679,55 @@ function scenePixelSvg(key, scale) {
    우표 — 픽셀 그리드로 직접 그린다.
    바깥부터: 드롭섀도 → 1유닛 아웃라인 → 톱니 가장자리 → 종이 → 안쪽 점선 프레임 → 그림
    ========================================================================== */
-const STAMP_PAD = 2;   // 그림 둘레의 종이 여백(유닛). 좁힐수록 그림이 커 보인다
-const STAMP_VALUE_H = 8; // 그림 아래 액면가 칸의 높이(유닛)
+/* 그림을 2배 그리드로 옮겨 캔버스 유닛 수를 두 배로 만든다.
+   톱니와 아웃라인은 1유닛 고정이므로, 유닛이 절반이 되면 두께도 절반이 되고
+   가장자리 톱니 개수는 두 배가 된다. 픽셀 그리드에서 두께를 낮추는 유일한 방법이다 */
+const ART_SCALE = 2;
+const stampPad = () => (isNarrowStamp() ? 6 : 5);
 
-function stampSvg(art, inset, rule) {
-  inset = inset || 0;
-  const PW = art.W + STAMP_PAD * 2;              // 종이 폭
-  const PH = art.H + STAMP_PAD * 2 + STAMP_VALUE_H; // 종이 높이
+/* 가로 런을 k배로 늘린다. 각 런은 높이 1이므로 k 줄로 복제한다 */
+function scaleRuns(art, k) {
+  const runs = [];
+  art.runs.forEach((r) => {
+    for (let dy = 0; dy < k; dy++) runs.push({ x: r.x * k, y: r.y * k + dy, w: r.w * k, fill: r.fill });
+  });
+  return { runs, W: art.W * k, H: art.H * k };
+}
+/* 그림 아래 액면가 칸의 높이(유닛).
+   좁은 화면에서는 7자리 금액이 두 줄로 접히므로 칸을 그만큼 키워야 한다.
+   키우지 않으면 접힌 두 번째 줄이 우표 밖으로 새어 나간다 */
+const STAMP_VALUE_H_WIDE = 10;
+const STAMP_VALUE_H_NARROW = 27;
+const isNarrowStamp = () => window.matchMedia('(max-width: 620px)').matches;
+const stampValueUnits = () => (isNarrowStamp() ? STAMP_VALUE_H_NARROW : STAMP_VALUE_H_WIDE);
+
+function stampSvg(rawArt, inset, rule) {
+  const art = scaleRuns(rawArt, ART_SCALE);
+  inset = (inset || 0) * ART_SCALE;
+  const PAD = stampPad();
+  const PW = art.W + PAD * 2;                    // 종이 폭
+  const VALUE_H = stampValueUnits();
+  const PH = art.H + PAD * 2 + VALUE_H; // 종이 높이
   const OFF = 1;                                  // 아웃라인 한 겹
   const W = PW + OFF * 2;
   const H = PH + OFF * 2;
 
-  // 종이 실루엣. 가장자리 링은 한 칸 걸러 비워 톱니를 만든다
+  /* 종이 실루엣. 가장자리를 NOTCH 유닛짜리 네모로 파내 톱니를 만든다.
+     2배 그리드에서 1유닛으로 파면 홈이 잘아 톱니가 아니라 흐린 선으로 읽힌다.
+     홈 한 변을 여러 유닛으로 키우고 주기를 그 두 배로 둬 개수는 도리어 줄인다.
+     양 끝 NOTCH 유닛은 남겨 모서리가 떨어져 나가지 않게 한다 */
+  const NOTCH = isNarrowStamp() ? 3 : 2;
+  const PERIOD = NOTCH * 2;
+  const cut = (i, len) => i >= NOTCH && i <= len - 1 - NOTCH && (i - NOTCH) % PERIOD < NOTCH;
   const paper = Array.from({ length: PH }, () => new Array(PW).fill(true));
-  for (let x = 0; x < PW; x++) { if (x % 2 === 1) { paper[0][x] = false; paper[PH - 1][x] = false; } }
-  for (let y = 0; y < PH; y++) { if (y % 2 === 1) { paper[y][0] = false; paper[y][PW - 1] = false; } }
+  for (let x = 0; x < PW; x++) {
+    if (!cut(x, PW)) continue;
+    for (let d = 0; d < NOTCH; d++) { paper[d][x] = false; paper[PH - 1 - d][x] = false; }
+  }
+  for (let y = 0; y < PH; y++) {
+    if (!cut(y, PH)) continue;
+    for (let d = 0; d < NOTCH; d++) { paper[y][d] = false; paper[y][PW - 1 - d] = false; }
+  }
 
   const at = (x, y) => (x < 0 || y < 0 || x >= PW || y >= PH ? false : paper[y][x]);
   const cells = [];               // {x, y, fill} — 종이 좌표계
@@ -1661,13 +1752,13 @@ function stampSvg(art, inset, rule) {
   }
   // 액면가 칸 — 테두리는 두지 않는다. 위치만 잡아 HTML 글자를 얹는다
   const bx0 = 1, bx1 = PW - 2;
-  const by0 = STAMP_PAD + art.H + 1, by1 = PH - 3;
+  const by0 = PAD + art.H + 1, by1 = PH - 3;
 
   /* 마스코트는 배경이 비어 있어 금액과 경계가 생기지 않는다.
      사진이 없는 날에만 그림과 액면가 사이를 점선으로 끊는다 */
   if (rule) {
     for (let x = bx0; x <= bx1; x++) {
-      if ((x + bx0) % 2 === 0) push(x, STAMP_PAD + art.H, 'var(--border-subtle)');
+      if ((x + bx0) % 2 === 0) push(x, PAD + art.H, 'var(--border-subtle)');
     }
   }
 
@@ -1680,7 +1771,7 @@ function stampSvg(art, inset, rule) {
   const artRects = art.runs.map((r) =>
     '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="1" style="fill:' + r.fill + '"/>'
   ).join('');
-  const inner = '<svg x="' + (STAMP_PAD + OFF + inset) + '" y="' + (STAMP_PAD + OFF + inset) + '"' +
+  const inner = '<svg x="' + (PAD + OFF + inset) + '" y="' + (PAD + OFF + inset) + '"' +
     ' width="' + (art.W - inset * 2) + '" height="' + (art.H - inset * 2) + '"' +
     ' viewBox="0 0 ' + art.W + ' ' + art.H + '" shape-rendering="crispEdges">' + artRects + '</svg>';
 
@@ -1726,7 +1817,8 @@ let calendarMode = 'full';
 /* 우표 한 장 — 사진이 있으면 사진, 없으면 현재 테마의 마스코트.
    마스코트는 14x14 에 아웃라인 한 겹이라 사진보다 한 단계 작게 앉힌다 */
 function stampHtml(list, netType, netText) {
-  const withPhoto = list.find((t) => t.photo);
+  // 대표 사진은 그날 '첫 번째로 기록한' 사진이다. 목록은 늦은 시각부터라 뒤집어 찾는다
+  const withPhoto = [...list].reverse().find((t) => t.photo);
   const built = withPhoto
     ? stampSvg(sceneRuns(withPhoto.photo))
     : stampSvg(buildSprite(MASCOTS[currentMascot()].rows, MASCOTS[currentMascot()].tip, false), 2);
@@ -1738,8 +1830,8 @@ function stampHtml(list, netType, netText) {
 function renderCalendar() {
   const first = new Date(YEAR, MONTH, 1);
   const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
-  // 주 시작은 월요일. munit-phase1-prototype.html 과 같은 기준이다
-  const lead = (first.getDay() + 6) % 7;
+  // 주 시작은 일요일. 국내 가계부의 통상 기준이다
+  const lead = first.getDay();
   const cells = [];
 
   for (let i = 0; i < lead; i++) cells.push(null);
@@ -1766,7 +1858,10 @@ function renderCalendar() {
       const empty = list.length === 0;
       const net = inc - exp;
       const netType = net === 0 ? 'neutral' : net > 0 ? 'income' : 'expense';
-      const netText = (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net));
+      // 좁은 화면에서 두 줄로 접힐 때 자릿수 한가운데서 끊기면 읽히지 않는다.
+      // 콤마 뒤에만 끊을 자리를 둔다
+      const netText = ((net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)))
+        .replace(/,/g, ',<wbr>');
       const flagged = !empty && d === peakDay && peakExpense > 0;
 
       let aria = YEAR + '년 ' + (MONTH + 1) + '월 ' + d + '일';
@@ -1949,6 +2044,16 @@ document.getElementById('nextMonth').addEventListener('click', glitchSummary);
 
 /* 초기 렌더 */
 document.getElementById('hdrTheme').addEventListener('click', cycleTheme);
+
+/* 좁은 화면의 필터 접기. 넓은 화면에서는 버튼이 숨어 있어 칩이 늘 보인다 */
+document.getElementById('filterToggle').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true'));
+});
+
+/* 액면가 칸 높이가 폭 구간에 따라 달라진다. resize 보다 matchMedia 가 정확하다 —
+   구간을 넘는 순간에만 한 번 울린다 */
+window.matchMedia('(max-width: 620px)').addEventListener('change', renderCalendar);
 renderHeaderTheme();
 renderCalendar();
 renderWeek();
