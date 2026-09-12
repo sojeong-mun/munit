@@ -690,7 +690,12 @@ h1, h2, h3, p { margin: 0; }
 .day-aside__sum {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: var(--space-2); flex-wrap: wrap;
+  padding-top: var(--space-3);
 }
+.day-aside__sum-label { font-size: var(--text-body-sm); color: var(--content-muted); }
+.day-aside__sum-count { color: var(--content-muted); }
+.day-aside__sum[data-size='sm'] { padding-top: var(--space-1); }
+.day-aside__sum[data-size='sm'] .day-aside__sum-label { font-size: var(--text-body-xs); }
 
 /* 요약 — 달력 카드 안 맨 위 */
 /* DOT 은 화면을 채우지 않는다. 헤드 줄의 빈 폭만 채우는 얇은 띠로 제한한다 */
@@ -700,7 +705,10 @@ h1, h2, h3, p { margin: 0; }
   min-width: 24px;
   margin: 0 var(--space-3);
 }
-.summary { margin-bottom: var(--space-3); }
+.summary { padding-bottom: var(--space-3); }
+/* 월간에서는 달력의 요일 줄이 바로 아래에 와 요약과 경계가 저절로 생긴다.
+   주간 목록에는 그 줄이 없어 요약이 목록 첫 그룹과 붙어 보이므로 선을 긋는다 */
+:root[data-view='week'] .summary { border-bottom: 1px solid var(--border-subtle); }
 .summary__head {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2); margin-bottom: var(--space-3);
@@ -895,35 +903,54 @@ h1, h2, h3, p { margin: 0; }
    날짜 머리글 아래로 기록이 한 줄씩 쌓이는 장부 형태다. 막대 그래프는
    집계를 보여 주는 물건이라 분석 화면 몫이고, 기록 화면에는 기록이 와야 한다 */
 .record-list { display: block; }
-.date-group + .date-group { margin-top: var(--space-6); }
-.date-group h3 {
-  display: flex; justify-content: space-between; align-items: baseline;
+.date-group + .date-group { margin-top: var(--space-5); }
+/* 여백만으로는 그룹이 갈라지지 않는다. 달력의 요일 줄과 같은 처리 —
+   브랜드 틴트 바탕에 위아래 선 — 를 그대로 가져와 날짜를 줄의 머리로 못박는다.
+   같은 화면에서 이미 쓰는 형태라 새 규칙을 만들지 않고도 구분이 선다.
+   sticky 라 그룹을 훑는 동안 어느 날짜를 보고 있는지 계속 남는다 */
+.date-group__head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-tint);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: var(--text-body-sm);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
 }
-.date-group h3 .date-group__meta {
-  font-weight: var(--weight-regular);
-  color: var(--content-muted);
-}
-.list-item {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3) 0;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border-subtle);
+/* 줄 하나하나는 눌러도 이 보기에서 달라지는 것이 없다. 날짜만 누를 수 있게 둔다 */
+.date-group__date {
+  padding: 0;
+  background: transparent; border: 0;
+  font: inherit; font-weight: var(--weight-semibold);
   text-align: left;
 }
-.list-item:hover { color: var(--interactive); }
-/* 지금 일간 기록에 펼쳐져 있는 날은 목록에서도 짚어 준다 */
-.list-item[data-current='true'] { background: var(--surface-sunken); }
-.list-item__icon { display: block; color: var(--content-muted); }
-.list-item__icon svg { display: block; width: 24px; height: 24px; }
+.date-group__date:hover { color: var(--interactive); text-decoration: underline; text-underline-offset: 4px; }
+.date-group__date[aria-pressed='true'] { color: var(--interactive); }
+.date-group__date[aria-pressed='true']::before { content: '▸ '; }
+.date-group__meta { font-weight: var(--weight-regular); color: var(--content-muted); }
+.list-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.list-item:last-child { border-bottom: 0; }
+/* 일간 기록의 영수증과 같은 아이콘 상자를 쓴다. 같은 자료를 두 보기에서
+   다른 모양으로 보여 주면 같은 것인지 알아보기 어렵다 */
+.list-item__icon {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  color: var(--content);
+  overflow: hidden;
+}
+.list-item__icon svg { display: block; width: 28px; height: 28px; }
+/* 사진이 붙은 기록은 아이콘 자리에 사진이 들어간다. 달력의 우표와 같은 규칙이다 */
+.list-item__icon[data-photo='true'] svg { width: 100%; height: 100%; }
 .list-item__main { min-width: 0; }
 .list-item__main b { display: block; font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
 .list-item__main p {
@@ -1337,7 +1364,7 @@ h1, h2, h3, p { margin: 0; }
           </div>
           <div>
             <h2 id="dayHeading">9월 12일 (토)</h2>
-            <p id="dayTotal" style="font-size: var(--text-body-xs); color: var(--content-muted)"></p>
+            <div id="dayTotal"></div>
           </div>
           <div class="tx-list" id="dayList"></div>
 
@@ -1944,12 +1971,13 @@ function listItemHtml(t) {
   const cat = CATEGORIES[t.cat];
   /* 둘째 줄은 메모가 있으면 메모, 없으면 결제수단. 빈 줄을 남기지 않는다 */
   const sub = (t.memo || t.pay).split(String.fromCharCode(10))[0];
-  return '<button type="button" class="list-item" data-date="' + t.date + '"' +
-      (t.date === selectedDate ? ' data-current="true"' : '') + '>' +
-      '<span class="list-item__icon" aria-hidden="true">' + catIconSvg(t.cat) + '</span>' +
+  const face = t.photo
+    ? '<span class="list-item__icon" data-photo="true" aria-hidden="true">' + scenePixelSvg(t.photo, 3) + '</span>'
+    : '<span class="list-item__icon" aria-hidden="true">' + catIconSvg(t.cat) + '</span>';
+  return '<div class="list-item">' + face +
       '<span class="list-item__main"><b>' + cat.label + '</b><p>' + sub + '</p></span>' +
       '<span class="list-item__amount">' + amountHtml(t.amount, t.type, 'md') + '</span>' +
-    '</button>';
+    '</div>';
 }
 
 function renderWeek() {
@@ -1976,17 +2004,21 @@ function renderWeek() {
     const inc = sumOf(day, 'income');
     const meta = day.length + '건 · 지출 ' + fmt(exp) + '원' + (inc ? ' · 수입 ' + fmt(inc) + '원' : '');
     return '<section class="date-group">' +
-        '<h3><span>' + dayLabel(date) + '</span>' +
-        '<span class="date-group__meta">' + meta + '</span></h3>' +
+        '<h3 class="date-group__head">' +
+          '<button type="button" class="date-group__date" data-date="' + date + '"' +
+          ' aria-pressed="' + (date === selectedDate) + '">' + dayLabel(date) + '</button>' +
+          '<span class="date-group__meta">' + meta + '</span>' +
+        '</h3>' +
         day.map(listItemHtml).join('') +
       '</section>';
   }).join('') + '</div>';
 }
 
-/* 목록에서 한 줄을 누르면 옆의 일간 기록이 그 날로 옮겨 간다.
-   화면을 갈아타지 않고 같은 자리에서 이어 보는 것이 R1 의 전제다 */
+/* 날짜 머리글을 누르면 옆의 일간 기록이 그 날로 옮겨 간다.
+   화면을 갈아타지 않고 같은 자리에서 이어 보는 것이 R1 의 전제다.
+   기록 한 줄은 눌러도 이 보기에서 달라질 것이 없어 버튼으로 두지 않는다 */
 document.getElementById('viewWeek').addEventListener('click', (e) => {
-  const btn = e.target.closest('.list-item');
+  const btn = e.target.closest('.date-group__date');
   if (!btn) return;
   selectedDate = btn.dataset.date;
   renderCalendar();
@@ -2036,9 +2068,28 @@ function renderDay() {
 
   const exp = sumOf(list, 'expense');
   const inc = sumOf(list, 'income');
+  /* 대표 시안의 daily-sum — 라벨과 금액을 한 줄에 마주 놓는다.
+     수입이 있는 날에만 둘째 줄을 덧붙인다. 없는 날 빈 줄을 남기지 않는다 */
+  /* 건수는 그 줄이 세는 것과 같아야 한다. 지출 줄 옆에 전체 건수를 적으면
+     수입만 있는 날 '지출 · 1건'처럼 읽혀 숫자가 서로 어긋난다 */
+  const nExp = list.filter((t) => t.type === 'expense').length;
+  const nInc = list.length - nExp;
   const total = document.getElementById('dayTotal');
   total.innerHTML = list.length
-    ? '지출 ' + fmt(exp) + '원' + (inc ? ' · 수입 ' + fmt(inc) + '원' : '') + ' · ' + list.length + '건'
+    ? (nExp
+        ? '<div class="day-aside__sum">' +
+            '<span class="day-aside__sum-label">이날 기록된 지출' +
+              '<span class="day-aside__sum-count"> · ' + nExp + '건</span></span>' +
+            '<span>' + amountHtml(exp, 'expense', 'md') + '</span>' +
+          '</div>'
+        : '') +
+      (nInc
+        ? '<div class="day-aside__sum"' + (nExp ? ' data-size="sm"' : '') + '>' +
+            '<span class="day-aside__sum-label">이날 기록된 수입' +
+              '<span class="day-aside__sum-count"> · ' + nInc + '건</span></span>' +
+            '<span>' + amountHtml(inc, 'income', nExp ? 'sm' : 'md') + '</span>' +
+          '</div>'
+        : '')
     : '';
 
   document.getElementById('dayList').innerHTML = list.length
@@ -2088,6 +2139,7 @@ bindSegmented('calModeGroup', 'calmode', (v) => {
 bindSegmented('viewGroup', 'view', (v) => {
   document.getElementById('viewMonth').hidden = v !== 'month';
   document.getElementById('viewWeek').hidden = v !== 'week';
+  root.dataset.view = v; // 요약 아래 구분선처럼 보기마다 달라지는 스타일의 갈고리
 });
 
 // 글리치는 수치가 실제로 바뀌는 순간에만 붙인다
