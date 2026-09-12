@@ -891,26 +891,48 @@ h1, h2, h3, p { margin: 0; }
 }
 .legend svg { display: block; width: 22px; height: auto; }
 
-/* 주간 보기 */
-.week-row {
+/* 주간 보기 — 대표 시안(munit-phase1-prototype)의 목록 뷰를 그대로 쓴다.
+   날짜 머리글 아래로 기록이 한 줄씩 쌓이는 장부 형태다. 막대 그래프는
+   집계를 보여 주는 물건이라 분석 화면 몫이고, 기록 화면에는 기록이 와야 한다 */
+.record-list { display: block; }
+.date-group + .date-group { margin-top: var(--space-6); }
+.date-group h3 {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-body-sm);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.date-group h3 .date-group__meta {
+  font-weight: var(--weight-regular);
+  color: var(--content-muted);
+}
+.list-item {
   display: grid;
-  grid-template-columns: minmax(88px, auto) 1fr minmax(120px, auto);
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
+  width: 100%;
   padding: var(--space-3) 0;
-  border-bottom: var(--bevel-width) solid var(--border-subtle);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
 }
-.week-row:last-child { border-bottom: 0; }
-.week-row__label { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
-.week-bar {
-  height: 16px;
-  background: var(--surface-sunken);
-  border: var(--bevel-width) solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+.list-item:hover { color: var(--interactive); }
+/* 지금 일간 기록에 펼쳐져 있는 날은 목록에서도 짚어 준다 */
+.list-item[data-current='true'] { background: var(--surface-sunken); }
+.list-item__icon { display: block; color: var(--content-muted); }
+.list-item__icon svg { display: block; width: 24px; height: 24px; }
+.list-item__main { min-width: 0; }
+.list-item__main b { display: block; font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
+.list-item__main p {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.week-bar span { display: block; height: 100%; background: var(--brand-1); }
-.week-row__amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.list-item__amount { display: flex; align-items: baseline; flex-shrink: 0; }
+.record-list .empty-state { margin-top: var(--space-4); }
 
 /* ==========================================================================
    일간 기록 · 거래 카드
@@ -933,7 +955,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .tx__paper {
   /* 윗변은 직선(프린터에서 가지런히 나온 쪽), 아랫변만 뜯긴다.
-     감열지를 뜯은 잔 결 — 톱니 50개, 깊이 4px, 간격 모두 고정.
+     감열지를 뜯은 잔 결 — 톱니 40개, 깊이 4px, 간격 모두 고정.
      골을 산 사이 한가운데가 아니라 한쪽(1/4 지점)으로 몰아 톱니를 기울인다.
      대칭 V 는 기계로 재단한 지그재그로 보이고, 기울면 한 방향으로 죽 뜯어 낸 결이 된다.
      clip-path 는 filter 보다 뒤에 적용되므로 윤곽선은 바깥 껍데기(.tx)가 그린다 */
@@ -941,26 +963,26 @@ h1, h2, h3, p { margin: 0; }
   background: var(--surface-raised);
   padding-bottom: 4px;
   clip-path: polygon(
-    0 0, 100% 0, 100% 100%, 99.5% calc(100% - 4px), 98% 100%, 97.5% calc(100% - 4px), 96% 100%,
-    95.5% calc(100% - 4px), 94% 100%, 93.5% calc(100% - 4px), 92% 100%, 91.5% calc(100% - 4px),
-    90% 100%, 89.5% calc(100% - 4px), 88% 100%, 87.5% calc(100% - 4px), 86% 100%,
-    85.5% calc(100% - 4px), 84% 100%, 83.5% calc(100% - 4px), 82% 100%, 81.5% calc(100% - 4px),
-    80% 100%, 79.5% calc(100% - 4px), 78% 100%, 77.5% calc(100% - 4px), 76% 100%,
-    75.5% calc(100% - 4px), 74% 100%, 73.5% calc(100% - 4px), 72% 100%, 71.5% calc(100% - 4px),
-    70% 100%, 69.5% calc(100% - 4px), 68% 100%, 67.5% calc(100% - 4px), 66% 100%,
-    65.5% calc(100% - 4px), 64% 100%, 63.5% calc(100% - 4px), 62% 100%, 61.5% calc(100% - 4px),
-    60% 100%, 59.5% calc(100% - 4px), 58% 100%, 57.5% calc(100% - 4px), 56% 100%,
-    55.5% calc(100% - 4px), 54% 100%, 53.5% calc(100% - 4px), 52% 100%, 51.5% calc(100% - 4px),
-    50% 100%, 49.5% calc(100% - 4px), 48% 100%, 47.5% calc(100% - 4px), 46% 100%,
-    45.5% calc(100% - 4px), 44% 100%, 43.5% calc(100% - 4px), 42% 100%, 41.5% calc(100% - 4px),
-    40% 100%, 39.5% calc(100% - 4px), 38% 100%, 37.5% calc(100% - 4px), 36% 100%,
-    35.5% calc(100% - 4px), 34% 100%, 33.5% calc(100% - 4px), 32% 100%, 31.5% calc(100% - 4px),
-    30% 100%, 29.5% calc(100% - 4px), 28% 100%, 27.5% calc(100% - 4px), 26% 100%,
-    25.5% calc(100% - 4px), 24% 100%, 23.5% calc(100% - 4px), 22% 100%, 21.5% calc(100% - 4px),
-    20% 100%, 19.5% calc(100% - 4px), 18% 100%, 17.5% calc(100% - 4px), 16% 100%,
-    15.5% calc(100% - 4px), 14% 100%, 13.5% calc(100% - 4px), 12% 100%, 11.5% calc(100% - 4px),
-    10% 100%, 9.5% calc(100% - 4px), 8% 100%, 7.5% calc(100% - 4px), 6% 100%,
-    5.5% calc(100% - 4px), 4% 100%, 3.5% calc(100% - 4px), 2% 100%, 1.5% calc(100% - 4px), 0% 100%
+    0 0, 100% 0, 100% 100%, 99.38% calc(100% - 4px), 97.5% 100%, 96.88% calc(100% - 4px), 95% 100%,
+    94.38% calc(100% - 4px), 92.5% 100%, 91.88% calc(100% - 4px), 90% 100%,
+    89.38% calc(100% - 4px), 87.5% 100%, 86.88% calc(100% - 4px), 85% 100%,
+    84.38% calc(100% - 4px), 82.5% 100%, 81.88% calc(100% - 4px), 80% 100%,
+    79.38% calc(100% - 4px), 77.5% 100%, 76.88% calc(100% - 4px), 75% 100%,
+    74.38% calc(100% - 4px), 72.5% 100%, 71.88% calc(100% - 4px), 70% 100%,
+    69.38% calc(100% - 4px), 67.5% 100%, 66.88% calc(100% - 4px), 65% 100%,
+    64.38% calc(100% - 4px), 62.5% 100%, 61.88% calc(100% - 4px), 60% 100%,
+    59.38% calc(100% - 4px), 57.5% 100%, 56.88% calc(100% - 4px), 55% 100%,
+    54.38% calc(100% - 4px), 52.5% 100%, 51.88% calc(100% - 4px), 50% 100%,
+    49.38% calc(100% - 4px), 47.5% 100%, 46.88% calc(100% - 4px), 45% 100%,
+    44.38% calc(100% - 4px), 42.5% 100%, 41.88% calc(100% - 4px), 40% 100%,
+    39.38% calc(100% - 4px), 37.5% 100%, 36.88% calc(100% - 4px), 35% 100%,
+    34.38% calc(100% - 4px), 32.5% 100%, 31.88% calc(100% - 4px), 30% 100%,
+    29.38% calc(100% - 4px), 27.5% 100%, 26.88% calc(100% - 4px), 25% 100%,
+    24.38% calc(100% - 4px), 22.5% 100%, 21.88% calc(100% - 4px), 20% 100%,
+    19.38% calc(100% - 4px), 17.5% 100%, 16.88% calc(100% - 4px), 15% 100%,
+    14.38% calc(100% - 4px), 12.5% 100%, 11.88% calc(100% - 4px), 10% 100%, 9.38% calc(100% - 4px),
+    7.5% 100%, 6.88% calc(100% - 4px), 5% 100%, 4.38% calc(100% - 4px), 2.5% 100%,
+    1.88% calc(100% - 4px), 0% 100%
   );
 }
 .tx__summary {
@@ -1474,6 +1496,7 @@ function cycleTheme() {
   // 사진 없는 날의 우표는 마스코트라 테마가 바뀌면 달력을 다시 그린다
   renderCalendar();
   renderDay();
+  renderWeek();
 }
 
 function renderHeaderTheme() {
@@ -1906,37 +1929,72 @@ function renderCalendarLegend(peakDay) {
 /* ==========================================================================
    주간 보기
    ========================================================================== */
-function renderWeek() {
-  const daysInMonth = new Date(YEAR, MONTH + 1, 0).getDate();
-  const weeks = [];
-  let cur = { from: 1, to: null, exp: 0, inc: 0 };
+/* 선택한 날이 속한 주(일~토)의 기록을 날짜 그룹으로 쌓는다.
+   범위를 주로 좁히는 것 말고는 대표 시안의 목록 뷰와 같은 구조다 */
+function weekRange(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  const start = new Date(d);
+  start.setDate(d.getDate() - d.getDay());
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  return [start, end];
+}
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const iso = isoOf(d);
-    const list = byDate(iso);
-    cur.exp += sumOf(list, 'expense');
-    cur.inc += sumOf(list, 'income');
-    const dow = new Date(YEAR, MONTH, d).getDay();
-    if (dow === 6 || d === daysInMonth) {
-      cur.to = d;
-      weeks.push(cur);
-      cur = { from: d + 1, to: null, exp: 0, inc: 0 };
-    }
+function listItemHtml(t) {
+  const cat = CATEGORIES[t.cat];
+  /* 둘째 줄은 메모가 있으면 메모, 없으면 결제수단. 빈 줄을 남기지 않는다 */
+  const sub = (t.memo || t.pay).split(String.fromCharCode(10))[0];
+  return '<button type="button" class="list-item" data-date="' + t.date + '"' +
+      (t.date === selectedDate ? ' data-current="true"' : '') + '>' +
+      '<span class="list-item__icon" aria-hidden="true">' + catIconSvg(t.cat) + '</span>' +
+      '<span class="list-item__main"><b>' + cat.label + '</b><p>' + sub + '</p></span>' +
+      '<span class="list-item__amount">' + amountHtml(t.amount, t.type, 'md') + '</span>' +
+    '</button>';
+}
+
+function renderWeek() {
+  const [start, end] = weekRange(selectedDate);
+  const iso = (d) => d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const from = iso(start), to = iso(end);
+  const rows = TX.filter((t) => t.date >= from && t.date <= to);
+  const el = document.getElementById('viewWeek');
+
+  if (!rows.length) {
+    el.innerHTML = '<div class="card empty-state">' +
+        '<span aria-hidden="true">' + spriteSvg(currentMascot(), 4) + '</span>' +
+        '<h3>이 주에 남긴 기록이 없어요</h3>' +
+        '<p>기간을 옮기거나 필터를 풀면 다른 기록이 보여요.</p>' +
+      '</div>';
+    return;
   }
 
-  const max = Math.max.apply(null, weeks.map((w) => w.exp).concat([1]));
-  document.getElementById('viewWeek').innerHTML = weeks.map((w, i) =>
-    '<div class="week-row">' +
-      '<span class="week-row__label">' + String(w.from).padStart(2, '0') + '–' + String(w.to).padStart(2, '0') + '</span>' +
-      '<div class="week-bar"><span style="width:' + Math.round((w.exp / max) * 100) + '%"></span></div>' +
-      /* 금액과 '원'은 한 줄에 묶는다. 열 방향 flex 에 그대로 두면 단위가 다음 줄로 내려간다 */
-      '<div class="week-row__amounts">' +
-        '<span>' + amountHtml(w.exp, 'expense', 'sm') + '</span>' +
-        (w.inc ? '<span>' + amountHtml(w.inc, 'income', 'sm') + '</span>' : '') +
-      '</div>' +
-    '</div>'
-  ).join('');
+  const dates = [...new Set(rows.map((t) => t.date))].sort().reverse();
+  el.innerHTML = '<div class="record-list">' + dates.map((date) => {
+    const day = rows.filter((t) => t.date === date).sort((x, y) => y.time.localeCompare(x.time));
+    const exp = sumOf(day, 'expense');
+    const inc = sumOf(day, 'income');
+    const meta = day.length + '건 · 지출 ' + fmt(exp) + '원' + (inc ? ' · 수입 ' + fmt(inc) + '원' : '');
+    return '<section class="date-group">' +
+        '<h3><span>' + dayLabel(date) + '</span>' +
+        '<span class="date-group__meta">' + meta + '</span></h3>' +
+        day.map(listItemHtml).join('') +
+      '</section>';
+  }).join('') + '</div>';
 }
+
+/* 목록에서 한 줄을 누르면 옆의 일간 기록이 그 날로 옮겨 간다.
+   화면을 갈아타지 않고 같은 자리에서 이어 보는 것이 R1 의 전제다 */
+document.getElementById('viewWeek').addEventListener('click', (e) => {
+  const btn = e.target.closest('.list-item');
+  if (!btn) return;
+  selectedDate = btn.dataset.date;
+  renderCalendar();
+  document.querySelectorAll('.day').forEach((b) =>
+    b.setAttribute('aria-pressed', String(b.dataset.date === selectedDate)));
+  renderDay();
+  renderWeek();
+});
 
 /* ==========================================================================
    거래 카드 · 목록 보기
@@ -2007,6 +2065,7 @@ document.getElementById('calendarBody').addEventListener('click', (e) => {
   document.querySelectorAll('.day').forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.date === selectedDate)));
   renderDay();
+  renderWeek();
 });
 
 // 거래 펼침 — .is-open 클래스를 만들지 않고 aria-expanded 로만 상태를 표현한다
