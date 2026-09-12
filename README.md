@@ -24,13 +24,13 @@ munit/
 
 | 문서 | 내용 |
 |---|---|
-| [PRD](docs/prd-munit-20260910.md) | 제품 요구사항, Phase 1~3 범위 |
+| [PRD](docs/prd/prd-munit-20260910.md) | 제품 요구사항, Phase 1~3 범위 |
 | [DB 스키마 설계](docs/db/db-schema-munit-phase1.md) | Phase 1 데이터 모델과 설계 근거 |
-| [설계 결정 기록](docs/decisions-munit-phase1.md) | Phase 1 미결정 10건의 확정 내용과 구현 체크리스트 |
-| [컬러 시스템](docs/munit-color-system.md) | 브랜드 색 원본, 그래픽 언어 |
-| [로고 시스템](docs/munit-logo-system.md) | 로고 픽셀 규격, 베벨·섀도 공식 |
-| [디자인 시스템](docs/munit-design-system.md) | 색·타이포 토큰, 컴포넌트 계약, 접근성 기준 |
-| `docs/spec-munit-*.md` | 화면 설계서 8종 |
+| [Phase 1 통합 계획](docs/plan-munit-phase1-integrated-20260912.md) | 설계 결정 10건, 디자인 시스템 ①·② 구현 기록, 후속 계획 ③~⑤ |
+| [컬러 시스템](docs/design-system/munit-color-system.md) | 브랜드 색 원본, 그래픽 언어 |
+| [로고 시스템](docs/design-system/munit-logo-system.md) | 로고 픽셀 규격, 베벨·섀도 공식 |
+| [디자인 시스템](docs/design-system/munit-design-system.md) | 색·타이포 토큰, 컴포넌트 계약, 접근성 기준 |
+| `docs/spec/spec-munit-*.md` | 화면 설계서 8종 |
 
 ## Phase 1 진행
 
