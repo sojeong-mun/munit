@@ -142,7 +142,7 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ① 토큰                  | palette·tokens·reset·fonts·index + 대비 회귀 테스트                                                                                      | 구현 완료 기록. 잔여 서체 실측은 아래 목록                                           |
 | ② 액션·금액·폼          | `cx`·`Labelled`·axe / Button·IconButton·Fab / Amount·AmountInput / Field·Input·Textarea·Select·Switch·RadioGroup·FileInput·DateTimeField | Task 1~6 완료 기록. 기록 작성 화면을 조립할 최소 집합                                |
-| ③ 조합·오버레이·상태    | Chip·SegmentedControl·Tabs / Card·Badge·ListItem / Overlay·BottomSheet·Modal / Skeleton·EmptyState·ErrorRetry                            | ② 이후. `Badge`는 `Amount`의 부호·텍스트 규약, `BottomSheet`·`Modal`은 `Button` 사용 |
+| ③ 조합·오버레이·상태    | Chip·SegmentedControl·Tabs / Card·Badge·ListItem / Overlay·BottomSheet·Modal / Skeleton·EmptyState·ErrorRetry                            | **완료(2026-09-14)**. 12종 구현·테스트 86건. 계획서: `plan-munit-design-system-3-composites-20260914.md` |
 | ④ 브랜드 그래픽·차트    | graphics.css / LabTag·DataTag·StatusDot·DotPattern·PixelDecor·GlitchNumber / ChartTheme                                                  | 장식 CSS·recharts 연동. `--font-display`를 넓게 적용하기 전 R2 잔여 실측             |
 | ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | 전체 프리미티브 준비 후 접근성·시각·회귀 검증                                        |
 
@@ -153,7 +153,7 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 - [ ] R2 잔여: Slow 3G에서 `font-display: block`/`swap`의 금액 비표시 구간·레이아웃 흔들림 비교. 스펙 §13 R2는 2026-09-11 글리프·12/24/36px 1차 실측만 부분 해소로 기록.
 - [ ] R2 일정 정합성: 스펙은 “계획 ② Amount 도입 전”, 후속 계획은 “④ 전”으로 기록. 미실측 상태를 유지하며 스펙의 시점 표기도 갱신 필요.
 - [ ] T1·T2·T4: 레퍼런스 확보 후 시각값 확정. 토큰 변경 시 스펙·대비·타이포 검증도 갱신.
-- [ ] 계획 ③ `Badge`: `tone` + `direction`에 따른 ▲▼·텍스트 자동 병기. 제품 결정 #8의 기준 합계 0 시 숨김과 “지난달 같은 기간 대비” 문구는 화면에서 연결. **연결할 화면이 정해졌다(2026-09-14)** — [spec-munit-분석-20260914.md](spec/spec-munit-분석-20260914.md) §4-9·10, §6, §7-2.
+- [x] 계획 ③ `Badge`: `tone` + `direction`에 따른 ▲▼·텍스트 자동 병기. 제품 결정 #8의 기준 합계 0 시 숨김과 “지난달 같은 기간 대비” 문구는 화면에서 연결. **연결할 화면이 정해졌다(2026-09-14)** — [spec-munit-분석-20260914.md](spec/spec-munit-분석-20260914.md) §4-9·10, §6, §7-2. **구현 완료(2026-09-14)** — `direction` 이 ▲▼ 와 텍스트를 자동 병기한다. 기준 합계 0 시 숨김은 A1 화면의 책임으로 남겼다.
 - [ ] 계획 ⑤ 금액 입력: 중간 자릿수 편집 커서 위치 보존 검토.
 - [ ] 계획 ⑤ 실제 브라우저: 키보드 이동·확대·터치 치수·5개 테마 시각 검증.
 - [ ] 계획 ⑤ 레거시 제거: `global.css` 제거로 드러나는 `--focus-ring`·`body { line-height }` 변화를 5개 화면 스크린샷으로 비교. 기존 로딩·에러·빈 상태를 공통 컴포넌트로 교체.
