@@ -37,8 +37,14 @@ const REQUIRED_TOKENS = [
   '--hover',
   '--press',
   '--logo-1',
+  '--logo-1-hl',
+  '--logo-1-shade',
   '--logo-2',
+  '--logo-2-hl',
+  '--logo-2-shade',
   '--logo-3',
+  '--logo-3-hl',
+  '--logo-3-shade',
   '--logo-border',
 ];
 
