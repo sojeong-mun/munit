@@ -93,6 +93,54 @@ describe('Overlay', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('열려 있는 동안 앱 루트를 inert 로 가리고 닫으면 되돌린다', () => {
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.append(root);
+
+    try {
+      const { rerender } = render(
+        <Overlay open onClose={vi.fn()} labelledBy="t">
+          <h2 id="t">제목</h2>
+        </Overlay>,
+      );
+      expect(root).toHaveAttribute('inert');
+
+      rerender(
+        <Overlay open={false} onClose={vi.fn()} labelledBy="t">
+          <h2 id="t">제목</h2>
+        </Overlay>,
+      );
+      expect(root).not.toHaveAttribute('inert');
+    } finally {
+      root.remove();
+    }
+  });
+
+  it('겹쳐 열린 오버레이 중 하나만 닫혀도 배경은 계속 가려진다', () => {
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.append(root);
+
+    try {
+      render(
+        <Overlay open onClose={vi.fn()} labelledBy="base">
+          <h2 id="base">아래</h2>
+        </Overlay>,
+      );
+      const top = render(
+        <Overlay open onClose={vi.fn()} labelledBy="top">
+          <h2 id="top">위</h2>
+        </Overlay>,
+      );
+
+      top.unmount();
+      expect(root).toHaveAttribute('inert');
+    } finally {
+      root.remove();
+    }
+  });
+
   it('닫으면 열기 전 포커스로 돌아간다', async () => {
     function Harness() {
       const [open, setOpen] = React.useState(false);

@@ -24,7 +24,28 @@ const FOCUSABLE = [
 ].join(',');
 
 /**
- * 내부 전용. 포털·스크림·포커스 트랩·Esc·스크롤 잠금·포커스 복귀를 한곳에 모은다.
+ * 오버레이가 겹쳐 열릴 수 있어(바텀시트 위의 확인 모달) 수를 센다.
+ * 세지 않으면 위쪽 오버레이가 닫힐 때 아직 열려 있는 아래쪽의 배경 차단까지 풀린다.
+ */
+let inertDepth = 0;
+
+/** 포털이 body 직속이라 앱 루트만 가리면 된다. 루트가 없는 환경(테스트)에서는 아무 일도 하지 않는다 */
+function lockBackground() {
+  const root = document.getElementById('root');
+  inertDepth += 1;
+  if (inertDepth === 1) {
+    root?.setAttribute('inert', '');
+  }
+  return () => {
+    inertDepth -= 1;
+    if (inertDepth === 0) {
+      root?.removeAttribute('inert');
+    }
+  };
+}
+
+/**
+ * 내부 전용. 포털·스크림·포커스 트랩·Esc·스크롤 잠금·배경 inert·포커스 복귀를 한곳에 모은다.
  * BottomSheet·Modal 은 이 위에 틀만 얹는다.
  *
  * <p>네이티브 {@code <dialog>} 를 쓰지 않는다. showModal() 이면 이 동작을 브라우저가
@@ -50,12 +71,14 @@ export function Overlay({
     restoreTo.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const unlockBackground = lockBackground();
 
     const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panelRef.current)?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      unlockBackground();
       restoreTo.current?.focus();
     };
   }, [open]);
