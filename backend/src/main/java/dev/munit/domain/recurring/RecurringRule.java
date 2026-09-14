@@ -27,6 +27,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RecurringRule extends BaseEntity {
 
+    private static final int MAX_LOOKAHEAD_DAYS = 400;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -94,6 +96,24 @@ public class RecurringRule extends BaseEntity {
                 frequency, repeatDay, startDate, endDate);
     }
 
+    /**
+     * 규칙 내용을 통째로 바꾼다. {@code lastGeneratedDate} 는 건드리지 않는다 —
+     * 이미 만들어진 회차의 기록이고, 멱등성은 회차 유니크 인덱스가 지킨다.
+     */
+    public void update(TransactionType type, Long categoryId, Long paymentMethodId, Long amount,
+                       String memo, RecurringFrequency frequency, Short repeatDay,
+                       LocalDate startDate, LocalDate endDate) {
+        this.type = type;
+        this.categoryId = categoryId;
+        this.paymentMethodId = paymentMethodId;
+        this.amount = amount;
+        this.memo = memo;
+        this.frequency = frequency;
+        this.repeatDay = repeatDay;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
     public void changeActive(boolean active) {
         this.active = active;
     }
@@ -124,5 +144,32 @@ public class RecurringRule extends BaseEntity {
             case MONTHLY -> repeatDay != null
                     && date.getDayOfMonth() == Math.min(repeatDay, date.lengthOfMonth());
         };
+    }
+
+    /**
+     * 아직 만들어지지 않은 다음 회차. 관리 화면의 "다음 발생일"이다.
+     *
+     * <p>오늘 회차가 이미 생성됐으면 그다음을 찾는다 — 스케줄러가 자정에 돌고 나면
+     * 오늘 날짜를 "다음"이라고 보여 주는 것이 틀린 안내가 된다.
+     * 종료·중지된 규칙과 탐색 범위 밖은 {@code null} 이다.
+     */
+    public LocalDate nextOccurrenceFrom(LocalDate today) {
+        if (!active || isEnded(today)) {
+            return null;
+        }
+        LocalDate cursor = startDate.isAfter(today) ? startDate : today;
+        if (lastGeneratedDate != null && !lastGeneratedDate.isBefore(cursor)) {
+            cursor = lastGeneratedDate.plusDays(1);
+        }
+        // 가장 성긴 주기가 매월이라 최대 31일이면 반드시 한 번 걸린다. 넉넉히 잡아 무한 탐색만 막는다
+        for (int i = 0; i < MAX_LOOKAHEAD_DAYS; i++, cursor = cursor.plusDays(1)) {
+            if (endDate != null && cursor.isAfter(endDate)) {
+                return null;
+            }
+            if (occursOn(cursor)) {
+                return cursor;
+            }
+        }
+        return null;
     }
 }
