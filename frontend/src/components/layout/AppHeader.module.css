@@ -1,0 +1,184 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--surface);
+  padding-block-start: var(--space-4);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+/* 브랜드 */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.wordmark {
+  display: block;
+  width: 194px;
+  height: 56px;
+}
+
+.caption {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--border-subtle);
+  font-size: var(--text-body-xs);
+  line-height: 1.7;
+}
+
+.caption b {
+  display: block;
+  font-weight: var(--weight-bold);
+  color: var(--content);
+}
+
+.caption span {
+  display: block;
+  color: var(--content-muted);
+}
+
+/* 헤더 액션 */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.themeButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  /* 아래 여백만 2px 로 줄여 마스코트를 얹고도 44px 에 맞춘다 (R1 초안과 동일) */
+  padding: var(--space-1) var(--space-3) var(--space-bevel);
+  background: var(--surface-raised);
+  color: var(--content);
+  /* 나머지 컨트롤과 같은 2px 보더 + 하드 섀도. 아이콘 버튼만 옅은 선을 쓰면
+     같은 줄에서 혼자 떠 보인다 (기록 설계서 §8) */
+  border: var(--bevel-width) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hard-sm);
+  cursor: pointer;
+}
+
+.themeButton:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+
+.themeText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: var(--leading-tight);
+}
+
+.themeName {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+}
+
+.mascotName {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+
+/* 주 메뉴 — 문서 탭 */
+
+.nav {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  margin-block-start: var(--space-5);
+  padding-inline: var(--space-4);
+  /* 가로 스크롤을 두지 않는다. overflow-x: auto 는 overflow-y 도 auto 로 만들어
+     선택 탭의 밑변 덮개가 부모 밖으로 2px 나가는 만큼 세로 스크롤을 만든다 */
+  border-block-end: var(--bevel-width) solid var(--border-strong);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding-inline: var(--space-4);
+  background: var(--surface-sunken);
+  color: var(--content-muted);
+  border: var(--bevel-width) solid var(--border-strong);
+  border-block-end: 0;
+  border-start-start-radius: var(--radius-sm);
+  border-start-end-radius: var(--radius-sm);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+}
+
+/* 선택 탭은 밑변을 본문 색으로 덮어 본문과 이어져 보이게 한다.
+   서류철에서 탭을 뽑아 든 모습이다 */
+.tabActive {
+  position: relative;
+  margin-block-end: calc(var(--bevel-width) * -1);
+  padding-block-end: var(--bevel-width);
+  background: var(--surface);
+  color: var(--content);
+  font-weight: var(--weight-semibold);
+}
+
+.tab:hover:not(.tabActive) {
+  color: var(--content);
+}
+
+.tab:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: calc(var(--space-bevel) * -1);
+}
+
+/* 좁은 화면 */
+
+@media (max-width: 760px) {
+  .brand {
+    gap: var(--space-3);
+  }
+
+  /* 194×56 은 좁은 화면에서 폭을 다 먹는다 */
+  .wordmark {
+    width: 139px;
+    height: 40px;
+  }
+
+  /* 캡션과 마스코트명은 폭을 양보한다 */
+  .caption,
+  .mascotName {
+    display: none;
+  }
+
+  .nav {
+    gap: 0;
+    margin-block-start: var(--space-4);
+  }
+
+  /* 가운데 정렬하면 탭마다 글자가 다른 위치에 놓여 줄이 흔들려 보인다 */
+  .tab {
+    flex: 1;
+    justify-content: flex-start;
+    padding-inline: var(--space-3);
+  }
+}

@@ -106,4 +106,23 @@ public class RecurringRule extends BaseEntity {
     public boolean isEnded(LocalDate today) {
         return endDate != null && endDate.isBefore(today);
     }
+
+    /**
+     * 그날이 이 규칙의 회차인지 판정한다. 기간·활성 여부는 보지 않는다 — 호출부의 몫이다.
+     *
+     * <p>MONTHLY 는 반복일이 그 달에 없으면 <b>말일</b>로 보정한다(PRD 5-1 확정).
+     * 31일 규칙은 2월에 28/29일, 4월에 30일에 생성된다. 카드 결제일과 같은 방식이다.
+     */
+    public boolean occursOn(LocalDate date) {
+        if (date.isBefore(startDate) || (endDate != null && date.isAfter(endDate))) {
+            return false;
+        }
+        return switch (frequency) {
+            case DAILY -> true;
+            // ISO 요일: 1=월 ~ 7=일
+            case WEEKLY -> repeatDay != null && date.getDayOfWeek().getValue() == repeatDay;
+            case MONTHLY -> repeatDay != null
+                    && date.getDayOfMonth() == Math.min(repeatDay, date.lengthOfMonth());
+        };
+    }
 }

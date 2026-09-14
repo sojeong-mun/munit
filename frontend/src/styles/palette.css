@@ -32,6 +32,12 @@
   --logo-1: #D95845;
   --logo-2: #C09640;
   --logo-3: #7F9255;
+  --logo-1-hl: #E7978C;
+  --logo-1-shade: #B24839;
+  --logo-2-hl: #D8BE89;
+  --logo-2-shade: #9D7B34;
+  --logo-3-hl: #B0BB96;
+  --logo-3-shade: #687846;
   --logo-border: #3C3730;
 }
 
@@ -63,6 +69,12 @@
   --logo-1: #C09B35;
   --logo-2: #E87545;
   --logo-3: #5F784D;
+  --logo-1-hl: #D8C182;
+  --logo-1-shade: #9D7F2B;
+  --logo-2-hl: #F1A98C;
+  --logo-2-shade: #BE6039;
+  --logo-3-hl: #9CAB91;
+  --logo-3-shade: #4E623F;
   --logo-border: #3E3729;
 }
 
@@ -94,6 +106,12 @@
   --logo-1: #78A978;
   --logo-2: #A34C67;
   --logo-3: #B18C3E;
+  --logo-1-hl: #ABCAAB;
+  --logo-1-shade: #628B62;
+  --logo-2-hl: #C690A1;
+  --logo-2-shade: #863E54;
+  --logo-3-hl: #CFB887;
+  --logo-3-shade: #917333;
   --logo-border: #37402F;
 }
 
@@ -125,6 +143,12 @@
   --logo-1: #5891AF;
   --logo-2: #D85B49;
   --logo-3: #B08E3E;
+  --logo-1-hl: #97BBCD;
+  --logo-1-shade: #487790;
+  --logo-2-hl: #E7998E;
+  --logo-2-shade: #B14B3C;
+  --logo-3-hl: #CEB987;
+  --logo-3-shade: #907433;
   --logo-border: #2F3A3E;
 }
 
@@ -156,5 +180,11 @@
   --logo-1: #B94769;
   --logo-2: #A682AA;
   --logo-3: #7B9270;
+  --logo-1-hl: #D48DA2;
+  --logo-1-shade: #983A56;
+  --logo-2-hl: #C8B2CA;
+  --logo-2-shade: #886B8B;
+  --logo-3-hl: #ADBBA6;
+  --logo-3-shade: #65785C;
   --logo-border: #3B2C36;
 }
