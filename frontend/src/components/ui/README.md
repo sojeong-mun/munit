@@ -8,7 +8,7 @@
 | 금액 | `Amount`, `AmountInput` |
 | 폼 | `Input`, `Textarea`, `Select`, `Switch`, `RadioGroup`, `FileInput`, `DateTimeField` |
 | 조합 | `Card`, `Badge`, `ListItem`, `Chip`, `SegmentedControl`, `Tabs` |
-| 오버레이 | `BottomSheet`, `Modal` |
+| 오버레이 | `BottomSheet`, `Modal`, `ResponsiveSheet` |
 | 상태 | `Skeleton`, `EmptyState`, `ErrorRetry` |
 
 ## 공통 계약
@@ -64,6 +64,8 @@
 - `BottomSheet`·`Modal` 만 공개한다. `Overlay` 는 내부 전용이다.
 - 두 컴포넌트가 포커스 트랩·Esc·배경 스크롤 잠금·닫은 뒤 포커스 복귀를 보장한다.
 - 입력 중 실수로 닫히면 안 되는 폼은 `dismissOnScrim={false}` 로 스크림 닫기를 끈다.
+- `ResponsiveSheet` 는 같은 내용을 폭에 따라 둘 중 하나로 낸다 — 599px 이하 시트, 600px 이상 모달. 설계서 여러 곳이 같은 문장으로 규정하므로 기준값을 이 한 곳에 둔다.
+- **`ResponsiveSheet` 는 상태를 갖지 않는다.** 두 표현을 오갈 때 패널이 갈아 끼워지므로 폼 값은 호출부가 들고 있어야 한다. 안에 두면 화면을 돌리는 순간 입력이 날아간다.
 - `title` 이 `aria-labelledby` 로 연결된다. 별도 `label` 을 받지 않는다.
 - 네이티브 `<dialog>` 를 쓰지 않는다 — jsdom 25.0.1 에 `showModal` 이 없어 접근성 동작을 테스트로 고정할 수 없다.
 - 열려 있는 동안 `#root` 에 `inert` 를 건다. 겹쳐 열릴 수 있어 수를 세며, 위쪽이 닫혀도 아래쪽이 열려 있으면 배경은 계속 가려진다.

@@ -13,6 +13,7 @@ import {
   Switch,
 } from '@/components/ui';
 import type { BadgeTone } from '@/components/ui';
+import { RecordSheet } from '@/components/record/RecordSheet';
 import { recurringApi, type RecurringRule } from '@/features/recurring/api';
 import type { TransactionType } from '@/features/category/api';
 import { ApiError } from '@/lib/apiClient';
@@ -61,6 +62,9 @@ export function RecurringPanel() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [includeEnded, setIncludeEnded] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<RecurringRule | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // null 이면 추가, 값이 있으면 그 규칙을 수정한다
+  const [editing, setEditing] = useState<RecurringRule | null>(null);
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -71,6 +75,11 @@ export function RecurringPanel() {
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['recurringRules'] });
+
+  function openSheet(rule: RecurringRule | null) {
+    setEditing(rule);
+    setSheetOpen(true);
+  }
 
   const toggleActive = useMutation({
     mutationFn: ({ id, active }: { id: number; active: boolean }) =>
@@ -145,6 +154,7 @@ export function RecurringPanel() {
                   <Amount value={rule.amount} type={rule.type === 'EXPENSE' ? 'expense' : 'income'} size="sm" />
                 </>
               }
+              onClick={() => openSheet(rule)}
               description={
                 <span className={styles.meta}>
                   <Badge tone={STATUS_TONES[rule.status]}>{STATUS_LABELS[rule.status]}</Badge>
@@ -177,6 +187,18 @@ export function RecurringPanel() {
         </ul>
       )}
 
+      <Button variant="outline" onClick={() => openSheet(null)}>
+        고정 거래 추가
+      </Button>
+
+      {/* 고정 거래 규칙 입력은 기록 작성 화면의 반복 규칙 모드를 그대로 쓴다 */}
+      <RecordSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        rule={editing}
+        defaultRecurring
+      />
+
       <Modal
         open={pendingDelete !== null}
         onClose={() => setPendingDelete(null)}
@@ -199,7 +221,6 @@ export function RecurringPanel() {
         <p>삭제하면 향후 자동 기록이 중단돼요. 이미 만들어진 기록은 그대로 남아요.</p>
       </Modal>
 
-      {/* TODO: 추가·수정 폼 — 기록 작성 화면(F1)의 반복 규칙 모드와 입력 항목을 공유한다 */}
     </div>
   );
 }

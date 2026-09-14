@@ -9,8 +9,9 @@ import {
   SegmentedControl,
   Skeleton,
 } from '@/components/ui';
-import { categoryApi, type TransactionType } from '@/features/category/api';
+import { categoryApi, type Category, type TransactionType } from '@/features/category/api';
 import { ApiError } from '@/lib/apiClient';
+import { CategorySheet } from './CategorySheet';
 import styles from './ManagePage.module.css';
 
 const TYPE_OPTIONS = [
@@ -21,7 +22,15 @@ const TYPE_OPTIONS = [
 export function CategoriesPanel() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [error, setError] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // null 이면 추가, 값이 있으면 그 분류를 수정한다
+  const [editing, setEditing] = useState<Category | null>(null);
   const queryClient = useQueryClient();
+
+  function openSheet(category: Category | null) {
+    setEditing(category);
+    setSheetOpen(true);
+  }
 
   const { data: categories, isPending, isError, refetch } = useQuery({
     queryKey: ['categories', type],
@@ -74,6 +83,7 @@ export function CategoriesPanel() {
             <ListItem
               key={category.id}
               title={category.name}
+              onClick={() => openSheet(category)}
               trailing={
                 <span className={styles.rowActions}>
                   {category.isDefault && <Badge tone="info">기본</Badge>}
@@ -95,7 +105,19 @@ export function CategoriesPanel() {
         </ul>
       )}
 
-      {/* TODO: 추가·수정 모달, 드래그 정렬(키보드 대체 수단 포함) */}
+      {/* 빈 상태에 CTA 를 넣지 않는다 — 같은 행동 버튼이 바로 아래 있다 */}
+      <Button variant="outline" onClick={() => openSheet(null)}>
+        카테고리 추가
+      </Button>
+
+      <CategorySheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        category={editing}
+        type={type}
+      />
+
+      {/* TODO: 드래그 정렬 — 키보드 대체 수단과 함께 붙인다 (M1 설계서 §11 미결 3) */}
     </div>
   );
 }

@@ -1,0 +1,78 @@
+import { apiFetch } from '@/lib/apiClient';
+import type { Category, TransactionType } from '@/features/category/api';
+import type { PaymentMethod } from '@/features/paymentMethod/api';
+
+export interface Transaction {
+  id: number;
+  type: TransactionType;
+  amount: number;
+  category: Category | null;
+  paymentMethod?: PaymentMethod;
+  /** ISO 8601 UTC */
+  occurredAt: string;
+  memo?: string;
+  recurring: boolean;
+  recurringRuleId?: number;
+}
+
+export interface TransactionPage {
+  items: Transaction[];
+  /** 다음 쪽이 없으면 비어 있다 */
+  nextCursor?: string;
+}
+
+export interface TransactionInput {
+  type: TransactionType;
+  amount: number;
+  categoryId: number;
+  paymentMethodId?: number | null;
+  occurredAt: string;
+  memo?: string | null;
+}
+
+export interface TransactionSearch {
+  /** 반개구간 [from, to) */
+  from?: string;
+  to?: string;
+  type?: TransactionType;
+  categoryId?: number[];
+  paymentMethodId?: number[];
+  cursor?: string;
+  size?: number;
+}
+
+function toQuery(search: TransactionSearch): string {
+  const query = new URLSearchParams();
+  if (search.from) query.set('from', search.from);
+  if (search.to) query.set('to', search.to);
+  if (search.type) query.set('type', search.type);
+  // 다중 필터는 같은 이름을 여러 번 넘긴다
+  search.categoryId?.forEach((id) => query.append('categoryId', String(id)));
+  search.paymentMethodId?.forEach((id) => query.append('paymentMethodId', String(id)));
+  if (search.cursor) query.set('cursor', search.cursor);
+  if (search.size) query.set('size', String(search.size));
+
+  const serialized = query.toString();
+  return serialized ? `?${serialized}` : '';
+}
+
+export const transactionApi = {
+  search: (search: TransactionSearch = {}) =>
+    apiFetch<TransactionPage>(`/api/transactions${toQuery(search)}`),
+
+  findOne: (id: number) => apiFetch<Transaction>(`/api/transactions/${id}`),
+
+  create: (input: TransactionInput) =>
+    apiFetch<Transaction>('/api/transactions', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+
+  update: (id: number, input: TransactionInput) =>
+    apiFetch<Transaction>(`/api/transactions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
+
+  remove: (id: number) => apiFetch<void>(`/api/transactions/${id}`, { method: 'DELETE' }),
+};
