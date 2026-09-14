@@ -1,0 +1,34 @@
+.sheet {
+  margin-block-start: auto;
+  inline-size: 100%;
+  max-block-size: 90dvh;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.body {
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}

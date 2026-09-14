@@ -1,0 +1,31 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.mark {
+  font-size: 0.85em;
+}
+
+.badge[data-tone='neutral'] { color: var(--data-neutral); background: var(--surface-sunken); }
+.badge[data-tone='expense'] { color: var(--data-expense); background: var(--surface-sunken); }
+.badge[data-tone='income']  { color: var(--data-income);  background: var(--surface-sunken); }
+.badge[data-tone='danger']  { color: var(--danger);  background: var(--danger-surface); }
+.badge[data-tone='warning'] { color: var(--warning); background: var(--warning-surface); }
+.badge[data-tone='success'] { color: var(--success); background: var(--success-surface); }
+.badge[data-tone='info']    { color: var(--info);    background: var(--info-surface); }
+
+/* 데스크톱 최소 글자 14px (기록 설계서 §8) */
+@media (min-width: 761px) {
+  .badge {
+    font-size: var(--text-body-sm);
+  }
+}

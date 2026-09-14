@@ -1,12 +1,15 @@
-# 액션·금액·폼 프리미티브
+# UI 프리미티브
 
-공개 컴포넌트는 `@/components/ui`에서 가져온다. 내부 `Field`는 내보내지 않는다.
+공개 컴포넌트는 `@/components/ui`에서 가져온다. 내부 `Field`·`Overlay`는 내보내지 않는다.
 
 | 분류 | 컴포넌트 |
 | --- | --- |
 | 액션 | `Button`, `IconButton`, `Fab` |
 | 금액 | `Amount`, `AmountInput` |
 | 폼 | `Input`, `Textarea`, `Select`, `Switch`, `RadioGroup`, `FileInput`, `DateTimeField` |
+| 조합 | `Card`, `Badge`, `ListItem`, `Chip`, `SegmentedControl`, `Tabs` |
+| 오버레이 | `BottomSheet`, `Modal` |
+| 상태 | `Skeleton`, `EmptyState`, `ErrorRetry` |
 
 ## 공통 계약
 
@@ -43,6 +46,34 @@
 - 유효하지 않은 `Date`는 빈 칸으로 표시한다. 존재하지 않는 날짜·DST 시각을 다른 시각으로 자동 보정하지 않는다.
 - DST 중복 시각을 편집할 때는 기존 값의 UTC 오프셋을 유지한다. 기존 값 없이 입력하면 JavaScript Date의 기본값인 먼저 발생하는 시각을 사용한다. 시간대·오프셋을 직접 선택하는 UI는 제공하지 않는다.
 - `FileInput`은 네이티브 파일 선택과 `accept`·`multiple`·`onChange`를 제공한다. 파일 크기·내용 검증과 업로드는 호출부 책임이다.
+
+## 조합·선택
+
+- 컨트롤 높이는 44px 로 통일한다. `Chip`·`SegmentedControl`의 `dense`(40px)는 좁은 화면 필터 줄 전용 예외다.
+- **보기 전환은 `SegmentedControl`(`role="group"` + `aria-pressed`), 패널 전환은 `Tabs`(`tablist`)다.** 둘을 바꿔 쓰면 낭독기 안내가 틀린다. 화면을 재조회하는 필터는 전부 전자다.
+- `Tabs` 는 선택된 패널만 렌더한다. 선택되지 않은 패널은 언마운트된다.
+- `SegmentedControl`·`Tabs` 의 `value` 는 `NoInfer` 라 `options`·`items` 에 없는 값을 넣으면 타입 오류다.
+- `Badge` 는 `direction` 이 있으면 ▲▼ 기호와 '증가'/'감소' 텍스트를 자동 병기한다. 지출·수입 색의 상호 대비는 1.12 뿐이라 색만으로 구분되지 않는다.
+- **기준 합계가 0일 때 비교 배지를 숨기는 것은 호출부 책임이다**(제품 결정 #8). `Badge` 는 자기 데이터를 모른다.
+- `ListItem` 의 `onClick` 은 `leading`·`title`·`description` 만 버튼으로 감싼다. `trailing` 은 버튼 밖이라 액션 버튼을 넣어도 중첩되지 않는다.
+- `Chip` 은 보이는 글자가 곧 이름이라 `Labelled` 를 받지 않는다. `SegmentedControl`·`Tabs` 는 그룹 이름이 필요해 받는다.
+
+## 오버레이
+
+- `BottomSheet`·`Modal` 만 공개한다. `Overlay` 는 내부 전용이다.
+- 두 컴포넌트가 포커스 트랩·Esc·배경 스크롤 잠금·닫은 뒤 포커스 복귀를 보장한다.
+- 입력 중 실수로 닫히면 안 되는 폼은 `dismissOnScrim={false}` 로 스크림 닫기를 끈다.
+- `title` 이 `aria-labelledby` 로 연결된다. 별도 `label` 을 받지 않는다.
+- 네이티브 `<dialog>` 를 쓰지 않는다 — jsdom 25.0.1 에 `showModal` 이 없어 접근성 동작을 테스트로 고정할 수 없다.
+- **남은 항목:** 오버레이가 열린 동안 배경에 `inert` 를 걸어 낭독기에서 가리는 처리. 앱 루트 구조에 의존하므로 계획 ⑤에서 `#root` 에 적용한다.
+
+## 상태
+
+- 세 컴포넌트는 **영역 단위**다. 요약과 목록은 각자 자기 자리에서 로딩·에러·빈 상태가 되고 독립적으로 재시도한다.
+- `Skeleton` 의 셔머 블록은 `aria-hidden` 이고 알림은 감싸는 `role="status"` 가 한다. `label` 로 무엇을 기다리는지 밝힌다.
+- `EmptyState` 는 삽화를 그리지 않고 `illustration` 슬롯만 둔다. 마스코트는 현재 테마를 아는 호출부가 넣는다.
+- 화면에 같은 행동 버튼이 이미 있으면 `EmptyState` 에 `action` 을 주지 않는다 — 같은 행동을 두 번 보여 주지 않는다.
+- `ErrorRetry` 는 `role="alert"` 이며 `size="sm"` 재시도 버튼을 쓴다. `--space-3` 패딩이 36px 버튼 둘레에 여백을 만들어 44×44px 터치 영역을 확보한다.
 
 ## 검증 경계
 

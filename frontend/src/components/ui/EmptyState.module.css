@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  text-align: center;
+}
+
+.illustration {
+  display: inline-flex;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-body-md);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}

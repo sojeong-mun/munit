@@ -1,0 +1,47 @@
+.list {
+  display: flex;
+  gap: var(--space-0);
+  border-bottom: var(--bevel-width) solid var(--border-strong);
+}
+
+.tab {
+  height: 44px;
+  padding-inline: var(--space-4);
+  background: var(--surface-sunken);
+  color: var(--content-muted);
+  border: var(--bevel-width) solid var(--border-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  margin-inline-end: calc(var(--space-bevel) * -1);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+}
+
+/* 선택 탭의 밑변을 본문 색으로 덮어 패널과 이어져 보이게 한다 */
+.tab[aria-selected='true'] {
+  position: relative;
+  margin-bottom: calc(var(--bevel-width) * -1);
+  padding-bottom: var(--bevel-width);
+  background: var(--surface-raised);
+  color: var(--content);
+  font-weight: var(--weight-semibold);
+}
+
+.tab:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: calc(var(--space-bevel) * -1);
+}
+
+.panel {
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border-strong);
+  border-top: 0;
+  padding: var(--space-3);
+}
+
+.panel:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: calc(var(--space-bevel) * -1);
+}

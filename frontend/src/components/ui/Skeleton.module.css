@@ -1,0 +1,35 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.block {
+  display: block;
+  block-size: var(--space-8);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+  animation: pulse 1.2s var(--ease-out) infinite;
+}
+
+.block[data-variant='text'] {
+  block-size: var(--space-4);
+  inline-size: 70%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* reset.css 의 전역 블록이 이미 막지만, 자체 keyframe 은 한 번 더 명시한다 */
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}

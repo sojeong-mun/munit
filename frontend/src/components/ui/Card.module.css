@@ -1,0 +1,17 @@
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.card[data-padding='none'] {
+  padding: var(--space-0);
+}
+
+/* 주요 행동·선택 강조. 블러 없이 하드 섀도만 쓴다 */
+.card[data-raised='true'] {
+  border-width: var(--bevel-width);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hard-sm);
+}

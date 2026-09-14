@@ -1,0 +1,36 @@
+/* 기록 작성 설계서의 데스크톱 중앙 모달 고정 폭 480px */
+.modal {
+  margin: auto;
+  inline-size: min(480px, calc(100% - var(--space-8)));
+  max-block-size: 90dvh;
+  border-radius: var(--radius-sm);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+.body {
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}
