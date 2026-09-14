@@ -1,18 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Fab } from '@/components/ui';
-import { useThemeStore } from '@/stores/themeStore';
 import { AppHeader } from './AppHeader';
 import styles from './AppLayout.module.css';
 
+// 테마를 문서 루트에 거는 일은 ThemeRoot 가 라우터 바깥에서 맡는다 —
+// 여기 두면 로그인 화면이 테마 변경을 따라가지 못한다
 export function AppLayout() {
-  const theme = useThemeStore((s) => s.theme);
   const [recordSheetOpen, setRecordSheetOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   return (
     <div className={styles.shell}>

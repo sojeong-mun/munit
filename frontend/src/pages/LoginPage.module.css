@@ -1,0 +1,42 @@
+.page {
+  max-width: 360px;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.brand {
+  margin-block-end: var(--space-6);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  letter-spacing: 0.08em;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-body-xl);
+  line-height: var(--leading-tight);
+  color: var(--content);
+}
+
+.tagline {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}
+
+.switchMode {
+  margin-block-start: var(--space-4);
+  inline-size: 100%;
+}

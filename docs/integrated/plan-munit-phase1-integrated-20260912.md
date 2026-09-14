@@ -144,7 +144,7 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 | ② 액션·금액·폼          | `cx`·`Labelled`·axe / Button·IconButton·Fab / Amount·AmountInput / Field·Input·Textarea·Select·Switch·RadioGroup·FileInput·DateTimeField | Task 1~6 완료 기록. 기록 작성 화면을 조립할 최소 집합                                |
 | ③ 조합·오버레이·상태    | Chip·SegmentedControl·Tabs / Card·Badge·ListItem / Overlay·BottomSheet·Modal / Skeleton·EmptyState·ErrorRetry                            | **완료(2026-09-14)**. 12종 구현·테스트 86건. 계획서: `plan-munit-design-system-3-composites-20260914.md` |
 | ④ 브랜드 그래픽·차트    | graphics.css / LabTag·DataTag·StatusDot·DotPattern·PixelDecor·GlitchNumber / ChartTheme                                                  | 장식 CSS·recharts 연동. `--font-display`를 넓게 적용하기 전 R2 잔여 실측             |
-| ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | 전체 프리미티브 준비 후 접근성·시각·회귀 검증                                        |
+| ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | **부분 완료(2026-09-14)**. `global.css` 해체·화면 교체 완료. 잔여: `/styleguide`, 5테마 시각 재검증 |
 
 ### 완료 기록과 잔여 항목
 
@@ -155,11 +155,11 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 - [ ] T1·T2·T4: 레퍼런스 확보 후 시각값 확정. 토큰 변경 시 스펙·대비·타이포 검증도 갱신.
 - [x] 계획 ③ `Badge`: `tone` + `direction`에 따른 ▲▼·텍스트 자동 병기. 제품 결정 #8의 기준 합계 0 시 숨김과 “지난달 같은 기간 대비” 문구는 화면에서 연결. **연결할 화면이 정해졌다(2026-09-14)** — [spec-munit-분석-20260914.md](spec/spec-munit-분석-20260914.md) §4-9·10, §6, §7-2. **구현 완료(2026-09-14)** — `direction` 이 ▲▼ 와 텍스트를 자동 병기한다. 기준 합계 0 시 숨김은 A1 화면의 책임으로 남겼다.
 - [ ] 계획 ⑤ 금액 입력: 중간 자릿수 편집 커서 위치 보존 검토.
-- [ ] 계획 ⑤ 실제 브라우저: 키보드 이동·확대·터치 치수·5개 테마 시각 검증.
-- [ ] 계획 ⑤ 레거시 제거: `global.css` 제거로 드러나는 `--focus-ring`·`body { line-height }` 변화를 5개 화면 스크린샷으로 비교. 기존 로딩·에러·빈 상태를 공통 컴포넌트로 교체.
-- [ ] 계획 ⑤ `.tabbar`: 60px 고정 높이는 행간 1.6에서 여유가 1px 미만이라는 원문 리스크가 있음. `min-height` 전환 또는 라벨의 `--leading-tight` 적용 검토.
-- [ ] 계획 ⑤ `BottomTabBar`: `NavLink className`을 `className={({ isActive }) => ...}`로 바꾸고 `styles.active`를 합쳐 CSS Modules 활성 선택자 불일치 방지.
-- [ ] 제품 결정 #6: 비활성 규칙의 기본 목록 포함 여부, 종료·중지 동시 충족 시 배지 우선순위 확정.
+- [ ] 계획 ⑤ 실제 브라우저: 키보드 이동·확대·터치 치수·5개 테마 시각 검증. 2026-09-14 에 `global.css` 제거 후 로그인 화면의 포커스 링·테마 전환만 실제 브라우저에서 확인했다. 인증이 필요한 화면은 로컬에 PostgreSQL 이 없어 미확인.
+- [x] 계획 ⑤ 레거시 제거: **완료(2026-09-14)**. `global.css` 삭제, `reset.css` 가 `body` 의 `font-size`·`line-height` 를 되살렸다. 로그인·설정·카테고리·결제수단·고정 거래의 로딩·에러·빈 상태를 `Skeleton`·`ErrorRetry`·`EmptyState` 로 교체. 5개 화면 스크린샷 비교는 미실시(위 항목과 같은 이유).
+- [x] 계획 ⑤ `.tabbar`: **해소(2026-09-14)**. 하단 탭바가 헤더 문서 탭으로 교체되며 `.tabbar` 자체가 사라졌다.
+- [x] 계획 ⑤ `BottomTabBar`: **해소(2026-09-14)**. `AppHeader` 가 `className={({ isActive }) => cx(...)}` 형태를 쓴다.
+- [x] 제품 결정 #6: **확정(2026-09-14)**. 기본 목록은 **활성 + 중지**, 종료는 `includeEnded=true` 로만. 배지 우선순위는 **종료 > 중지 > 활성** — 기간이 끝난 규칙은 다시 켜도 생성되지 않아 '중지됨'이라 적으면 켜면 되살아난다고 읽힌다. 근거와 화면 처리는 M1 설계서 §7-4.
 - [ ] §5의 구현 체크리스트·기존 설계서 갱신 목록은 실제 구현 근거를 확인한 뒤 완료 처리.
 
 ### 제품 결정과 프리미티브의 연결

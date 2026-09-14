@@ -5,9 +5,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { HomePage } from '@/pages/HomePage';
 import { StatsPage } from '@/pages/StatsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
-import { CategoriesPage } from '@/pages/settings/CategoriesPage';
-import { PaymentMethodsPage } from '@/pages/settings/PaymentMethodsPage';
-import { RecurringPage } from '@/pages/settings/RecurringPage';
+import { ManagePage } from '@/pages/manage/ManagePage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -21,9 +19,24 @@ export const router = createBrowserRouter([
           { path: '/home', element: <HomePage /> },
           { path: '/stats', element: <StatsPage /> },
           { path: '/settings', element: <SettingsPage /> },
-          { path: '/settings/categories', element: <CategoriesPage /> },
-          { path: '/settings/payment-methods', element: <PaymentMethodsPage /> },
-          { path: '/settings/recurring', element: <RecurringPage /> },
+
+          // M1 기록 관리 — 세 대상이 한 화면의 보기 전환이라 경로도 하나다
+          { path: '/manage', element: <ManagePage /> },
+
+          // 옛 경로. 온보딩·도움말이 아직 가리킬 수 있어 남긴다.
+          // 참조가 없다고 확인되면 제거한다 (M1 설계서 §2-1)
+          {
+            path: '/settings/categories',
+            element: <Navigate to="/manage?view=categories" replace />,
+          },
+          {
+            path: '/settings/payment-methods',
+            element: <Navigate to="/manage?view=payment-methods" replace />,
+          },
+          {
+            path: '/settings/recurring',
+            element: <Navigate to="/manage?view=recurring" replace />,
+          },
         ],
       },
     ],

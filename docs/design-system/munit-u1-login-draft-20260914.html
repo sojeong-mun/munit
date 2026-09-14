@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko" data-theme="original">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Munit — U1 인증(로그인) 시안 초안</title>
+
+<style>
+/* ==========================================================================
+   fonts — 저장소의 실제 자산을 상대경로로 참조한다.
+   file:// 로 열면 브라우저가 폰트 로드를 막을 수 있다. 그 경우 npx serve 등으로
+   저장소 루트를 띄우고 /docs/design-system/ 경로로 연다.
+   ========================================================================== */
+@font-face {
+  font-family: 'MonaS10x12';
+  src: url('../../frontend/public/fonts/MonaS10x12.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20A9, U+2190-21FF,
+    U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* ==========================================================================
+   palette.css — Layer 1 원시 팔레트 (frontend/src/styles/palette.css 와 동일 값)
+   ========================================================================== */
+:root,
+[data-theme='original'] {
+  --brand-1: #D95845; --brand-1-strong: #993E31; --brand-1-hl: #E7978C; --brand-1-shade: #B24839;
+  --brand-2: #E5B34C; --brand-2-strong: #725926; --brand-2-hl: #EFD090; --brand-2-shade: #BC933E;
+  --brand-3: #7F9255; --brand-3-strong: #5A673C; --brand-3-hl: #B0BB96; --brand-3-shade: #687846;
+  --base: #F5EDDF; --ink: #24211D; --line: #3C3730; --raised: #F9F4EC; --sunken: #E8E1D3;
+  --tint: #F1D8C9; --muted: #5F5A53; --subtle: #BAB4A9; --hover: #8B3B2F; --press: #7D372C;
+  --logo-1: #D95845; --logo-2: #C09640; --logo-3: #7F9255; --logo-border: #3C3730;
+}
+[data-theme='sunny'] {
+  --brand-1: #E5B83F; --brand-1-strong: #725C1F; --brand-1-hl: #EFD388; --brand-1-shade: #BC9734;
+  --brand-2: #E87545; --brand-2-strong: #A45331; --brand-2-hl: #F1A98C; --brand-2-shade: #BE6039;
+  --brand-3: #5F784D; --brand-3-strong: #506541; --brand-3-hl: #9CAB91; --brand-3-shade: #4E623F;
+  --base: #FFF2D2; --ink: #29251E; --line: #3E3729; --raised: #FFF7E4; --sunken: #F2E6C7;
+  --tint: #FBEABD; --muted: #655E50; --subtle: #C3B9A0; --hover: #69551F; --press: #604F1F;
+  --logo-1: #C09B35; --logo-2: #E87545; --logo-3: #5F784D; --logo-border: #3E3729;
+}
+[data-theme='celadon'] {
+  --brand-1: #78A978; --brand-1-strong: #476447; --brand-1-hl: #ABCAAB; --brand-1-shade: #628B62;
+  --brand-2: #A34C67; --brand-2-strong: #A34C67; --brand-2-hl: #C690A1; --brand-2-shade: #863E54;
+  --brand-3: #D3A74A; --brand-3-strong: #7D632C; --brand-3-hl: #E4C88F; --brand-3-shade: #AD893D;
+  --base: #EEF0DF; --ink: #29302A; --line: #37402F; --raised: #F5F6EC; --sunken: #E2E4D4;
+  --tint: #DDE6D1; --muted: #60665D; --subtle: #B7BAAC; --hover: #435E44; --press: #405840;
+  --logo-1: #78A978; --logo-2: #A34C67; --logo-3: #B18C3E; --logo-border: #37402F;
+}
+[data-theme='sky'] {
+  --brand-1: #69ADD0; --brand-1-strong: #3E677B; --brand-1-hl: #A2CCE2; --brand-1-shade: #568EAB;
+  --brand-2: #D85B49; --brand-2-strong: #984034; --brand-2-hl: #E7998E; --brand-2-shade: #B14B3C;
+  --brand-3: #D1A94A; --brand-3-strong: #7C642C; --brand-3-hl: #E2CA8F; --brand-3-shade: #AB8B3D;
+  --base: #EEF0E8; --ink: #262827; --line: #2F3A3E; --raised: #F5F6F1; --sunken: #E2E4DC;
+  --tint: #DBE7E5; --muted: #5E605D; --subtle: #B6B8B2; --hover: #3B5F71; --press: #385867;
+  --logo-1: #5891AF; --logo-2: #D85B49; --logo-3: #B08E3E; --logo-border: #2F3A3E;
+}
+[data-theme='berry'] {
+  --brand-1: #B94769; --brand-1-strong: #9B3C58; --brand-1-hl: #D48DA2; --brand-1-shade: #983A56;
+  --brand-2: #C69BCA; --brand-2-strong: #755C78; --brand-2-hl: #DCC1DE; --brand-2-shade: #A27FA6;
+  --brand-3: #7B9270; --brand-3-strong: #57674F; --brand-3-hl: #ADBBA6; --brand-3-shade: #65785C;
+  --base: #F0E7D9; --ink: #292329; --line: #3B2C36; --raised: #F6F1E8; --sunken: #E4DBCE;
+  --tint: #E8D1C9; --muted: #615A5A; --subtle: #B8B0A8; --hover: #8D3952; --press: #80364D;
+  --logo-1: #B94769; --logo-2: #A682AA; --logo-3: #7B9270; --logo-border: #3B2C36;
+}
+
+/* ==========================================================================
+   tokens.css — Layer 2 역할 토큰
+   선택자가 `:root, [data-theme]` 인 이유: var() 는 선언된 요소에서 치환되므로
+   :root 에만 두면 하위 data-theme 미리보기가 루트 테마 색으로 해석된다.
+   ========================================================================== */
+:root,
+[data-theme] {
+  --surface: var(--base);
+  --surface-raised: var(--raised);
+  --surface-sunken: var(--sunken);
+  --surface-tint: var(--tint);
+  --scrim: rgb(0 0 0 / 55%);
+
+  --content: var(--ink);
+  --content-muted: var(--muted);
+  --content-on-fill: var(--base);
+  --content-link: var(--brand-1-strong);
+
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --border-subtle: var(--subtle);
+
+  --interactive: var(--brand-1-strong);
+  --interactive-hover: var(--hover);
+  --interactive-press: var(--press);
+  --focus-ring: var(--brand-1-strong);
+
+  /* 데이터 — 테마 무관 고정 */
+  --data-expense: #8D3627;
+  --data-income: #37624A;
+  --data-neutral: #5A5249;
+  --chart-1: #993E31; --chart-2: #604D1A; --chart-3: #476447;
+  --chart-4: #345767; --chart-5: #9B3C58;
+
+  /* 상태 — 테마 무관 고정 */
+  --danger: #94231D;  --danger-surface: #EDDDCF;
+  --warning: #664C12; --warning-surface: #EAE0CF;
+  --success: #275A3A; --success-surface: #E5E1D2;
+  --info: #33607F;    --info-surface: #E5E2D7;
+
+  /* 마스코트 */
+  --mascot-1: var(--brand-1); --mascot-1-hl: var(--brand-1-hl); --mascot-1-shade: var(--brand-1-shade);
+  --mascot-2: var(--brand-2); --mascot-2-hl: var(--brand-2-hl); --mascot-2-shade: var(--brand-2-shade);
+  --mascot-3: var(--brand-3); --mascot-3-hl: var(--brand-3-hl); --mascot-3-shade: var(--brand-3-shade);
+  --mascot-face: var(--raised);
+  --mascot-line: var(--line);
+  --mascot-blush: #F2A598;
+
+  /* 실링왁스 — 글자가 올라가지 않는 면이라 원색을 쓴다 */
+  --seal-1: var(--brand-1);
+  --seal-1-hl: var(--brand-1-hl);
+  --seal-1-shade: var(--brand-1-shade);
+  --seal-face: var(--raised);
+  --seal-line: var(--line);
+  --seal-blush: #F2A598;
+
+  /* 로고 워드마크 베벨 — 로고 전용 대비 보정값이라 --brand-* 와 다르다 */
+  --logo-1-hl: #E7978C; --logo-1-shade: #B24839;
+  --logo-2-hl: #D8BE89; --logo-2-shade: #9D7B34;
+  --logo-3-hl: #B0BB96; --logo-3-shade: #687846;
+}
+[data-theme='sunny'] {
+  --logo-1-hl: #D8C182; --logo-1-shade: #9D7F2B;
+  --logo-2-hl: #F1A98C; --logo-2-shade: #BE6039;
+  --logo-3-hl: #9CAB91; --logo-3-shade: #4E623F;
+}
+[data-theme='celadon'] {
+  --logo-1-hl: #ABCAAB; --logo-1-shade: #628B62;
+  --logo-2-hl: #C690A1; --logo-2-shade: #863E54;
+  --logo-3-hl: #CFB887; --logo-3-shade: #917333;
+}
+[data-theme='sky'] {
+  --logo-1-hl: #97BBCD; --logo-1-shade: #487790;
+  --logo-2-hl: #E7998E; --logo-2-shade: #B14B3C;
+  --logo-3-hl: #CEB987; --logo-3-shade: #907433;
+}
+[data-theme='berry'] {
+  --logo-1-hl: #D48DA2; --logo-1-shade: #983A56;
+  --logo-2-hl: #C8B2CA; --logo-2-shade: #886B8B;
+  --logo-3-hl: #ADBBA6; --logo-3-shade: #65785C;
+}
+
+:root {
+  --font-display: 'MonaS10x12', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* 한글이 섞여도 unicode-range 로 Pretendard 에 넘어가도록 폴백에 본문 서체를 둔다 */
+  --font-amount: 'MonaS10x12', 'Pretendard', ui-monospace, SFMono-Regular, monospace;
+
+  --text-pixel-sm: 12px;
+  --text-pixel-md: 24px;
+  --text-pixel-lg: 36px;
+
+  --text-body-xs: 0.75rem;
+  --text-body-sm: 0.875rem;
+  --text-body-md: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-body-xl: 1.5rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-bevel: 2px;
+
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-appicon: 25%;
+
+  --bevel-width: 2px;
+  --shadow-hard-sm: 2px 2px 0 var(--border);
+  --shadow-hard-md: 4px 4px 0 var(--border);
+  --shadow-hard-lg: 6px 6px 0 var(--border);
+
+  --duration-fast: 80ms;
+  --duration-normal: 160ms;
+  --duration-slow: 240ms;
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-sheet: 110;
+
+  --tabbar-height: 60px;
+  --content-max-width: 1200px;
+}
+
+/* --------------------------------------------------------------------------
+   T1(밀도)·T2(반경) 확정값 — munit-phase1-prototype.html 의 제안을 채택했다.
+   반경 4px, 밀도 촘촘. 비교용 토글은 제거했다
+   -------------------------------------------------------------------------- */
+:root {
+  --r-card: var(--radius-sm);
+  --r-ctl: var(--radius-sm);
+  --pad-card: var(--space-3);
+  --gap-stack: var(--space-3);
+  --gap-tight: var(--space-2);
+}
+
+/* ==========================================================================
+   reset
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-normal);
+  background: var(--surface);
+  color: var(--content);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* [hidden] 의 UA 규칙은 클래스 선택자보다 약하다. display 를 가진 컴포넌트에
+   hidden 을 걸면 그대로 보이므로 여기서 한 번 이긴다 */
+[hidden] { display: none !important; }
+
+/* ==========================================================================
+   graphics.css — DOT 패턴·픽셀 장식
+   ========================================================================== */
+.dot-pattern {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.pixel-decor {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  color: var(--border-subtle);
+  letter-spacing: 2px;
+}
+
+/* ==========================================================================
+   브랜드 그래픽 — LabTag / DataTag / StatusDot
+   ========================================================================== */
+.tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  line-height: 1;
+  letter-spacing: 0.5px;
+  font-weight: var(--weight-bold);
+  color: var(--content-muted);
+  white-space: nowrap;
+}
+.tag--lab { color: var(--interactive); }
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+/* 머리글의 상태 표시는 의미색(info)이 아니라 보조 텍스트다. 화면에서 파란색을
+   쓰는 곳이 여기 하나뿐이라 혼자 튄다. info 톤은 실제 알림용으로 남겨 둔다 */
+.status-dot[data-tone='muted'] { color: var(--content-muted); }
+.status-dot[data-tone='info'] { color: var(--info); }
+.status-dot[data-tone='warning'] { color: var(--warning); }
+.status-dot[data-tone='success'] { color: var(--success); }
+
+/* ==========================================================================
+   Amount — 색 단독 의존 금지. 부호를 항상 병기한다
+   ========================================================================== */
+.amount {
+  font-family: var(--font-amount);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.amount[data-type='expense'] { color: var(--data-expense); }
+.amount[data-type='income']  { color: var(--data-income); }
+.amount[data-type='neutral'] { color: var(--data-neutral); }
+.amount[data-size='sm'] { font-size: var(--text-pixel-sm); }
+.amount[data-size='md'] { font-size: var(--text-pixel-md); }
+.amount[data-size='lg'] { font-size: var(--text-pixel-lg); }
+.amount__unit { font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
+
+/* Badge — 방향 화살표 + 퍼센트 + 텍스트를 항상 함께 낸다 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge__arrow { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
+.badge[data-direction='up'] { color: var(--data-expense); }
+.badge[data-direction='down'] { color: var(--data-income); }
+.badge[data-direction='flat'] { color: var(--data-neutral); }
+
+/* ==========================================================================
+   Button / IconButton / Chip / SegmentedControl
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-body-sm);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+.btn[data-variant='fill'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='fill']:hover { background: var(--interactive-hover); }
+.btn[data-variant='outline'] {
+  background: var(--surface-raised);
+  color: var(--content);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='ghost'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--content-link);
+}
+.btn[data-size='sm'] { min-height: 36px; padding: 0 var(--space-3); }
+/* 일간 기록 맨 아래의 추가 버튼. 아직 없는 기록의 자리라 점선으로 비워 둔다.
+   variant 를 붙이지 않는다 — .btn[data-variant] 가 특이도로 배경·보더를 덮는다 */
+.day-add {
+  width: 100%;
+  margin-top: var(--space-2);
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--content-muted);
+  box-shadow: none;
+}
+.day-add:hover { background: var(--surface-raised); }
+/* 좁은 화면에는 우하단 FAB 가 늘 떠 있다. 같은 행동의 입구를 두 곳에 두지 않는다 */
+@media (max-width: 760px) { .day-add { display: none; } }
+.day-add:active { box-shadow: none; transform: translate(1px, 1px); }
+/* 눌림은 이징이 아니라 위치 이동으로 표현한다 — 면이 그림자 자리로 내려앉는다 */
+.btn:active:not([data-variant='ghost']) { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-hard-sm);
+}
+.icon-btn:hover { background: var(--surface-tint); }
+.icon-btn:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 컨트롤 높이는 44px 하나로 맞춘다. 터치 타깃 기준이기도 하고,
+   제각각인 높이가 한 줄에 섞이면 줄이 울퉁불퉁해 보인다 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body-sm);
+  box-shadow: var(--shadow-hard-sm);
+}
+.chip[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+.chip:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 선택이 화면 전체를 재조회하는 필터이므로 tablist 가 아니라 group + aria-pressed 를 쓴다 */
+.segmented {
+  display: inline-flex;
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  overflow: hidden;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hard-sm);
+}
+.segmented button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  border-right: var(--bevel-width) solid var(--border);
+  font-size: var(--text-body-sm);
+}
+.segmented button:last-child { border-right: 0; }
+.segmented button[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+
+/* ==========================================================================
+   Card
+   ========================================================================== */
+.card {
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* ThemePicker — 설정 화면의 Theme Lab 컴포넌트. 이 시안에는 설정 화면이 없어
+   배치하지 않았고, 스타일만 남겨 둔다.
+   fieldset + legend + 숨긴 radio + 카드형 label.
+   각 label 에 data-theme 을 붙여 카드 내부가 그 테마 토큰으로 해석되게 한다.
+   JS 로 색을 계산하지 않고 CSS 만으로 5테마 미리보기가 된다 */
+.theme-picker { border: 0; margin: 0; padding: 0; }
+.theme-picker__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.theme-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme-picker label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-raised);
+  color: var(--content);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+}
+/* 선택 표시는 색만이 아니라 형태(보더 색 + 하드 섀도)로도 준다 */
+.theme-picker input:checked + label {
+  border-color: var(--border);
+  box-shadow: var(--shadow-hard-sm);
+}
+.theme-picker input:focus-visible + label {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+.theme-picker__name {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+}
+.theme-picker__mascot { font-size: var(--text-body-xs); color: var(--content-muted); }
+
+/* ==========================================================================
+   U1 셸 — 헤더도 주 메뉴도 없다.
+   화면 구조 통합안 §3 U1: "인증은 주 메뉴 밖의 진입 흐름이다."
+   기록 추가 FAB 도 두지 않는다 — 로그인하기 전에는 기록할 것이 없다
+   ========================================================================== */
+/* 시안 컨트롤 바를 흐름 안의 푸터로 두기 위해 body 를 세로 플렉스로 쓴다.
+   바를 fixed 로 띄우면 좁은 화면에서 줄바꿈되며 높이가 달라져 마지막 줄을 덮는다 */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.auth-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-4);
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.auth-brand svg { display: block; width: 194px; height: 56px; }
+.auth-brand__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body-sm);
+}
+.auth-brand__caption b { font-weight: var(--weight-bold); }
+/* 브랜드 줄의 세로 구분선. 공통 헤더의 캡션과 같은 구성이다 */
+.auth-brand__caption span {
+  color: var(--content-muted);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+   인증 카드 — 이 화면의 유일한 면이라 2px 보더 + 하드 섀도를 준다.
+   "2px 보더와 하드 섀도는 주요 행동과 선택 표시에만" 규칙의 적용 대상이다
+   ========================================================================== */
+.auth-card {
+  inline-size: 100%;
+  max-inline-size: 380px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--border);
+}
+/* DOT 은 남는 자리를 메우는 용도다. 화면 전체에 깔지 않는다 */
+.auth-card__decor {
+  flex: 1;
+  block-size: 8px;
+  min-inline-size: var(--space-6);
+  opacity: 0.7;
+}
+
+/* 마스코트가 맞이하는 줄. 마스코트는 장식이라 aria-hidden 이고
+   의미는 옆의 문장이 전부 전달한다 */
+.auth-greeting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.auth-greeting svg { display: block; flex: none; }
+.auth-greeting__text {
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+  line-height: var(--leading-normal);
+}
+.auth-greeting__text b {
+  display: block;
+  color: var(--content);
+  font-weight: var(--weight-semibold);
+}
+
+/* 모드 전환. tablist 가 아니라 group + aria-pressed 를 쓴다 —
+   두 모드의 입력 구성이 같아 "다른 패널"이 아니고, tabpanel 안에 폼을 넣으면
+   좌우 화살표가 폼 안에서 탭을 옮기게 되어 입력 흐름과 충돌한다 */
+.auth-modes { inline-size: 100%; }
+.auth-modes button { flex: 1; }
+
+/* ==========================================================================
+   폼
+   ========================================================================== */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.field__label {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+}
+/* 입력 바닥은 눌려 파인 면(--surface-sunken)이다. 고도표에서 입력은 1px 헤어라인 */
+.field__control {
+  min-block-size: 44px;
+  padding: 0 var(--space-3);
+  background: var(--surface-sunken);
+  color: var(--content);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  font: inherit;
+  font-size: var(--text-body-md);
+}
+.field__control::placeholder { color: var(--content-muted); }
+/* 오류는 색만으로 전달하지 않는다. 보더가 굵어지고 아래에 문장이 붙는다 */
+.field__control[aria-invalid='true'] {
+  border: var(--bevel-width) solid var(--danger);
+  background: var(--danger-surface);
+}
+.field__hint {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+.field__error {
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--danger);
+}
+
+/* 제출 실패 알림. 목록 조회 실패가 아니라 방금 누른 행동의 결과라
+   재시도 버튼을 따로 두지 않는다 — 재시도는 곧 제출 버튼이다 */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--danger-surface);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-ctl);
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}
+.auth-alert__mark {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  line-height: var(--leading-normal);
+}
+
+.auth-submit {
+  min-height: 52px;
+  font-size: var(--text-body-md);
+}
+/* 처리 중에도 라벨을 유지한다. 스피너로 바꾸면 버튼 너비가 튄다 */
+.auth-submit[aria-busy='true'] { cursor: progress; }
+
+.auth-switch {
+  text-align: center;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+.auth-switch button {
+  background: none;
+  border: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--content-link);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 보조 링크 줄. 카드 밖에 두어 인증 행동과 섞이지 않게 한다 */
+.auth-aside {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   시안 전용 컨트롤 — 실제 화면에 없는 것이다.
+   U1 에는 테마 전환이 없다(설정에서 고른 값이 적용될 뿐이고, 로그인 전에는
+   저장된 값 또는 기본 테마다). 상태 전환도 시안 확인용이다
+   ========================================================================== */
+.proto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border-block-start: var(--bevel-width) solid var(--border);
+}
+.proto-bar__label {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  color: var(--content-muted);
+}
+.proto-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+}
+.proto-theme svg { display: block; }
+.proto-theme__name { font-family: var(--font-display); font-size: var(--text-pixel-sm); font-weight: var(--weight-bold); }
+.proto-theme__mascot { font-size: var(--text-body-xs); color: var(--content-muted); }
+
+@media (max-width: 420px) {
+  .auth-shell { padding-inline: var(--space-3); }
+  .auth-brand svg { width: 139px; height: 40px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="auth-shell">
+
+  <!-- ① 브랜드 — 화면 제목을 따로 두지 않는다. 워드마크가 h1 을 가진다 -->
+  <h1 class="auth-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" width="139" height="40" role="img" aria-label="Munit" viewBox="0 0 139 40" shape-rendering="crispEdges">
+
+<path fill="var(--line)" d="M100 3h6v1h-6zM100 15h6v1h-6zM99 4h2v1h-2zM99 9h2v1h-2zM99 16h2v1h-2zM99 33h2v1h-2zM105 4h2v1h-2zM105 16h2v1h-2zM99 5h1v4h-1zM99 17h1v16h-1zM106 5h2v1h-2zM106 17h2v1h-2zM106 6h3v3h-3zM106 18h3v15h-3zM4 9h6v1h-6zM28 9h6v1h-6zM105 9h4v1h-4zM105 33h4v1h-4zM115 9h6v1h-6zM3 10h2v1h-2zM3 33h2v1h-2zM9 10h2v1h-2zM27 10h2v1h-2zM27 33h2v1h-2zM33 10h2v1h-2zM100 10h9v1h-9zM100 34h9v1h-9zM114 10h2v1h-2zM114 30h2v1h-2zM120 10h2v1h-2zM3 11h1v22h-1zM10 11h2v1h-2zM27 11h1v1h-1zM27 25h1v8h-1zM34 11h2v1h-2zM101 11h8v1h-8zM101 35h8v1h-8zM114 11h1v4h-1zM114 21h1v9h-1zM121 11h2v1h-2zM10 12h3v1h-3zM10 19h3v2h-3zM10 23h3v10h-3zM25 12h3v1h-3zM25 19h3v2h-3zM34 12h3v21h-3zM102 12h6v1h-6zM102 36h6v1h-6zM121 12h3v3h-3zM121 22h3v8h-3zM12 13h2v1h-2zM24 13h2v1h-2zM13 14h2v1h-2zM24 14h1v1h-1zM13 15h3v1h-3zM22 15h3v1h-3zM40 15h6v1h-6zM58 15h6v1h-6zM73 15h18v1h-18zM112 15h3v1h-3zM112 19h3v1h-3zM121 15h12v1h-12zM15 16h2v1h-2zM15 24h2v1h-2zM21 16h2v1h-2zM39 16h2v1h-2zM39 30h2v1h-2zM45 16h2v1h-2zM57 16h2v1h-2zM63 16h2v1h-2zM72 16h2v1h-2zM90 16h2v1h-2zM111 16h2v1h-2zM111 18h2v1h-2zM132 16h2v1h-2zM132 28h2v1h-2zM16 17h2v1h-2zM21 17h1v1h-1zM39 17h1v13h-1zM46 17h2v1h-2zM57 17h1v13h-1zM64 17h2v1h-2zM72 17h1v1h-1zM91 17h2v1h-2zM111 17h1v1h-1zM133 17h2v1h-2zM133 29h2v1h-2zM16 18h6v1h-6zM46 18h3v12h-3zM64 18h3v12h-3zM70 18h3v1h-3zM91 18h3v1h-3zM132 18h4v1h-4zM132 30h4v1h-4zM69 19h2v1h-2zM69 33h2v1h-2zM76 19h12v3h-12zM93 19h2v1h-2zM121 19h15v2h-15zM69 20h1v13h-1zM94 20h2v1h-2zM113 20h2v1h-2zM10 21h4v1h-4zM24 21h4v1h-4zM94 21h3v12h-3zM121 21h14v1h-14zM10 22h6v1h-6zM22 22h6v2h-6zM76 22h3v11h-3zM87 22h1v11h-1zM14 23h2v1h-2zM21 24h7v1h-7zM16 25h9v1h-9zM17 26h8v1h-8zM18 27h6v1h-6zM127 27h6v1h-6zM126 28h2v1h-2zM126 29h1v1h-1zM46 30h12v1h-12zM63 30h4v1h-4zM121 30h6v1h-6zM40 31h3v1h-3zM61 31h6v2h-6zM115 31h3v1h-3zM130 31h6v2h-6zM41 32h2v1h-2zM116 32h2v1h-2zM9 33h4v1h-4zM33 33h4v1h-4zM42 33h2v1h-2zM60 33h6v1h-6zM75 33h4v1h-4zM87 33h2v1h-2zM93 33h4v1h-4zM117 33h2v1h-2zM129 33h6v1h-6zM4 34h9v1h-9zM28 34h9v1h-9zM43 34h21v1h-21zM70 34h9v1h-9zM88 34h9v1h-9zM118 34h15v1h-15zM5 35h8v1h-8zM29 35h8v1h-8zM44 35h20v1h-20zM71 35h8v1h-8zM89 35h8v1h-8zM119 35h14v1h-14zM6 36h6v1h-6zM30 36h6v1h-6zM45 36h18v1h-18zM72 36h6v1h-6zM90 36h6v1h-6zM120 36h12v1h-12z"/>
+<path fill="var(--logo-1-shade)" d="M101 4h4v1h-4zM101 16h4v1h-4zM100 5h6v1h-6zM100 17h6v1h-6zM100 6h1v1h-1zM100 18h1v1h-1zM105 6h1v1h-1zM105 18h1v1h-1z"/>
+<path fill="var(--logo-1)" d="M101 6h4v2h-4zM101 18h4v1h-4zM101 31h4v1h-4zM100 19h6v12h-6z"/>
+<path fill="var(--logo-1-hl)" d="M100 7h1v1h-1zM100 31h1v1h-1zM105 7h1v1h-1zM105 31h1v1h-1zM100 8h6v1h-6zM100 32h6v1h-6zM101 9h4v1h-4zM101 33h4v1h-4z"/>
+<path fill="var(--logo-1-shade)" d="M5 10h4v1h-4zM29 10h4v1h-4zM4 11h6v1h-6zM28 11h6v1h-6zM4 12h1v1h-1zM9 12h1v1h-1zM28 12h1v1h-1zM33 12h1v1h-1zM10 13h2v1h-2zM26 13h2v1h-2zM10 14h3v1h-3zM25 14h3v1h-3zM12 15h1v1h-1zM25 15h1v1h-1zM13 16h2v1h-2zM23 16h2v1h-2zM13 17h3v1h-3zM22 17h3v1h-3zM15 18h1v1h-1zM22 18h1v1h-1zM16 19h6v2h-6z"/>
+<path fill="var(--logo-2-shade)" d="M116 10h4v1h-4zM115 11h6v1h-6zM115 12h1v1h-1zM120 12h1v1h-1zM113 16h2v1h-2zM121 16h11v1h-11zM128 28h4v1h-4zM127 29h3v1h-3zM127 30h1v1h-1zM121 31h6v1h-6z"/>
+<path fill="var(--logo-1)" d="M5 12h4v1h-4zM5 31h4v1h-4zM29 12h4v1h-4zM29 31h4v1h-4zM4 13h6v2h-6zM4 17h6v14h-6zM28 13h6v2h-6zM28 17h6v14h-6zM4 15h8v1h-8zM26 15h8v1h-8zM4 16h9v1h-9zM25 16h9v1h-9zM13 18h2v1h-2zM23 18h2v1h-2zM14 19h2v1h-2zM22 19h2v1h-2zM16 21h6v1h-6zM17 22h4v1h-4z"/>
+<path fill="var(--logo-2)" d="M116 12h4v1h-4zM115 13h6v15h-6zM116 28h5v1h-5zM118 29h3v2h-3zM128 30h2v1h-2zM119 31h2v1h-2zM127 31h2v1h-2z"/>
+<path fill="var(--logo-2-shade)" d="M41 16h4v1h-4zM59 16h4v1h-4zM40 17h6v1h-6zM58 17h6v1h-6zM40 18h1v1h-1zM45 18h1v1h-1zM58 18h1v1h-1zM63 18h1v1h-1zM46 31h12v1h-12z"/>
+<path fill="var(--logo-3-shade)" d="M74 16h16v1h-16zM73 17h3v1h-3zM88 17h3v1h-3zM73 18h1v1h-1zM90 18h1v1h-1zM71 19h2v1h-2zM91 19h2v1h-2zM70 20h3v1h-3zM91 20h3v1h-3zM70 21h1v1h-1zM93 21h1v1h-1z"/>
+<path fill="var(--logo-1-hl)" d="M10 17h3v2h-3zM25 17h3v2h-3zM13 19h1v1h-1zM24 19h1v1h-1zM13 20h3v1h-3zM22 20h3v1h-3zM14 21h2v1h-2zM22 21h2v1h-2zM16 22h1v1h-1zM21 22h1v1h-1zM16 23h6v1h-6zM17 24h4v1h-4zM4 31h1v1h-1zM9 31h1v1h-1zM28 31h1v1h-1zM33 31h1v1h-1zM4 32h6v1h-6zM28 32h6v1h-6zM5 33h4v1h-4zM29 33h4v1h-4z"/>
+<path fill="var(--logo-3-hl)" d="M76 17h12v2h-12zM70 31h1v1h-1zM75 31h1v1h-1zM88 31h1v1h-1zM93 31h1v1h-1zM70 32h6v1h-6zM88 32h6v1h-6zM71 33h4v1h-4zM89 33h4v1h-4z"/>
+<path fill="var(--logo-2-hl)" d="M112 17h3v1h-3zM121 17h12v1h-12zM113 18h2v1h-2zM121 18h11v1h-11zM115 28h1v1h-1zM115 29h3v1h-3zM130 29h3v1h-3zM116 30h2v1h-2zM130 30h2v1h-2zM118 31h1v1h-1zM129 31h1v1h-1zM118 32h12v1h-12zM119 33h10v1h-10z"/>
+<path fill="var(--logo-2)" d="M41 18h4v1h-4zM59 18h4v1h-4zM40 19h6v9h-6zM58 19h6v9h-6zM41 28h5v1h-5zM58 28h5v1h-5zM43 29h3v2h-3zM58 29h3v2h-3zM44 31h2v1h-2zM58 31h2v1h-2z"/>
+<path fill="var(--logo-3)" d="M74 18h2v1h-2zM88 18h2v1h-2zM73 19h3v2h-3zM88 19h3v2h-3zM71 21h5v1h-5zM88 21h5v1h-5zM70 22h6v9h-6zM88 22h6v9h-6zM71 31h4v1h-4zM89 31h4v1h-4z"/>
+<path fill="var(--logo-2-hl)" d="M40 28h1v1h-1zM63 28h1v1h-1zM40 29h3v1h-3zM61 29h3v1h-3zM41 30h2v1h-2zM61 30h2v1h-2zM43 31h1v1h-1zM60 31h1v1h-1zM43 32h18v1h-18zM44 33h16v1h-16z"/>
+</svg>
+    <span class="auth-brand__caption"><b>머닛</b><span>내 소비 연구소</span></span>
+  </h1>
+
+  <!-- ② 인증 카드 -->
+  <main class="card auth-card">
+
+    <div class="auth-card__head">
+      <p class="tag tag--lab" id="accessTag">[ ACCESS ]</p>
+      <span class="auth-card__decor dot-pattern" aria-hidden="true"></span>
+      <span class="status-dot" data-tone="muted" id="authStatus">
+        <span aria-hidden="true">&#9679;</span><span>STANDBY</span>
+      </span>
+    </div>
+
+    <div class="auth-greeting">
+      <span id="greetMascot"></span>
+      <span class="auth-greeting__text">
+        <b id="greetTitle">연구소 문이 열려 있어요</b>
+        <span id="greetBody">기록을 이어서 보려면 로그인하세요</span>
+      </span>
+    </div>
+
+    <!-- ③ 모드 전환 -->
+    <div class="segmented auth-modes" role="group" aria-label="인증 방식" id="modeGroup">
+      <button type="button" data-mode="login" aria-pressed="true">로그인</button>
+      <button type="button" data-mode="signup" aria-pressed="false">가입하기</button>
+    </div>
+
+    <!-- ④ 모드별 입력 -->
+    <form class="auth-form" id="authForm" novalidate>
+
+      <!-- 제출 실패. 처음에는 숨어 있다 -->
+      <p class="auth-alert" role="alert" id="formAlert" hidden>
+        <span class="auth-alert__mark" aria-hidden="true">&#9679;</span>
+        <span id="formAlertText">이메일 또는 비밀번호가 올바르지 않아요</span>
+      </p>
+
+      <div class="field">
+        <label class="field__label" for="email">이메일</label>
+        <input class="field__control" id="email" name="email" type="email"
+               autocomplete="email" placeholder="munit@example.com"
+               aria-describedby="emailError" />
+        <p class="field__error" id="emailError" hidden>이메일 형식이 올바르지 않아요</p>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="password">비밀번호</label>
+        <input class="field__control" id="password" name="password" type="password"
+               autocomplete="current-password"
+               aria-describedby="passwordHint passwordError" />
+        <p class="field__hint" id="passwordHint">8자 이상</p>
+        <p class="field__error" id="passwordError" hidden>비밀번호는 8자 이상이에요</p>
+      </div>
+
+      <!-- ⑤ 인증 실행 -->
+      <button type="submit" class="btn auth-submit" data-variant="fill" id="submitBtn">로그인</button>
+    </form>
+
+    <p class="auth-switch" id="switchLine">
+      <span id="switchText">계정이 없으신가요?</span>
+      <button type="button" id="switchBtn">가입하기</button>
+    </p>
+  </main>
+
+  <!-- ⑥ 보조 — 비밀번호 재설정은 Phase 1 에 엔드포인트가 없다. 문구를 둘지 자체가 미결 -->
+  <p class="auth-aside">비밀번호 재설정은 아직 준비 중이에요</p>
+</div>
+
+<!-- 시안 전용. 실제 U1 에는 없다 -->
+<div class="proto-bar" data-prototype="true">
+  <span class="proto-bar__label">[ DRAFT ]</span>
+  <button type="button" class="proto-theme" id="protoTheme" aria-label="다음 테마로 바꾸기"></button>
+  <div class="segmented" role="group" aria-label="시안 상태" id="stateGroup">
+    <button type="button" data-state="idle" aria-pressed="true">정상</button>
+    <button type="button" data-state="invalid" aria-pressed="false">입력 오류</button>
+    <button type="button" data-state="busy" aria-pressed="false">처리 중</button>
+    <button type="button" data-state="failed" aria-pressed="false">실패</button>
+  </div>
+</div>
+
+<script>
+const MASCOTS = {
+  chibi: { name: '쪼꼬미', tip: 1, rows: [
+    '.AA........AA.', '.AA........AA.', '..S........S..', '...S......S...',
+    '....PPPPPP....', '..PPPPPPPPPP..', '.PPFFFFFFFFPP.', '.PFFEFFFFEFFP.',
+    'PPFFEFFFFEFFPP', 'PBBFMFMMFMFBBP', 'PPFFFMFFMFFFPP', 'PPPPPPPPPPPPPP',
+    'PP.PP.PP.PP.PP', '..............'] },
+  fluffy: { name: '포근', tip: 2, rows: [
+    '..............', '..............', '...PP.PP.PP...', '..PPPPPPPPPP..',
+    'AAPPPPPPPPPPAA', 'A.PFFFFFFFFP.A', '..PFEFFFFEFP..', '.PPFEFFFFEFPP.',
+    'PPPBMFMMFMBPPP', '.PPFFMFFMFFPP.', '..PPFFFFFFPP..', '...PP.PP.PP...',
+    '..............', '..............'] },
+  slim: { name: '슬림', tip: 1, rows: [
+    '...AA....AA...', '...AA....AA...', '....S....S....', '....S....S....',
+    '...PPPPPPPP...', '..PPPPPPPPPP..', '..PFFFFFFFFP..', 'QQPFFFFFFFFPQQ',
+    'QQPFEFFFFEFPQQ', 'QQPFEFFFFEFPQQ', 'QQPBMFMMFMBPQQ', '..PFFMFFMFFP..',
+    '..PPFFFFFFPP..', '...PPPPPPPP...'] },
+  mori: { name: '모리', tip: 3, rows: [
+    '..AA......AA..', '...AA....AA...', '.....S..S.....', '.....PPPP.....',
+    '...PPPPPPPP...', '..PPPPPPPPPP..', '.PPPPPPPPPPPP.', '.PPFFFFFFFFPP.',
+    'PPFFEFFFFEFFPP', 'PPFFEFFFFEFFPP', 'PPBFMFMMFMFBPP', 'PPFFFMFFMFFFPP',
+    'PPPPPPPPPPPPPP', '.PP.PPPPPP.PP.'] },
+  cat: { name: '고양이', tip: 1, rows: [
+    '..............', '.PP........PP.', '.PBP......PBP.', '.PBPPPPPPPPBP.',
+    '.PPPPPPPPPPPP.', 'PPPPPPPPPPPPPP', 'PPPFFFFFFFFPPP', 'PPFFEFFFFEFFPP',
+    'PPFFEFFFFEFFPP', 'PPBFMFMMFMFBPP', 'PPFFFMFFMFFFPP', '.PPPPPPPPPPPP.',
+    '..PPPPPPPPPP..', '..............'] },
+};
+
+const THEME_MODES = [
+  { theme: 'original', label: 'MUNIT ORIGINAL', mascot: 'chibi' },
+  { theme: 'sunny',    label: 'SUNNY LAB',      mascot: 'fluffy' },
+  { theme: 'celadon',  label: 'CELADON LAB',    mascot: 'slim' },
+  { theme: 'sky',      label: 'SKY DATA',       mascot: 'mori' },
+  { theme: 'berry',    label: 'BERRY NOTE',     mascot: 'cat' },
+];
+
+/* PixelSprite — 아웃라인(4방향) → 드롭섀도 → 베벨 순으로 계산해 가로 런으로 병합한다.
+   fill 은 전부 --mascot-* 토큰 참조라 테마 전환이 CSS 만으로 반영된다 */
+const NON_SOLID = new Set(['.', 'O', 'D', 'S']);
+const BEVELED = new Set(['P', 'A']);
+const LINE = 'var(--mascot-line)';
+
+function tone(slot, edge) {
+  const suffix = edge === 'top' ? '-hl' : edge === 'bottom' ? '-shade' : '';
+  return 'var(--mascot-' + slot + suffix + ')';
+}
+
+function buildSprite(rows, tip, shadow) {
+  const h0 = rows.length;
+  const w0 = Math.max.apply(null, rows.map((r) => r.length));
+  const s = shadow ? 1 : 0;
+  const W = w0 + 2 + s;
+  const H = h0 + 2 + s;
+  const g = Array.from({ length: H }, () => new Array(W).fill('.'));
+  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') g[y + 1][x + 1] = c; }));
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '.' : g[y][x]);
+
+  const edge = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g[y][x] !== '.') continue;
+    if ([at(x, y - 1), at(x + 1, y), at(x, y + 1), at(x - 1, y)].some((c) => c !== '.' && c !== 'S')) edge.push([x, y]);
+  }
+  edge.forEach(([x, y]) => { g[y][x] = 'O'; });
+
+  if (s) {
+    const occ = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] !== '.') occ.push([x, y]);
+    occ.forEach(([x, y]) => { if (at(x + s, y + s) === '.') g[y + s][x + s] = 'D'; });
+  }
+
+  const solid = (c) => !NON_SOLID.has(c);
+  const fillAt = (x, y) => {
+    const c = g[y][x];
+    if (c === '.') return null;
+    if (c === 'F') return 'var(--mascot-face)';
+    if (c === 'B') return 'var(--mascot-blush)';
+    if (c === 'Q') return tone(1, 'bottom');
+    if (c === 'O' || c === 'D' || c === 'S' || c === 'E' || c === 'M') return LINE;
+    if (!BEVELED.has(c)) return LINE;
+    const top = !solid(at(x, y - 1));
+    const bottom = !solid(at(x, y + 1));
+    const slot = c === 'A' ? tip : 1;
+    return tone(slot, top && !bottom ? 'top' : bottom && !top ? 'bottom' : null);
+  };
+
+  const runs = [];
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const fill = fillAt(x, y);
+      if (!fill) { x++; continue; }
+      let x2 = x + 1;
+      while (x2 < W && fillAt(x2, y) === fill) x2++;
+      runs.push({ x, y, w: x2 - x, fill });
+      x = x2;
+    }
+  }
+  return { runs, W, H };
+}
+
+function spriteSvg2(rows, tip, scale, shadow) {
+  const { runs, W, H } = buildSprite(rows, tip, shadow !== false);
+  const rects = runs.map((r) =>
+    '<rect x="' + r.x + '" y="' + r.y + '" width="' + r.w + '" height="1" style="fill:' + r.fill + '"/>'
+  ).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * scale + '" height="' + H * scale +
+    '" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + rects + '</svg>';
+}
+
+function spriteSvg(mascotId, scale, shadow) {
+  const m = MASCOTS[mascotId];
+  return spriteSvg2(m.rows, m.tip, scale, shadow);
+}
+
+const root = document.documentElement;
+
+/* ==========================================================================
+   모드 — 로그인 / 회원가입
+   두 모드의 입력 구성은 같다. 바뀌는 것은 문안·자동완성 힌트·제출 의미다.
+   비밀번호 확인 필드를 둘지는 미결 — 현재 서버 계약은 email + password 뿐이다
+   ========================================================================== */
+const MODES = {
+  login: {
+    tag: '[ ACCESS ]',
+    greetTitle: '연구소 문이 열려 있어요',
+    greetBody: '기록을 이어서 보려면 로그인하세요',
+    submit: '로그인',
+    autocomplete: 'current-password',
+    switchText: '계정이 없으신가요?',
+    switchBtn: '가입하기',
+    failure: '이메일 또는 비밀번호가 올바르지 않아요',
+  },
+  signup: {
+    tag: '[ ACCESS · NEW ]',
+    greetTitle: '새 연구 노트를 엽니다',
+    greetBody: '이메일과 비밀번호만 있으면 시작해요',
+    submit: '가입하기',
+    autocomplete: 'new-password',
+    switchText: '이미 계정이 있으신가요?',
+    switchBtn: '로그인',
+    failure: '이미 가입된 이메일이에요',
+  },
+};
+
+/* STANDBY / AUTHENTICATING / DENIED.
+   상태는 색만이 아니라 텍스트로도 나온다 — StatusDot 규칙 */
+const STATUSES = {
+  idle: { tone: 'muted', text: 'STANDBY' },
+  invalid: { tone: 'muted', text: 'STANDBY' },
+  busy: { tone: 'info', text: 'AUTHENTICATING' },
+  failed: { tone: 'warning', text: 'DENIED' },
+};
+
+let mode = 'login';
+let state = 'idle';
+
+const el = (id) => document.getElementById(id);
+
+function renderMode() {
+  const m = MODES[mode];
+  el('accessTag').textContent = m.tag;
+  el('greetTitle').textContent = m.greetTitle;
+  el('greetBody').textContent = m.greetBody;
+  el('submitBtn').textContent = m.submit;
+  el('password').setAttribute('autocomplete', m.autocomplete);
+  el('switchText').textContent = m.switchText;
+  el('switchBtn').textContent = m.switchBtn;
+  el('formAlertText').textContent = m.failure;
+  el('modeGroup').querySelectorAll('button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  });
+  renderState();
+}
+
+function renderState() {
+  const status = STATUSES[state];
+  const dot = el('authStatus');
+  dot.dataset.tone = status.tone;
+  dot.lastElementChild.textContent = status.text;
+
+  const invalid = state === 'invalid';
+  el('email').setAttribute('aria-invalid', String(invalid));
+  el('password').setAttribute('aria-invalid', String(invalid));
+  el('emailError').hidden = !invalid;
+  el('passwordError').hidden = !invalid;
+
+  const busy = state === 'busy';
+  const submit = el('submitBtn');
+  submit.disabled = busy;
+  submit.setAttribute('aria-busy', String(busy));
+  submit.textContent = MODES[mode].submit;
+
+  el('formAlert').hidden = state !== 'failed';
+}
+
+/* ==========================================================================
+   테마 — 시안 전용 순환 버튼.
+   마스코트 fill 은 전부 --mascot-* 토큰 참조라 색은 CSS 가 알아서 바꾼다.
+   다시 그리는 것은 마스코트 종류가 테마마다 다르기 때문이다
+   ========================================================================== */
+function renderTheme() {
+  const m = THEME_MODES.find((t) => t.theme === root.dataset.theme) || THEME_MODES[0];
+  el('protoTheme').innerHTML =
+    spriteSvg(m.mascot, 2, false) +
+    '<span class="proto-theme__name">' + m.label + '</span>' +
+    '<span class="proto-theme__mascot">' + MASCOTS[m.mascot].name + '</span>';
+  el('greetMascot').innerHTML = spriteSvg(m.mascot, 4, true);
+}
+
+function cycleTheme() {
+  const i = THEME_MODES.findIndex((t) => t.theme === root.dataset.theme);
+  root.dataset.theme = THEME_MODES[(i + 1) % THEME_MODES.length].theme;
+  renderTheme();
+}
+
+function bindSegmented(groupId, attr, apply) {
+  const group = el(groupId);
+  group.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    apply(btn.dataset[attr]);
+  });
+}
+
+bindSegmented('modeGroup', 'mode', (v) => {
+  mode = v;
+  state = 'idle';
+  el('stateGroup').querySelectorAll('button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.state === 'idle'));
+  });
+  renderMode();
+});
+
+bindSegmented('stateGroup', 'state', (v) => {
+  state = v;
+  renderState();
+});
+
+el('switchBtn').addEventListener('click', () => {
+  mode = mode === 'login' ? 'signup' : 'login';
+  state = 'idle';
+  el('stateGroup').querySelectorAll('button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.state === 'idle'));
+  });
+  renderMode();
+  el('email').focus();
+});
+
+el('protoTheme').addEventListener('click', cycleTheme);
+
+/* 시안이라 실제로 보내지 않는다. 처리 중 → 실패까지만 흉내 낸다 */
+el('authForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  state = 'busy';
+  renderState();
+  setTimeout(() => {
+    state = 'failed';
+    renderState();
+    el('stateGroup').querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.state === 'failed'));
+    });
+  }, 900);
+});
+
+renderTheme();
+renderMode();
+</script>
+
+</body>
+</html>

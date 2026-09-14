@@ -12,6 +12,14 @@ public interface RecurringRuleRepository extends JpaRepository<RecurringRule, Lo
 
     List<RecurringRule> findByUserIdAndTypeAndDeletedAtIsNull(Long userId, TransactionType type);
 
+    /**
+     * 관리 목록용. 종료 여부는 기준일이 필요해 서비스가 거른다 — 쿼리에 오늘을 넣으면
+     * 같은 규칙이 자정을 넘길 때 목록에서 소리 없이 사라진다.
+     */
+    List<RecurringRule> findByUserIdAndDeletedAtIsNullOrderByIdDesc(Long userId);
+
+    List<RecurringRule> findByUserIdAndTypeAndDeletedAtIsNullOrderByIdDesc(Long userId, TransactionType type);
+
     Optional<RecurringRule> findByIdAndUserIdAndDeletedAtIsNull(Long id, Long userId);
 
     /**

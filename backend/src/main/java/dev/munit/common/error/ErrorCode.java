@@ -27,6 +27,12 @@ public enum ErrorCode {
     TRANSACTION_CATEGORY_TYPE_MISMATCH(HttpStatus.BAD_REQUEST, "카테고리 유형이 거래 유형과 달라요"),
     INVALID_CURSOR(HttpStatus.BAD_REQUEST, "목록 위치 정보가 올바르지 않아요. 새로고침 후 다시 시도해주세요"),
 
+    RECURRING_RULE_NOT_FOUND(HttpStatus.NOT_FOUND, "고정 거래 규칙을 찾을 수 없어요"),
+    RECURRING_RULE_INVALID_REPEAT_DAY(HttpStatus.BAD_REQUEST, "반복 주기와 반복일이 맞지 않아요"),
+    RECURRING_RULE_INVALID_PERIOD(HttpStatus.BAD_REQUEST, "종료일은 시작일보다 앞설 수 없어요"),
+
+    STATS_RANGE_TOO_LONG(HttpStatus.BAD_REQUEST, "조회 기간이 너무 길어요"),
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해주세요");
 
     private final HttpStatus status;
