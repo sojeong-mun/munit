@@ -1,4 +1,5 @@
 import { SegmentedControl } from './SegmentedControl';
+import { Tabs } from './Tabs';
 
 const VIEWS = [
   { value: 'month', label: '월간' },
@@ -42,4 +43,29 @@ export function verifySegmentedGenerics() {
   );
 
   return [ok, wrongValue, doubleLabel];
+}
+
+const TYPES = [{ value: 'expense', label: '지출' }] as const;
+
+export function verifyTabsContract() {
+  const unnamed = (
+    // @ts-expect-error 탭 목록에는 이름이 필요하다.
+    <Tabs items={TYPES} value="expense" onValueChange={() => {}}>
+      본문
+    </Tabs>
+  );
+
+  const wrongValue = (
+    <Tabs
+      label="유형"
+      items={TYPES}
+      // @ts-expect-error items 에 없는 값을 value 로 줄 수 없다.
+      value="income"
+      onValueChange={() => {}}
+    >
+      본문
+    </Tabs>
+  );
+
+  return [unnamed, wrongValue];
 }
