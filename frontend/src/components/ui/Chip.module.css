@@ -1,0 +1,45 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 44px;
+  padding-inline: var(--space-3);
+  background: var(--surface-raised);
+  color: var(--content);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[data-dense='true'] {
+  height: 40px;
+  padding-inline: var(--space-2);
+}
+
+/* 선택 강조는 2px 보더 + 하드 섀도 (기록 설계서 §8) */
+.chip[aria-pressed='true'] {
+  border-width: var(--bevel-width);
+  border-color: var(--border-strong);
+  background: var(--surface-tint);
+  box-shadow: var(--shadow-hard-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--surface-tint);
+}
+
+.chip:disabled {
+  color: var(--content-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.chip:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}

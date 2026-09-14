@@ -1,0 +1,45 @@
+.group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.segment {
+  /* 그룹 보더 1px x 2 를 더해 44px */
+  height: 42px;
+  padding-inline: var(--space-3);
+  background: var(--surface-raised);
+  color: var(--content);
+  border: 0;
+  border-inline-start: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segment:first-child {
+  border-inline-start: 0;
+}
+
+.group[data-dense='true'] .segment {
+  height: 38px;
+  padding-inline: var(--space-2);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+
+.segment:hover[aria-pressed='false'] {
+  background: var(--surface-tint);
+}
+
+.segment:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: calc(var(--space-bevel) * -1);
+}
