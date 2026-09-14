@@ -1,0 +1,17 @@
+/* 패딩이 36px(sm) 버튼 둘레에 12px 여백을 만들어 44x44px 터치 영역을 확보한다 */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--danger-surface);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}
