@@ -3,7 +3,6 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { LoginPage } from '@/pages/LoginPage';
 import { HomePage } from '@/pages/HomePage';
-import { TransactionsPage } from '@/pages/TransactionsPage';
 import { StatsPage } from '@/pages/StatsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { CategoriesPage } from '@/pages/settings/CategoriesPage';
@@ -20,7 +19,6 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/home" replace /> },
           { path: '/home', element: <HomePage /> },
-          { path: '/transactions', element: <TransactionsPage /> },
           { path: '/stats', element: <StatsPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '/settings/categories', element: <CategoriesPage /> },
