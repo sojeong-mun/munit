@@ -18,7 +18,7 @@ const TYPE_OPTIONS = [
   { value: 'INCOME', label: '수입' },
 ] as const;
 
-export function CategoriesPage() {
+export function CategoriesPanel() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -40,9 +40,7 @@ export function CategoriesPage() {
   const isLastOne = (categories?.length ?? 0) <= 1;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>카테고리 관리</h1>
-
+    <div className={styles.panel}>
       {/* 유형을 바꾸면 같은 종류의 목록을 조건만 바꿔 서버에서 다시 읽는다.
           재조회 필터는 tablist 가 아니라 group + aria-pressed 다 (기록 설계서 §12) */}
       <SegmentedControl

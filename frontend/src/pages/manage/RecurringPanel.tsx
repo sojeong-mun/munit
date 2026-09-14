@@ -57,7 +57,7 @@ function describe(rule: RecurringRule): string {
   return `${cycle} · 다음 ${Number(month)}월 ${Number(day)}일`;
 }
 
-export function RecurringPage() {
+export function RecurringPanel() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [includeEnded, setIncludeEnded] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<RecurringRule | null>(null);
@@ -94,9 +94,7 @@ export function RecurringPage() {
   });
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>고정 거래 관리</h1>
-
+    <div className={styles.panel}>
       {/* 유형·종료 포함 여부 모두 서버에서 목록을 다시 읽는 조건이다 */}
       <div className={styles.filter}>
         <SegmentedControl

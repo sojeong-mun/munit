@@ -7,10 +7,11 @@ import { authApi } from '@/features/auth/api';
 import { useThemeStore } from '@/stores/themeStore';
 import styles from './SettingsPage.module.css';
 
+/* 세 항목 모두 M1 한 화면의 보기다. 설정에서 바로 그 보기로 들어간다 */
 const MENU = [
-  { to: '/settings/categories', label: '카테고리 관리' },
-  { to: '/settings/payment-methods', label: '결제수단 관리' },
-  { to: '/settings/recurring', label: '고정 거래 관리' },
+  { to: '/manage?view=categories', label: '카테고리 관리' },
+  { to: '/manage?view=payment-methods', label: '결제수단 관리' },
+  { to: '/manage?view=recurring', label: '고정 거래 관리' },
 ] as const;
 
 export function SettingsPage() {

@@ -10,16 +10,14 @@ const TYPE_LABELS: Record<PaymentMethodType, string> = {
   ETC: '기타',
 };
 
-export function PaymentMethodsPage() {
+export function PaymentMethodsPanel() {
   const { data: paymentMethods, isPending, isError, refetch } = useQuery({
     queryKey: ['paymentMethods'],
     queryFn: paymentMethodApi.list,
   });
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>결제수단 관리</h1>
-
+    <div className={styles.panel}>
       {isPending && <Skeleton lines={4} label="결제수단을 불러오는 중" />}
 
       {isError && <ErrorRetry message="목록을 불러오지 못했어요" onRetry={() => refetch()} />}
