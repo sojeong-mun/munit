@@ -8,9 +8,9 @@ import {
   ErrorRetry,
   ListItem,
   Modal,
+  SegmentedControl,
   Skeleton,
   Switch,
-  Tabs,
 } from '@/components/ui';
 import type { BadgeTone } from '@/components/ui';
 import { recurringApi, type RecurringRule } from '@/features/recurring/api';
@@ -18,7 +18,7 @@ import type { TransactionType } from '@/features/category/api';
 import { ApiError } from '@/lib/apiClient';
 import styles from './ManagePage.module.css';
 
-const TYPE_TABS = [
+const TYPE_OPTIONS = [
   { value: 'EXPENSE', label: '지출' },
   { value: 'INCOME', label: '수입' },
 ] as const;
@@ -97,87 +97,87 @@ export function RecurringPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>고정 거래 관리</h1>
 
-      <Tabs
-        label="고정 거래 유형"
-        items={TYPE_TABS}
-        value={type}
-        onValueChange={(next) => {
-          setType(next);
-          setError(null);
-        }}
-      >
-        <div className={styles.filter}>
-          <Switch
-            label="종료된 규칙도 보기"
-            checked={includeEnded}
-            onCheckedChange={setIncludeEnded}
-          />
-        </div>
+      {/* 유형·종료 포함 여부 모두 서버에서 목록을 다시 읽는 조건이다 */}
+      <div className={styles.filter}>
+        <SegmentedControl
+          label="고정 거래 유형"
+          options={TYPE_OPTIONS}
+          value={type}
+          onValueChange={(next) => {
+            setType(next);
+            setError(null);
+          }}
+        />
+        <Switch
+          label="종료된 규칙도 보기"
+          checked={includeEnded}
+          onCheckedChange={setIncludeEnded}
+        />
+      </div>
 
-        {error && (
-          <p role="alert" className={styles.alert}>
-            {error}
-          </p>
-        )}
+      {error && (
+        <p role="alert" className={styles.alert}>
+          {error}
+        </p>
+      )}
 
-        {isPending && <Skeleton lines={3} label="고정 거래를 불러오는 중" />}
+      {isPending && <Skeleton lines={3} label="고정 거래를 불러오는 중" />}
 
-        {isError && <ErrorRetry message="목록을 불러오지 못했어요" onRetry={() => refetch()} />}
+      {isError && <ErrorRetry message="목록을 불러오지 못했어요" onRetry={() => refetch()} />}
 
-        {rules?.length === 0 && (
-          <EmptyState
-            title="등록된 고정 거래가 없어요"
-            description={
-              includeEnded
-                ? '월세·구독처럼 매번 같은 금액이 나가는 기록을 규칙으로 만들어두세요'
-                : '종료된 규칙은 위 스위치로 함께 볼 수 있어요'
-            }
-          />
-        )}
+      {rules?.length === 0 && (
+        <EmptyState
+          title="등록된 고정 거래가 없어요"
+          description={
+            includeEnded
+              ? '월세·구독처럼 매번 같은 금액이 나가는 기록을 규칙으로 만들어두세요'
+              : '종료된 규칙은 위 스위치로 함께 볼 수 있어요'
+          }
+        />
+      )}
 
-        {rules && rules.length > 0 && (
-          <ul className={styles.list}>
-            {rules.map((rule) => (
-              <ListItem
-                key={rule.id}
-                title={
-                  <>
-                    {rule.category?.name ?? '분류 없음'}{' '}
-                    <Amount value={rule.amount} type={rule.type === 'EXPENSE' ? 'expense' : 'income'} size="sm" />
-                  </>
-                }
-                description={
-                  <span className={styles.meta}>
-                    <Badge tone={STATUS_TONES[rule.status]}>{STATUS_LABELS[rule.status]}</Badge>
-                    {describe(rule)}
-                  </span>
-                }
-                trailing={
-                  <span className={styles.rowActions}>
-                    {/* 종료된 규칙은 켜도 아무것도 생성되지 않는다. 켤 수 있게 두면 켠 뒤에도
-                        아무 일이 없어 고장으로 읽힌다 */}
-                    <Switch
-                      aria-label={`${rule.category?.name ?? '고정 거래'} 자동 기록`}
-                      checked={rule.active}
-                      disabled={rule.status === 'ENDED' || toggleActive.isPending}
-                      title={rule.status === 'ENDED' ? '종료된 규칙이에요' : undefined}
-                      onCheckedChange={(active) => toggleActive.mutate({ id: rule.id, active })}
-                    />
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      aria-label={`${rule.category?.name ?? '고정 거래'} 삭제`}
-                      onClick={() => setPendingDelete(rule)}
-                    >
-                      삭제
-                    </Button>
-                  </span>
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </Tabs>
+      {rules && rules.length > 0 && (
+        <ul className={styles.list}>
+          {rules.map((rule) => (
+            <ListItem
+              key={rule.id}
+              title={
+                <>
+                  {rule.category?.name ?? '분류 없음'}{' '}
+                  <Amount value={rule.amount} type={rule.type === 'EXPENSE' ? 'expense' : 'income'} size="sm" />
+                </>
+              }
+              description={
+                <span className={styles.meta}>
+                  <Badge tone={STATUS_TONES[rule.status]}>{STATUS_LABELS[rule.status]}</Badge>
+                  {describe(rule)}
+                </span>
+              }
+              trailing={
+                <span className={styles.rowActions}>
+                  {/* 종료된 규칙은 켜도 아무것도 생성되지 않는다. 켤 수 있게 두면 켠 뒤에도
+                      아무 일이 없어 고장으로 읽힌다 */}
+                  <Switch
+                    aria-label={`${rule.category?.name ?? '고정 거래'} 자동 기록`}
+                    checked={rule.active}
+                    disabled={rule.status === 'ENDED' || toggleActive.isPending}
+                    title={rule.status === 'ENDED' ? '종료된 규칙이에요' : undefined}
+                    onCheckedChange={(active) => toggleActive.mutate({ id: rule.id, active })}
+                  />
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    aria-label={`${rule.category?.name ?? '고정 거래'} 삭제`}
+                    onClick={() => setPendingDelete(rule)}
+                  >
+                    삭제
+                  </Button>
+                </span>
+              }
+            />
+          ))}
+        </ul>
+      )}
 
       <Modal
         open={pendingDelete !== null}
