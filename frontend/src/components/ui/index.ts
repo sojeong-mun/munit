@@ -46,6 +46,8 @@ export { BottomSheet } from './BottomSheet';
 export type { BottomSheetProps } from './BottomSheet';
 export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
+export { ResponsiveSheet } from './ResponsiveSheet';
+export type { ResponsiveSheetProps } from './ResponsiveSheet';
 
 export { Skeleton } from './Skeleton';
 export type { SkeletonProps } from './Skeleton';

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Fab } from '@/components/ui';
+import { RecordSheet } from '@/components/record/RecordSheet';
 import { AppHeader } from './AppHeader';
 import styles from './AppLayout.module.css';
 
@@ -23,14 +24,7 @@ export function AppLayout() {
         <Plus size={24} aria-hidden />
       </Fab>
 
-      {/* TODO: 기록 작성 바텀시트 연결 — 계획 ③의 BottomSheet 가 준비되면 교체한다 */}
-      {recordSheetOpen && (
-        <div role="dialog" aria-label="기록 작성">
-          <button type="button" onClick={() => setRecordSheetOpen(false)}>
-            닫기
-          </button>
-        </div>
-      )}
+      <RecordSheet open={recordSheetOpen} onClose={() => setRecordSheetOpen(false)} />
     </div>
   );
 }
