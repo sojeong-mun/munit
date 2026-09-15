@@ -80,4 +80,10 @@
 
 ## 검증 경계
 
-동작·접근성 DOM 검사는 Vitest/Testing Library/axe, 이름 계약은 `*.typecheck.tsx`로 검증한다. 색 대비는 기존 토큰 테스트가 담당한다. 기존 화면 교체와 `global.css` 제거는 2026-09-14에 끝났다. 실제 브라우저의 키보드 이동·확대·터치 치수·5개 테마 시각 검증과 `/styleguide` 쇼케이스는 계획 ⑤에 남아 있다.
+동작·접근성 DOM 검사는 Vitest/Testing Library/axe, 이름 계약은 `*.typecheck.tsx`로 검증한다. 색 대비는 기존 토큰 테스트가 담당한다. 기존 화면 교체와 `global.css` 제거는 2026-09-14에 끝났다.
+
+실제 브라우저 검증은 2026-09-15에 `/styleguide` 로 끝냈다. 여기 25종을 눈으로 확인하려면 개발 서버에서 `/styleguide` 를 연다 — `ProtectedRoute` 바깥이라 백엔드가 없어도 열린다. 측정값은 `docs/integrated/plan-munit-phase1-integrated-20260912.md` 의 계획 ⑤ 항목에 있다.
+
+남은 확인 하나: 폭을 바꾸는 *중*의 `ResponsiveSheet` 전환은 사람이 창을 직접 끌어야 한다(에뮬레이션이 `resize` 이벤트를 쏘지 않는다).
+
+`SegmentedControl` 의 위아래 선은 **그룹이 아니라 세그먼트가** 그린다. 그룹이 그리면 높이가 "세그먼트 + 보더 2px" 합성이 되는데, 고배율 화면에서 1px 보더가 device pixel 로 내림 스냅되며 총 높이가 44px 에서 밀린다(2026-09-15 수정). 세그먼트가 `border-box` 로 44px 을 직접 잡으면 보더가 몇 px 이 되든 그룹 높이가 44px 로 고정된다. **이 구조를 되돌리지 않는다.**

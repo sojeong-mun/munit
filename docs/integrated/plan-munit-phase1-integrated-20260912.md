@@ -144,7 +144,7 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 | ② 액션·금액·폼          | `cx`·`Labelled`·axe / Button·IconButton·Fab / Amount·AmountInput / Field·Input·Textarea·Select·Switch·RadioGroup·FileInput·DateTimeField | Task 1~6 완료 기록. 기록 작성 화면을 조립할 최소 집합                                |
 | ③ 조합·오버레이·상태    | Chip·SegmentedControl·Tabs / Card·Badge·ListItem / Overlay·BottomSheet·Modal / Skeleton·EmptyState·ErrorRetry                            | **완료(2026-09-14)**. 12종 구현·테스트 86건. 계획서: `plan-munit-design-system-3-composites-20260914.md` |
 | ④ 브랜드 그래픽·차트    | graphics.css / LabTag·DataTag·StatusDot·DotPattern·PixelDecor·GlitchNumber / ChartTheme                                                  | 장식 CSS·recharts 연동. `--font-display`를 넓게 적용하기 전 R2 잔여 실측             |
-| ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | **부분 완료(2026-09-14)**. `global.css` 해체·화면 교체 완료. 잔여: `/styleguide`, 5테마 시각 재검증 |
+| ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | **완료(2026-09-15)**. `global.css` 해체·화면 교체는 2026-09-14, `/styleguide` 와 5테마 실브라우저 검증은 2026-09-15 |
 
 ### 완료 기록과 잔여 항목
 
@@ -155,7 +155,18 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 - [ ] T1·T2·T4: 레퍼런스 확보 후 시각값 확정. 토큰 변경 시 스펙·대비·타이포 검증도 갱신.
 - [x] 계획 ③ `Badge`: `tone` + `direction`에 따른 ▲▼·텍스트 자동 병기. 제품 결정 #8의 기준 합계 0 시 숨김과 “지난달 같은 기간 대비” 문구는 화면에서 연결. **연결할 화면이 정해졌다(2026-09-14)** — [spec-munit-분석-20260914.md](spec/spec-munit-분석-20260914.md) §4-9·10, §6, §7-2. **구현 완료(2026-09-14)** — `direction` 이 ▲▼ 와 텍스트를 자동 병기한다. 기준 합계 0 시 숨김은 A1 화면의 책임으로 남겼다.
 - [ ] 계획 ⑤ 금액 입력: 중간 자릿수 편집 커서 위치 보존 검토.
-- [ ] 계획 ⑤ 실제 브라우저: 키보드 이동·확대·터치 치수·5개 테마 시각 검증. 2026-09-14 에 `global.css` 제거 후 로그인 화면의 포커스 링·테마 전환만 실제 브라우저에서 확인했다. 인증이 필요한 화면은 로컬에 PostgreSQL 이 없어 미확인.
+- [x] 계획 ⑤ 쇼케이스: **완료(2026-09-15, `b2606f6`)**. `/styleguide` 가 `@/components/ui` 25종을 7개 절(토큰·액션·금액·폼·조합·오버레이·상태)로 전개한다. `import.meta.env.DEV` 가드 + `lazy` 로 등록해 운영 번들에서 죽은 코드로 빠지며, 빌드 산출물에 쇼케이스 문자열이 JS·CSS 모두 0 건인 것을 grep 으로 확인했다. **`ProtectedRoute` 바깥에 둔 것이 핵심이다** — 아래 검증이 백엔드 없이 되게 하려는 것이 이 화면의 존재 이유다.
+- [x] 계획 ⑤ 실제 브라우저: **완료(2026-09-15)**. 2026-09-14 에는 `global.css` 제거 후 로그인 화면의 포커스 링·테마 전환만 확인했고, 인증이 필요한 화면은 로컬에 PostgreSQL 이 없어 미확인이었다. `/styleguide` 를 인증 밖에 두면서 프리미티브 25종에 대해서는 백엔드 없이 확인이 가능해졌다.
+  - 컨트롤 높이 실측: `Button` 36/44/52 · `IconButton` 44·36 · `Fab` 52 · `Chip` 44/40 · `Input`·`Select`·`Tabs` 44.
+  - 5개 테마 대비: 렌더된 실제 색으로 계산해 최저 5.11:1 — 전부 AA 통과. 포커스 링은 5개 테마 모두 2px·오프셋 2px, 표면 대비 5.32~5.85.
+  - 리플로: 400px·320px 에서 가로 스크롤 없음, 넘치는 요소 0.
+  - 키보드: 포커스 가능 68개 중 크기 0 인 것 없음, 양수 `tabindex` 0, `Tabs` 로빙 `tabindex` 정상(3개 중 1개만 탭 순서).
+  - 오버레이: 600px 모달 / 599px 시트, `#root` `inert`, Esc 닫힘·포커스 복귀·스크롤 복구, `dismissOnScrim={false}` 는 스크림 클릭을 무시하고 Esc 로만 닫힌다.
+- [ ] 계획 ⑤ 남은 확인 — **사람이 창을 직접 끌어야 한다.** 폭을 바꾸는 *중*의 `ResponsiveSheet` 전환은 자동화로 확인하지 못했다. 뷰포트 에뮬레이션이 `resize`·matchMedia `change` 이벤트를 하나도 발화하지 않는다(리스너를 직접 달아 확인). `useMediaQuery` 자체는 정상이며 초기 마운트 기준으로 599px→시트·600px→모달을 확인했다.
+- [x] 계획 ⑤ `SegmentedControl` 높이 합성 방식: **해소(2026-09-15)**. 이것만 `그룹 보더 1px×2 + 세그먼트 42px` 로 44px 을 만들어, `devicePixelRatio` 1.75 화면에서 1px 보더가 0.571px 로 내림 스냅되며 실제 높이가 43.1px(dense 39.1px)이 됐다. R1 필터 줄에서 `Chip`(44px)과 나란히 서면 1px 낮았다.
+  - 고친 방식: 위아래 선을 **그룹이 아니라 세그먼트가** 그리게 옮겼다. 그룹은 `border-inline` 만 남기고, 세그먼트가 `border-block` 을 갖고 높이를 44px(dense 40px)로 직접 잡는다. `box-sizing: border-box` 전역 적용이라 세그먼트 높이가 자기 보더를 포함하므로, **보더가 몇 px 로 스냅되든 그룹 높이는 44px 로 고정된다.**
+  - 확인: 계산값으로 그룹 상·하 보더 `0px` / 좌·우 `1px`, 세그먼트 상·하 `1px`, 첫 칸 좌 `0px`, 둘째 칸 좌 `1px` — 프레임 4면 유지. 실측 높이는 그룹·세그먼트 모두 44.00px(dense 40.00px)로 `Chip`·`Input`·`Tabs` 와 일치. 눌린 칸 채움과 둥근 모서리도 육안 확인.
+  - **재현 환경 주의:** 확인 시점의 `devicePixelRatio` 가 1 이라 고배율 스냅 자체를 다시 재현하지는 못했다. 구조상 그룹에 상하 보더가 없어 DPR 과 무관하다는 근거로 판단했다. 고배율 화면에서 한 번 더 보면 확실하다.
 - [x] 계획 ⑤ 레거시 제거: **완료(2026-09-14)**. `global.css` 삭제, `reset.css` 가 `body` 의 `font-size`·`line-height` 를 되살렸다. 로그인·설정·카테고리·결제수단·고정 거래의 로딩·에러·빈 상태를 `Skeleton`·`ErrorRetry`·`EmptyState` 로 교체. 5개 화면 스크린샷 비교는 미실시(위 항목과 같은 이유).
 - [x] 계획 ⑤ `.tabbar`: **해소(2026-09-14)**. 하단 탭바가 헤더 문서 탭으로 교체되며 `.tabbar` 자체가 사라졌다.
 - [x] 계획 ⑤ `BottomTabBar`: **해소(2026-09-14)**. `AppHeader` 가 `className={({ isActive }) => cx(...)}` 형태를 쓴다.

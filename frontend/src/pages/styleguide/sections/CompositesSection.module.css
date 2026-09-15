@@ -1,0 +1,25 @@
+.card {
+  flex: 1 1 200px;
+  font-size: var(--text-body-sm);
+}
+
+.ownPadding {
+  padding: var(--space-5);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel {
+  margin: var(--space-3) 0 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-normal);
+}

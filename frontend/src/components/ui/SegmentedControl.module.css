@@ -1,17 +1,24 @@
 .group {
   display: inline-flex;
-  border: 1px solid var(--border);
+  /*
+   * 위아래 선은 그룹이 아니라 세그먼트가 각자 그린다. 그룹이 그리면 높이가
+   * "세그먼트 + 보더 2px" 합성이 되는데, 고배율 화면(devicePixelRatio 1.75 등)에서
+   * 1px 보더가 device pixel 로 내림 스냅돼(0.571px) 총 높이가 44px 에서 밀린다.
+   * 다른 컨트롤은 44px 을 직접 지정하므로 나란히 서면 이것만 낮아 보였다.
+   */
+  border-inline: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .segment {
-  /* 그룹 보더 1px x 2 를 더해 44px */
-  height: 42px;
+  /* border-box 라 자기 위아래 보더를 포함한 높이다. 그룹 높이가 곧 이 값이 된다 */
+  height: 44px;
   padding-inline: var(--space-3);
   background: var(--surface-raised);
   color: var(--content);
   border: 0;
+  border-block: 1px solid var(--border);
   border-inline-start: 1px solid var(--border);
   font-family: var(--font-body);
   font-size: var(--text-body-sm);
@@ -25,7 +32,7 @@
 }
 
 .group[data-dense='true'] .segment {
-  height: 38px;
+  height: 40px;
   padding-inline: var(--space-2);
 }
 
