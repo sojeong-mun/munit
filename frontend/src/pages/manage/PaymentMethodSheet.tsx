@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Input, ResponsiveSheet, Select } from '@/components/ui';
+import { DiscardConfirm } from '@/components/common/DiscardConfirm';
 import {
   paymentMethodApi,
   type PaymentMethod,
@@ -27,7 +28,11 @@ export function PaymentMethodSheet({ open, onClose, paymentMethod }: PaymentMeth
   const [name, setName] = useState('');
   const [type, setType] = useState<PaymentMethodType>('CARD');
   const [error, setError] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
   const queryClient = useQueryClient();
+
+  const initialName = paymentMethod?.name ?? '';
+  const initialType = paymentMethod?.type ?? 'CARD';
 
   useEffect(() => {
     if (!open) {
@@ -36,6 +41,7 @@ export function PaymentMethodSheet({ open, onClose, paymentMethod }: PaymentMeth
     setName(paymentMethod?.name ?? '');
     setType(paymentMethod?.type ?? 'CARD');
     setError(null);
+    setConfirmClose(false);
   }, [open, paymentMethod]);
 
   const save = useMutation({
@@ -60,15 +66,25 @@ export function PaymentMethodSheet({ open, onClose, paymentMethod }: PaymentMeth
     save.mutate({ name: trimmed, type });
   }
 
+  /** 작성 중인 내용이 있으면 그냥 닫지 않는다. `RecordSheet` 와 같은 정책이다 */
+  function requestClose() {
+    if ((name !== initialName || type !== initialType) && !save.isPending) {
+      setConfirmClose(true);
+      return;
+    }
+    onClose();
+  }
+
   return (
+    <>
     <ResponsiveSheet
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
       title={paymentMethod ? '결제수단 수정' : '결제수단 추가'}
       dismissOnScrim={false}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={save.isPending}>
+          <Button variant="outline" onClick={requestClose} disabled={save.isPending}>
             취소
           </Button>
           <Button loading={save.isPending} onClick={submit}>
@@ -95,5 +111,15 @@ export function PaymentMethodSheet({ open, onClose, paymentMethod }: PaymentMeth
         />
       </div>
     </ResponsiveSheet>
+
+    <DiscardConfirm
+      open={confirmClose}
+      onKeepWriting={() => setConfirmClose(false)}
+      onDiscard={() => {
+        setConfirmClose(false);
+        onClose();
+      }}
+    />
+    </>
   );
 }

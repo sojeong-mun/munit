@@ -4,11 +4,11 @@ import {
   Button,
   DateTimeField,
   Input,
-  Modal,
   ResponsiveSheet,
   Select,
   Switch,
 } from '@/components/ui';
+import { DiscardConfirm } from '@/components/common/DiscardConfirm';
 import { categoryApi, type TransactionType } from '@/features/category/api';
 import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { recurringApi, type RecurringFrequency, type RecurringRule } from '@/features/recurring/api';
@@ -394,29 +394,14 @@ export function RecordSheet({
         </div>
       </ResponsiveSheet>
 
-      <Modal
+      <DiscardConfirm
         open={confirmClose}
-        onClose={() => setConfirmClose(false)}
-        title="작성을 그만둘까요?"
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setConfirmClose(false)}>
-              계속 쓰기
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setConfirmClose(false);
-                onClose();
-              }}
-            >
-              그만두기
-            </Button>
-          </>
-        }
-      >
-        <p>작성 중인 내용이 사라져요.</p>
-      </Modal>
+        onKeepWriting={() => setConfirmClose(false)}
+        onDiscard={() => {
+          setConfirmClose(false);
+          onClose();
+        }}
+      />
     </>
   );
 }
