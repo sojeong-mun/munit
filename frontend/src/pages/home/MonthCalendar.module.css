@@ -1,0 +1,111 @@
+/* table-layout: fixed 가 없으면 빈 앞칸이 접혀 7열 폭이 어긋난다 */
+.calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* 요일 줄은 위아래 선으로 가둔다 — 달력의 머리라는 걸 선이 알려 준다.
+   테마별 브랜드 틴트를 깔아 테마를 바꾸면 달력의 머리도 함께 바뀐다 */
+.weekday {
+  padding: var(--space-1) 0;
+  font-size: var(--text-body-md);
+  font-weight: var(--weight-semibold);
+  background: var(--surface-tint);
+  color: var(--content);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.calendar td {
+  padding: 3px;
+  vertical-align: top;
+  height: 1px;
+}
+.calendar tbody tr:first-child td {
+  padding-top: 10px;
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 88px;
+  height: 100%;
+  padding: var(--space-1);
+  background: transparent;
+  border: var(--bevel-width) dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--content-muted);
+}
+
+.day[data-empty='false'] {
+  border-style: solid;
+  border-color: var(--border);
+  color: var(--content);
+}
+
+.day[data-today='true'] {
+  border-color: var(--border-strong);
+}
+
+/* 선택은 배경 + 보더 두 가지로 표시한다. 칸을 채우면 우표 사진이 묻힌다 */
+.day[aria-pressed='true'] {
+  background: var(--surface-tint);
+  border-color: var(--interactive);
+}
+
+.day:active {
+  transform: translate(1px, 1px);
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* 선택 표식은 숫자 양옆에 대칭으로 둔다. 한쪽에만 있으면 숫자가 밀려 보인다 */
+.day[aria-pressed='true'] .date::before,
+.day[aria-pressed='true'] .date::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: var(--interactive);
+}
+
+.flag {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  line-height: 0;
+  pointer-events: none;
+}
+.flag svg {
+  display: block;
+  width: 25px;
+  height: auto;
+}
+
+@media (max-width: 620px) {
+  .calendar td {
+    padding: 2px 1px;
+  }
+  .day {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+  .flag {
+    top: -6px;
+    right: -5px;
+  }
+  .flag svg {
+    width: 20px;
+  }
+}

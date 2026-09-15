@@ -1,0 +1,227 @@
+/* 영수증 — 위아래 변만 찢긴 톱니, 좌우는 직선. 모서리는 각진다.
+   clip-path 는 filter 보다 뒤에 적용되므로 한 요소에 같이 걸면 윤곽선이 잘려 사라진다.
+   그래서 종이(.paper)가 잘리고, 바깥 껍데기(.tx)가 4방향 drop-shadow 로 윤곽선을 그린다 */
+.tx {
+  filter: drop-shadow(1px 0 0 var(--border)) drop-shadow(-1px 0 0 var(--border))
+    drop-shadow(0 1px 0 var(--border)) drop-shadow(0 -1px 0 var(--border));
+}
+
+.paper {
+  /* 윗변은 직선(프린터에서 가지런히 나온 쪽), 아랫변만 뜯긴다.
+     감열지를 뜯은 잔 결 — 톱니 40개, 깊이 4px, 간격 모두 고정.
+     골을 산 사이 한가운데가 아니라 한쪽(1/4 지점)으로 몰아 톱니를 기울인다.
+     대칭 V 는 기계로 재단한 지그재그로 보이고, 기울면 한 방향으로 죽 뜯어 낸 결이 된다 */
+  display: block;
+  background: var(--surface-raised);
+  padding-bottom: 4px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    99.38% calc(100% - 4px),
+    97.5% 100%,
+    96.88% calc(100% - 4px),
+    95% 100%,
+    94.38% calc(100% - 4px),
+    92.5% 100%,
+    91.88% calc(100% - 4px),
+    90% 100%,
+    89.38% calc(100% - 4px),
+    87.5% 100%,
+    86.88% calc(100% - 4px),
+    85% 100%,
+    84.38% calc(100% - 4px),
+    82.5% 100%,
+    81.88% calc(100% - 4px),
+    80% 100%,
+    79.38% calc(100% - 4px),
+    77.5% 100%,
+    76.88% calc(100% - 4px),
+    75% 100%,
+    74.38% calc(100% - 4px),
+    72.5% 100%,
+    71.88% calc(100% - 4px),
+    70% 100%,
+    69.38% calc(100% - 4px),
+    67.5% 100%,
+    66.88% calc(100% - 4px),
+    65% 100%,
+    64.38% calc(100% - 4px),
+    62.5% 100%,
+    61.88% calc(100% - 4px),
+    60% 100%,
+    59.38% calc(100% - 4px),
+    57.5% 100%,
+    56.88% calc(100% - 4px),
+    55% 100%,
+    54.38% calc(100% - 4px),
+    52.5% 100%,
+    51.88% calc(100% - 4px),
+    50% 100%,
+    49.38% calc(100% - 4px),
+    47.5% 100%,
+    46.88% calc(100% - 4px),
+    45% 100%,
+    44.38% calc(100% - 4px),
+    42.5% 100%,
+    41.88% calc(100% - 4px),
+    40% 100%,
+    39.38% calc(100% - 4px),
+    37.5% 100%,
+    36.88% calc(100% - 4px),
+    35% 100%,
+    34.38% calc(100% - 4px),
+    32.5% 100%,
+    31.88% calc(100% - 4px),
+    30% 100%,
+    29.38% calc(100% - 4px),
+    27.5% 100%,
+    26.88% calc(100% - 4px),
+    25% 100%,
+    24.38% calc(100% - 4px),
+    22.5% 100%,
+    21.88% calc(100% - 4px),
+    20% 100%,
+    19.38% calc(100% - 4px),
+    17.5% 100%,
+    16.88% calc(100% - 4px),
+    15% 100%,
+    14.38% calc(100% - 4px),
+    12.5% 100%,
+    11.88% calc(100% - 4px),
+    10% 100%,
+    9.38% calc(100% - 4px),
+    7.5% 100%,
+    6.88% calc(100% - 4px),
+    5% 100%,
+    4.38% calc(100% - 4px),
+    2.5% 100%,
+    1.88% calc(100% - 4px),
+    0% 100%
+  );
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3);
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+.summary:hover {
+  background: var(--surface-tint);
+}
+
+/* 바탕을 깔지 않는다 — 인쇄물 위의 회색 패치는 얼룩처럼 보인다.
+   1px 테두리만 남겨 카테고리마다 다른 실루엣 폭에도 왼쪽 정렬선을 잡아 둔다 */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--content);
+}
+.icon svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+}
+/* 좁은 화면의 접힘 줄은 카테고리명뿐이라 여유가 있다. 한 단계 키워 읽기 쉽게 */
+@media (max-width: 760px) {
+  .title {
+    font-size: var(--text-body-md);
+  }
+}
+
+.amount {
+  flex-shrink: 0;
+}
+.caret {
+  display: flex;
+  color: var(--content-muted);
+  flex-shrink: 0;
+}
+
+.detail {
+  padding: 0 var(--space-3) var(--space-1);
+}
+
+/* 절취선. 카드 끝까지 가지 않고 안쪽 여백만큼 물러난다 */
+.detail::before {
+  content: '';
+  display: block;
+  border-top: 1px dashed var(--border-subtle);
+  margin-bottom: var(--space-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-body-sm);
+}
+.fields dt {
+  color: var(--content-muted);
+}
+.fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--border-subtle);
+}
+.id {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--content-muted);
+}
+.act {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.textBtn,
+.danger {
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  background: transparent;
+  border: 0;
+  color: var(--content-link);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 4px;
+}
+.textBtn:hover,
+.danger:hover {
+  text-decoration: underline;
+}
+.danger {
+  color: var(--danger);
+}
+.danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+  text-decoration: none;
+}

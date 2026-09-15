@@ -54,8 +54,8 @@ function toDateInputValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function emptyState(): FormState {
-  const now = new Date();
+function emptyState(initialDate?: Date | null): FormState {
+  const now = initialDate ?? new Date();
   return {
     type: 'EXPENSE',
     amount: 0,
@@ -106,6 +106,8 @@ export interface RecordSheetProps {
   rule?: RecurringRule | null;
   /** 새로 만들 때 반복 규칙 모드로 시작할지 — M1 의 고정 거래 추가가 쓴다 */
   defaultRecurring?: boolean;
+  /** 새 기록의 초기 날짜·시각. R1 일간 기록에서 "이날 기록 추가"를 누르면 그 날짜로 연다 */
+  initialDate?: Date | null;
 }
 
 /**
@@ -117,7 +119,14 @@ export interface RecordSheetProps {
  *
  * <p>사진 첨부(설계서 §4 9)는 넣지 않았다. 사전 서명 URL 발급 API 가 아직 없다.
  */
-export function RecordSheet({ open, onClose, transaction, rule, defaultRecurring }: RecordSheetProps) {
+export function RecordSheet({
+  open,
+  onClose,
+  transaction,
+  rule,
+  defaultRecurring,
+  initialDate,
+}: RecordSheetProps) {
   const editing = transaction != null || rule != null;
   const [form, setForm] = useState<FormState>(emptyState);
   const [recurringMode, setRecurringMode] = useState(false);
@@ -133,13 +142,13 @@ export function RecordSheet({ open, onClose, transaction, rule, defaultRecurring
     if (!open) {
       return;
     }
-    setForm(transaction ? fromTransaction(transaction) : rule ? fromRule(rule) : emptyState());
+    setForm(transaction ? fromTransaction(transaction) : rule ? fromRule(rule) : emptyState(initialDate));
     setRecurringMode(rule != null || (defaultRecurring ?? false));
     setErrors({});
     setSubmitError(null);
     setDirty(false);
     setConfirmClose(false);
-  }, [open, transaction, rule, defaultRecurring]);
+  }, [open, transaction, rule, defaultRecurring, initialDate]);
 
   const categoriesQuery = useQuery({
     queryKey: ['categories', form.type],
