@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Input, ResponsiveSheet } from '@/components/ui';
+import { DiscardConfirm } from '@/components/common/DiscardConfirm';
 import { categoryApi, type Category, type TransactionType } from '@/features/category/api';
 import { ApiError } from '@/lib/apiClient';
 import styles from './ManagePage.module.css';
@@ -17,7 +18,10 @@ interface CategorySheetProps {
 export function CategorySheet({ open, onClose, category, type }: CategorySheetProps) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
   const queryClient = useQueryClient();
+
+  const initialName = category?.name ?? '';
 
   useEffect(() => {
     if (!open) {
@@ -25,6 +29,7 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
     }
     setName(category?.name ?? '');
     setError(null);
+    setConfirmClose(false);
   }, [open, category]);
 
   const save = useMutation({
@@ -49,15 +54,30 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
     save.mutate(trimmed);
   }
 
+  /**
+   * 작성 중인 내용이 있으면 그냥 닫지 않는다. `RecordSheet` 와 같은 정책이다.
+   *
+   * <p>플래그 대신 처음 값과 비교한다 — 입력 필드가 하나뿐이라, 쳤다가 도로 지운 경우까지
+   * "작성 중"으로 보고 물으면 성가시기만 하다.
+   */
+  function requestClose() {
+    if (name !== initialName && !save.isPending) {
+      setConfirmClose(true);
+      return;
+    }
+    onClose();
+  }
+
   return (
+    <>
     <ResponsiveSheet
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
       title={category ? '카테고리 수정' : '카테고리 추가'}
       dismissOnScrim={false}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={save.isPending}>
+          <Button variant="outline" onClick={requestClose} disabled={save.isPending}>
             취소
           </Button>
           <Button loading={save.isPending} onClick={submit}>
@@ -79,5 +99,15 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
         {/* TODO: 아이콘·색 고르기 — 스키마에는 있으나 고르는 방법이 미결이다 (M1 설계서 §11 미결 2) */}
       </div>
     </ResponsiveSheet>
+
+    <DiscardConfirm
+      open={confirmClose}
+      onKeepWriting={() => setConfirmClose(false)}
+      onDiscard={() => {
+        setConfirmClose(false);
+        onClose();
+      }}
+    />
+    </>
   );
 }
