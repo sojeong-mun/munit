@@ -1,0 +1,141 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chipColor {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.token {
+  overflow: hidden;
+  color: var(--content-muted);
+  font-family: var(--font-amount);
+  font-size: var(--text-body-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contrastRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.onSurface,
+.onSurfaceMuted,
+.onFill {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body-sm);
+}
+
+.onSurface {
+  background: var(--surface);
+  color: var(--content);
+}
+
+.onSurfaceMuted {
+  background: var(--surface);
+  color: var(--content-muted);
+}
+
+.onFill {
+  border-color: var(--interactive);
+  background: var(--interactive);
+  color: var(--content-on-fill);
+}
+
+.statusSurface {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-amount);
+  font-size: var(--text-body-xs);
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scaleItem {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spaceBar {
+  height: 12px;
+  background: var(--interactive);
+}
+
+.radiusBox {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 56px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  font-size: var(--text-body-xs);
+}
+
+.shadowBox {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-amount);
+  font-size: var(--text-body-xs);
+}
+
+.display,
+.bodySample,
+.pixelSample,
+.amountSample {
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-size: var(--text-body-xl);
+  line-height: var(--leading-tight);
+}
+
+.bodySample {
+  font-family: var(--font-body);
+}
+
+.pixelSample {
+  font-family: var(--font-display);
+}
+
+.amountSample {
+  font-family: var(--font-amount);
+  font-size: var(--text-body-lg);
+}

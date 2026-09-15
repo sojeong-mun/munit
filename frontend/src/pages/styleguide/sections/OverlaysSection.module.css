@@ -1,0 +1,12 @@
+.body {
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+
+.note {
+  width: 100%;
+  margin: 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-normal);
+}

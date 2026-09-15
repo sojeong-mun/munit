@@ -1,0 +1,6 @@
+.caution {
+  margin: 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-xs);
+  line-height: var(--leading-normal);
+}

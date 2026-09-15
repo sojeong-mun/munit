@@ -1,0 +1,27 @@
+.ruler {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rulerItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rulerBar {
+  width: 24px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-tint);
+}
+
+.rulerLabel {
+  color: var(--content-muted);
+  font-family: var(--font-amount);
+  font-size: var(--text-body-xs);
+}
