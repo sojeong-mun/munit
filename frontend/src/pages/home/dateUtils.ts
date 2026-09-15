@@ -18,6 +18,17 @@ export function parseIsoDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/**
+ * "이날 기록 추가"의 초기 시각 — 날짜는 선택일, 시각은 지금. 자정으로 고정하면
+ * F1 이 열릴 때마다 시각을 다시 고쳐야 해서 번거롭다.
+ */
+export function combineDateWithNow(iso: string): Date {
+  const date = parseIsoDate(iso);
+  const now = new Date();
+  date.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+  return date;
+}
+
 /** "9월 12일 (토)" — 영수증·일간 기록 머리글이 쓰는 표기 */
 export function dayLabel(iso: string): string {
   const d = parseIsoDate(iso);

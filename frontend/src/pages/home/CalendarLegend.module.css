@@ -1,0 +1,33 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) 0;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--bevel-width) solid var(--border-subtle);
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 여백만으로는 항목 구분이 안 된다. 선은 앞 항목 뒤에 붙인다 —
+   뒤 항목 앞에 두면 줄바꿈될 때 새 줄 맨 앞에 선만 남는다 */
+.legend span:not(:last-child)::after {
+  content: '';
+  width: 1px;
+  height: 1em;
+  margin: 0 var(--space-4);
+  background: var(--border-subtle);
+}
+
+.legend svg {
+  display: block;
+  width: 22px;
+  height: auto;
+}

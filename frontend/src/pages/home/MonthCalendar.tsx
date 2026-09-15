@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { SealMark } from '@/components/brand/SealMark';
-import type { ThemeId } from '@/components/brand/mascots';
+import { mascotOf, type ThemeId } from '@/components/brand/mascots';
+import { buildPixelGrid } from '@/components/brand/pixelGrid';
 import type { Transaction } from '@/features/transaction/api';
 import { Stamp } from './Stamp';
+import { computeStampGeometry } from './stampGeometry';
 import { dayAriaLabel, isoDate, monthMatrix, WEEKDAY_LABELS } from './dateUtils';
 import styles from './MonthCalendar.module.css';
 
@@ -36,6 +39,15 @@ export function MonthCalendar({
   onSelect,
 }: MonthCalendarProps) {
   const weeks = monthMatrix(month);
+
+  // 달력 전체가 같은 테마·화면 폭을 쓴다. 우표 틀은 칸마다 같으므로 한 번만 계산해
+  // 최대 42개 칸에 그대로 나눠 준다 (사진 첨부 전까지는 그림도 마스코트로 고정이다)
+  const mascot = mascotOf(theme);
+  const art = useMemo(() => buildPixelGrid(mascot.rows, mascot.tip, false, 'mascot'), [mascot]);
+  const stampGeometry = useMemo(
+    () => computeStampGeometry(art, { narrow, hasPhoto: false, inset: 2 }),
+    [art, narrow],
+  );
 
   return (
     <table className={styles.calendar}>
@@ -79,7 +91,7 @@ export function MonthCalendar({
                     onClick={() => onSelect(iso)}
                   >
                     <span className={styles.date}>{String(date.getDate()).padStart(2, '0')}</span>
-                    <Stamp theme={theme} narrow={narrow} net={income - expense} empty={empty} />
+                    <Stamp geometry={stampGeometry} net={income - expense} empty={empty} />
                     {flagged && (
                       <span className={styles.flag} aria-hidden="true">
                         <SealMark />

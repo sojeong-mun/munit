@@ -1,0 +1,63 @@
+.head {
+  padding-bottom: var(--space-3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.lab {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  color: var(--interactive);
+}
+
+/* DOT 은 화면을 채우지 않는다. 헤드 줄의 빈 폭만 채우는 얇은 띠로 제한한다 */
+.decor {
+  flex: 1;
+  height: 8px;
+  min-width: 24px;
+  margin: 0 var(--space-3);
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--content-muted);
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.totalLabel {
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.totalValue {
+  display: flex;
+  align-items: baseline;
+  font-weight: var(--weight-regular);
+}
