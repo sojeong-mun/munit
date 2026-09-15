@@ -1,0 +1,30 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+}
+
+.cell {
+  display: block;
+  min-height: 88px;
+  background: var(--surface-sunken);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  animation: pulse 1.2s var(--ease-step) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 620px) {
+  .cell {
+    min-height: 60px;
+  }
+}

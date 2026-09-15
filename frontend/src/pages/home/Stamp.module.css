@@ -1,0 +1,58 @@
+.stamp {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 92px;
+}
+
+.stamp > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 기록 없는 날에도 우표 자리를 잡아 둔다 — 자리를 안 잡으면 그 주만 칸이 낮아진다 */
+.stamp[data-empty='true'] {
+  visibility: hidden;
+}
+
+.value {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-amount);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.value[data-type='expense'] {
+  color: var(--data-expense);
+}
+.value[data-type='income'] {
+  color: var(--data-income);
+}
+.value[data-type='neutral'] {
+  color: var(--data-neutral);
+}
+
+/* 넓은 화면 최소 글자 14px (기록 설계서 §8). 우표 액면가만 예외로 두던 이유(달력 칸 폭)는
+   좁은 화면에만 해당한다 — 761px 이상에서는 칸이 넉넉해 14px 을 그대로 쓴다 */
+@media (min-width: 761px) {
+  .value {
+    font-size: 14px;
+  }
+}
+
+/* 좁은 화면에서 7자리 금액은 한 줄에 들어가지 않는다. 잘라 내지 않고 콤마 뒤에서 접는다 */
+@media (max-width: 620px) {
+  .value {
+    letter-spacing: -1px;
+    white-space: normal;
+    word-break: keep-all;
+    line-height: 1.05;
+  }
+}
