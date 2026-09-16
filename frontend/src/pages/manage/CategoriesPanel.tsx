@@ -10,6 +10,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { categoryApi, type Category, type TransactionType } from '@/features/category/api';
+import { CategoryIcon } from '@/features/category/CategoryIcon';
 import { ApiError } from '@/lib/apiClient';
 import { CategorySheet } from './CategorySheet';
 import styles from './ManagePage.module.css';
@@ -83,6 +84,11 @@ export function CategoriesPanel() {
             <ListItem
               key={category.id}
               title={category.name}
+              leading={
+                <span className={styles.icon}>
+                  <CategoryIcon icon={category.icon} type={category.type} />
+                </span>
+              }
               onClick={() => openSheet(category)}
               trailing={
                 <span className={styles.rowActions}>
