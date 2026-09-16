@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Amount } from '@/components/ui';
+import { CategoryIcon } from '@/features/category/CategoryIcon';
 import type { Transaction } from '@/features/transaction/api';
-import { CategoryPixelIcon } from './CategoryPixelIcon';
 import { dateTimeLabel } from './dateUtils';
 import styles from './Receipt.module.css';
 
@@ -47,7 +47,7 @@ export function Receipt({
           onClick={onToggle}
         >
           <span className={styles.icon}>
-            <CategoryPixelIcon icon={transaction.category?.icon} />
+            <CategoryIcon icon={transaction.category?.icon} type={transaction.category?.type ?? transaction.type} />
           </span>
           <b className={styles.title}>{transaction.category?.name ?? '카테고리 없음'}</b>
           <span className={styles.amount}>

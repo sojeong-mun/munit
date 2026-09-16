@@ -72,6 +72,19 @@
   /* 5테마 채널당 ±2 이내라 고정값으로 둔다 */
   --mascot-blush: #F2A598;
 
+  /* 카테고리 아이콘 — 마스코트와 동일하게 브랜드 토큰의 별칭 */
+  --icon-1: var(--brand-1);
+  --icon-1-hl: var(--brand-1-hl);
+  --icon-1-shade: var(--brand-1-shade);
+  --icon-2: var(--brand-2);
+  --icon-2-hl: var(--brand-2-hl);
+  --icon-2-shade: var(--brand-2-shade);
+  --icon-3: var(--brand-3);
+  --icon-3-hl: var(--brand-3-hl);
+  --icon-3-shade: var(--brand-3-shade);
+  --icon-face: var(--raised);
+  --icon-line: var(--line);
+
   /* 타이포 */
   --font-display: 'MonaS10x12', ui-monospace, SFMono-Regular, monospace;
   --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
