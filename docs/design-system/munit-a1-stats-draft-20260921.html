@@ -557,7 +557,7 @@ svg.picks { overflow: visible; }
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 56px;
+  min-height: 68px;
   padding: var(--space-2);
   background: transparent;
   border: 0;
@@ -571,7 +571,7 @@ svg.picks { overflow: visible; }
 .rank__pct small { font-size: var(--text-body-xs); }
 .rank__body { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .rank__name { font-size: var(--text-body-sm); font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank__track { display: block; height: 10px; background: var(--surface-sunken); border: 1px solid var(--border-subtle); }
+.rank__track { display: block; height: 20px; background: var(--surface-sunken); border: 1px solid var(--border-subtle); }
 .rank__fill { display: block; height: 100%; }
 .rank__amount { font-family: var(--font-amount); font-size: var(--text-pixel-sm); color: var(--data-expense); white-space: nowrap; }
 
@@ -634,11 +634,11 @@ svg.picks { overflow: visible; }
       <p class="option__verdict"><b>장점</b> 화면을 꽉 채워 모바일에서 밀도가 좋다. <b>단점</b> 면적 비교는 길이보다 부정확하고, 작은 항목은 타일 안에 이름이 안 들어가 잘린다. 채워진 면 위 글자라 대비를 따로 잡아야 한다(차트 5색은 글자 배경용으로 검증된 값이 아니다).</p>
     </div>
 
-    <div class="card option" data-variant="rank">
-      <div class="option__head"><span class="option__name">E. 비중 순위 막대</span><span class="option__note">신규안 · 레퍼런스 3~5</span></div>
+    <div class="card option recommended" data-variant="rank">
+      <div class="option__head"><span class="option__name">E. 비중 순위 막대</span><span class="option__note">확정 · 레퍼런스 3~5</span></div>
       <div class="chart-slot" data-slot="rank"></div>
       <p class="picked" data-picked="rank"></p>
-      <p class="option__verdict"><b>가져온 것</b> 값을 그래픽으로 키우는 구성 — 비중 %를 픽셀 서체로 크게 앞세우고, 이름·금액·막대를 그 옆에 묶었다. <b>B와 다른 점</b> 길이 비교(막대)는 그대로 두되 첫 시선이 숫자에 가고, 금액을 원단위까지 같이 읽는다. <b>비용</b> 행 높이가 56px로 B(44px)보다 커서 한 화면에 6~7개만 들어간다 — 항목이 많으면 스크롤이 길어진다.</p>
+      <p class="option__verdict"><b>가져온 것</b> 값을 그래픽으로 키우는 구성 — 비중 %를 픽셀 서체로 크게 앞세우고, 이름·금액·막대를 그 옆에 묶었다. <b>B와 다른 점</b> 길이 비교(막대)는 그대로 두되 첫 시선이 숫자에 가고, 금액을 원단위까지 같이 읽는다. <b>비용</b> 행 높이가 68px로 B(44px)보다 커서 한 화면에 5~6개만 들어간다 — 항목이 많으면 스크롤이 길어진다.</p>
     </div>
 
     <div class="card option" data-variant="bubble">
@@ -656,7 +656,7 @@ svg.picks { overflow: visible; }
     <tbody>
       <tr><th>값 비교 정확도</th><td>중(각도)</td><td><b>상(길이)</b></td><td>중(면적)</td><td>하(지름)</td><td><b>상(길이+수치)</b></td></tr>
       <tr><th>긴 분류명</th><td>지시선 엉킴</td><td><b>여유</b></td><td>잘림</td><td>잘림</td><td><b>여유</b>(한 줄 말줄임)</td></tr>
-      <tr><th>항목 10개 이상</th><td>조각 얇아짐</td><td><b>스크롤로 흡수</b></td><td>타일 과소</td><td>겹침</td><td>스크롤 길어짐(행 56px)</td></tr>
+      <tr><th>항목 10개 이상</th><td>조각 얇아짐</td><td><b>스크롤로 흡수</b></td><td>타일 과소</td><td>겹침</td><td>스크롤 길어짐(행 68px)</td></tr>
       <tr><th>키보드·터치(44px)</th><td>조각 표적 불균일</td><td><b>행 전체가 표적</b></td><td>작은 타일 미달</td><td>작은 원 미달</td><td><b>행 전체가 표적</b></td></tr>
       <tr><th>색 대비 1.0 의존</th><td>라벨 필요</td><td><b>라벨이 이미 옆에</b></td><td>면 위 글자 대비 추가 검증</td><td>라벨 필요</td><td><b>수치가 색과 무관</b></td></tr>
     </tbody>
@@ -665,7 +665,7 @@ svg.picks { overflow: visible; }
 </section>
 
 <section class="section" id="decision-2">
-  <h2>결정 2 — 날짜별 추이는 라인인가 막대인가 (§4-14)</h2>
+  <h2>결정 2 (1차) — 라인 · 막대 · 분할 막대 <span class="option__note">— 아래 재시안으로 대체</span></h2>
   <p class="lede">
     같은 데이터(9월 1~30일 일별 지출, 거래 없는 날은 0)를 세 형태로 그렸다. <b>C 는 2차 요청(레퍼런스 1~2)으로 새로 만든 안</b>이며 수입 눈금을 함께 쓴다.
     <code>/api/stats/trend</code>는 빈 눈금을 0으로 채워 내려 준다 — 그 0을 어떻게 보여 줄지가 실제 쟁점이다.
@@ -694,9 +694,53 @@ svg.picks { overflow: visible; }
   </div>
 </section>
 
+<section class="section" id="decision-2b">
+  <h2>결정 2 (재시안) — 날짜별 추이</h2>
+  <p class="lede">
+    앞의 A·B·C 를 접고 <b>세 안을 새로 뽑았다.</b> 같은 데이터(9월 1~30일)를 쓰되 각 안이 답하려는 질문이 다르다 —
+    D 는 "이번 주에 얼마 썼나", E 는 "지난달보다 빨리 쓰고 있나", F 는 "무슨 요일에 새나".
+    셋 다 munit 문법(픽셀 수치·하드 보더·점선 보조선)으로 그렸고, 0 인 날을 어떻게 보이는지가 공통 관건이다.
+  </p>
+
+  <div class="options">
+    <div class="card option" data-variant="weekly">
+      <div class="option__head"><span class="option__name">D. 주 묶음 막대</span><span class="option__note">주 리듬 + 주 합계</span></div>
+      <div class="chart-slot" data-slot="trend-weekly"></div>
+      <p class="option__verdict"><b>답하는 질문</b> "이번 주에 얼마 썼나." 일별 막대를 주 단위로 묶어 사이를 띄우고, 주 합계를 픽셀 수치로 위에 건다. 0 인 날은 빈칸으로 남아 "안 쓴 날"이 바로 읽힌다. <b>비용</b> 주 라벨·합계가 붙어 세로 공간을 더 먹고, 기간 단위가 '일'(시간 눈금 24개)일 때는 묶을 주가 없어 그냥 막대로 떨어진다.</p>
+    </div>
+
+    <div class="card option" data-variant="pace">
+      <div class="option__head"><span class="option__name">E. 누적 지출 곡선</span><span class="option__note">지난 기간과 겹쳐 보기</span></div>
+      <div class="chart-slot" data-slot="trend-pace"></div>
+      <p class="option__verdict"><b>답하는 질문</b> "지난달보다 빨리 쓰고 있나." 누적 지출은 단조증가하는 연속량이라 <b>선이 정당한 유일한 경우</b>다(일별 금액은 이산값이라 선이 거짓말을 한다). 지난 기간 같은 시점 누적을 점선으로 겹쳐 페이스를 비교하고, 오늘 지점에 격차를 픽셀 수치로 건다. <b>비용</b> 하루 얼마 썼는지는 안 보인다. 점선을 그리려면 이전 기간 <code>trend</code> 를 한 번 더 호출해야 한다(요청 +1).</p>
+    </div>
+
+    <div class="card option" data-variant="weekday">
+      <div class="option__head"><span class="option__name">F. 요일 격자</span><span class="option__note">요일 패턴</span></div>
+      <div class="chart-slot" data-slot="trend-weekday"></div>
+      <p class="option__verdict"><b>답하는 질문</b> "무슨 요일에 새나." 세로는 주, 가로는 요일. 칸 안의 사각형 크기가 그날 지출이고 최다일만 테두리로 집는다. 주말 열이 굵게 차오르는 식의 패턴이 바로 보인다. <b>비용</b> R1 의 월간 우표 달력과 <b>형태가 겹친다</b> — 같은 격자를 두 화면이 쓰면 "여기가 어디인지"가 흐려진다. 기간 단위 '일'·'주' 에서는 칸이 1~7개라 격자가 성립하지 않는다.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+  <table class="compare-table">
+    <caption class="visually-hidden">추이 재시안 세 안 비교</caption>
+    <thead><tr><th>기준</th><th>D 주 묶음 막대</th><th>E 누적 곡선</th><th>F 요일 격자</th></tr></thead>
+    <tbody>
+      <tr><th>하루 금액을 읽는가</th><td><b>읽는다</b></td><td>못 읽는다</td><td>대략만</td></tr>
+      <tr><th>0 인 날 구분</th><td><b>빈칸</b></td><td>평평한 구간</td><td><b>빈칸</b></td></tr>
+      <tr><th>기간 단위 일/주에서</th><td>막대로 떨어짐</td><td><b>그대로 성립</b></td><td>격자 무너짐</td></tr>
+      <tr><th>추가 API 호출</th><td>없음</td><td><b>+1</b>(이전 기간 trend)</td><td>없음</td></tr>
+      <tr><th>R1 과의 중복</th><td>없음</td><td>없음</td><td><b>월간 달력과 겹침</b></td></tr>
+      <tr><th>눈금 400개까지</th><td>주 묶음이 흡수</td><td><b>선이라 견딤</b></td><td>격자 과밀</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <section class="section" id="decision-3">
   <h2>결정 3 — 데스크톱 차트 배치 (§5)</h2>
-  <p class="lede">권장안(막대 + 추이 막대)을 실제 화면 골격에 얹었다. 아래 토글로 1열·2열을 바꿔 본다. 모바일(760px 이하)에서는 항상 1열이다.</p>
+  <p class="lede">확정안(E 비중 순위 막대 + 추이는 선택 대기)을 실제 화면 골격에 얹었다. 아래 토글로 1열·2열을 바꿔 본다. 모바일(760px 이하)에서는 항상 1열이다.</p>
   <div class="toolbar">
     <div class="segmented" role="group" aria-label="데스크톱 배치">
       <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
@@ -926,7 +970,7 @@ function trend(slot, shape) {
       `aria-label="9월 일별 지출 추이 ${shape === 'line' ? '라인' : '막대'}"`);
 }
 
-donut('donut'); bars('bar'); tiles('tile'); bubbles('bubble'); bars('screen-bar');
+donut('donut'); bars('bar'); tiles('tile'); bubbles('bubble'); rankRows('screen-bar');
 ['donut', 'bar', 'tile', 'bubble', 'screen-bar'].forEach(bindPicks);
 trend('trend-line', 'line'); trend('trend-bar', 'bar'); trend('screen-trend', 'bar');
 
@@ -1012,6 +1056,132 @@ function trendFlow(slot) {
 rankRows('rank');
 trendFlow('trend-flow');
 bindPicks('rank');
+
+/* 지난달 같은 날짜의 일별 지출 — E안 의 점선(페이스 비교)이 쓴다 */
+const PREV_TREND = [0, 24000, 9800, 0, 0, 31000, 12000, 0, 6500, 44000, 0, 0, 18000, 22000, 0,
+  9100, 0, 37000, 5400, 0, 0, 26000, 14800, 0, 0, 52000, 7300, 0, 11000, 0];
+
+const KO_WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const dayOf = (index) => new Date(2026, 8, index + 1);
+
+/* D. 주 묶음 막대 — 주 사이를 띄우고 주 합계를 위에 건다 */
+function trendWeekly(slot) {
+  const W = 440, H = 190, padX = 12, padTop = 26, padBottom = 26, gap = 10;
+  const weeks = [];
+  TREND.forEach((value, index) => {
+    const date = dayOf(index);
+    // 주 시작은 월요일이다. 첫 주는 그 주의 남은 날만 들어간다
+    if (weeks.length === 0 || date.getDay() === 1) weeks.push({ start: index, values: [] });
+    weeks[weeks.length - 1].values.push(value);
+  });
+  const max = Math.max(...TREND);
+  const plotH = H - padTop - padBottom;
+  const usable = W - padX * 2 - gap * (weeks.length - 1);
+  const slotW = usable / TREND.length;
+  const barW = Math.max(4, slotW - 2);
+
+  let x = padX;
+  const parts = weeks.map((week) => {
+    const weekX = x;
+    const bars = week.values.map((value, i) => {
+      const bx = weekX + i * slotW + (slotW - barW) / 2;
+      if (value === 0) return '';
+      const h = (value / max) * plotH;
+      return `<rect x="${bx}" y="${padTop + plotH - h}" width="${barW}" height="${h}" fill="var(--chart-1)"></rect>`;
+    }).join('');
+    const total = week.values.reduce((sum, value) => sum + value, 0);
+    const weekW = week.values.length * slotW;
+    const label = `<text x="${weekX + weekW / 2}" y="${padTop - 12}" font-size="11" text-anchor="middle"
+        font-family="var(--font-display)" fill="var(--content)">${FMT.format(total)}</text>
+      <text x="${weekX + weekW / 2}" y="${H - padBottom + 14}" font-size="10" text-anchor="middle"
+        fill="var(--content-muted)">${week.start + 1}~${week.start + week.values.length}일</text>`;
+    x += weekW + gap;
+    return bars + label;
+  }).join('');
+
+  const base = `<line x1="${padX}" y1="${padTop + plotH}" x2="${W - padX}" y2="${padTop + plotH}"
+      stroke="var(--border)" stroke-width="1"></line>`;
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`, parts + base, 'aria-label="9월 일별 지출, 주 단위로 묶은 막대"');
+}
+
+/* E. 누적 지출 곡선 — 이번 기간 실선, 지난 기간 같은 시점 점선 */
+function trendPace(slot) {
+  const W = 440, H = 190, padX = 26, padTop = 18, padBottom = 24;
+  const cumulative = (list) => list.reduce((out, value) => [...out, (out[out.length - 1] ?? 0) + value], []);
+  const now = cumulative(TREND);
+  const prev = cumulative(PREV_TREND);
+  const max = Math.max(now[now.length - 1], prev[prev.length - 1]);
+  const plotH = H - padTop - padBottom;
+  const step = (W - padX * 2) / (TREND.length - 1);
+  const x = (index) => padX + index * step;
+  const y = (value) => padTop + plotH - (value / max) * plotH;
+  const path = (list) => list.map((value, index) => `${x(index)},${y(value)}`).join(' ');
+
+  // 21일을 '오늘'로 둔다. 진행 중 기간은 여기서 끊어 비교한다(§7-2 절단과 같은 규칙)
+  const today = 20;
+  const diff = now[today] - prev[today];
+  const marker = `<line x1="${x(today)}" y1="${padTop}" x2="${x(today)}" y2="${padTop + plotH}"
+      stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="2 3"></line>
+    <circle cx="${x(today)}" cy="${y(now[today])}" r="3.5" fill="var(--chart-1)"></circle>
+    <text x="${x(today) - 6}" y="${y(now[today]) - 8}" font-size="11" text-anchor="end"
+      font-family="var(--font-display)" fill="${diff >= 0 ? 'var(--data-expense)' : 'var(--data-income)'}">
+      ${diff >= 0 ? '+' : '-'}${FMT.format(Math.abs(diff))}</text>`;
+
+  const axis = `<line x1="${padX}" y1="${padTop + plotH}" x2="${W - padX}" y2="${padTop + plotH}"
+      stroke="var(--border)" stroke-width="1"></line>
+    <text x="${padX}" y="${padTop - 5}" font-size="10" fill="var(--content-muted)">${FMT.format(max)}원</text>
+    <text x="${padX}" y="${H - 6}" font-size="10" fill="var(--content-muted)">1일</text>
+    <text x="${W - padX}" y="${H - 6}" font-size="10" text-anchor="end" fill="var(--content-muted)">30일</text>`;
+
+  const lines = `<polyline points="${path(prev)}" fill="none" stroke="var(--content-muted)"
+      stroke-width="1.5" stroke-dasharray="4 3"></polyline>
+    <polyline points="${path(now)}" fill="none" stroke="var(--chart-1)" stroke-width="2.5"></polyline>`;
+
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`, axis + marker + lines,
+      'aria-label="이번 달 누적 지출 곡선과 지난달 같은 시점 누적 점선"');
+}
+
+/* F. 요일 격자 — 세로 주, 가로 요일. 칸 안 사각형 크기가 그날 지출이다 */
+function trendWeekday(slot) {
+  const cell = 46, pad = 22, cols = 7;
+  const first = dayOf(0);
+  const offset = (first.getDay() + 6) % 7; // 월요일 시작 격자
+  const rows = Math.ceil((offset + TREND.length) / cols);
+  const W = pad + cols * cell, H = pad + rows * cell + 6;
+  const max = Math.max(...TREND);
+  const peak = TREND.indexOf(max);
+
+  const head = KO_WEEK.slice(1).concat(KO_WEEK[0]).map((label, col) =>
+    `<text x="${pad + col * cell + cell / 2}" y="${pad - 8}" font-size="10" text-anchor="middle"
+      fill="var(--content-muted)">${label}</text>`).join('');
+
+  const cells = TREND.map((value, index) => {
+    const position = offset + index;
+    const cx = pad + (position % cols) * cell + cell / 2;
+    const cy = pad + Math.floor(position / cols) * cell + cell / 2;
+    const size = value === 0 ? 0 : Math.max(8, Math.sqrt(value / max) * (cell - 12));
+    const box = value === 0 ? '' :
+      `<rect x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"
+        fill="var(--chart-1)" ${index === peak ? 'stroke="var(--border-strong)" stroke-width="2"' : ''}></rect>`;
+    const day = `<text x="${cx - cell / 2 + 4}" y="${cy - cell / 2 + 12}" font-size="9"
+        fill="var(--content-muted)">${index + 1}</text>`;
+    return day + box;
+  }).join('');
+
+  const grid = Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: cols }, (_, col) =>
+      `<rect x="${pad + col * cell}" y="${pad + row * cell}" width="${cell}" height="${cell}"
+        fill="none" stroke="var(--border-subtle)" stroke-width="1"></rect>`).join('')).join('');
+
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`, head + grid + cells, 'aria-label="요일별 지출 격자. 사각형이 클수록 그날 지출이 많다"');
+}
+
+trendWeekly('trend-weekly');
+trendPace('trend-pace');
+trendWeekday('trend-weekday');
 
 document.querySelectorAll('[data-theme-pick]').forEach((button) => {
   button.addEventListener('click', () => {
