@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bucketLabel, periodLabel, shiftAnchor } from './statsPeriod';
+import { bucketLabel, isCurrentPeriod, periodLabel, shiftAnchor } from './statsPeriod';
 
 describe('shiftAnchor', () => {
   it('일 단위는 하루씩 옮긴다', () => {
@@ -46,5 +46,26 @@ describe('bucketLabel', () => {
   it('시간 눈금은 시각을, 날짜 눈금은 월/일을 낸다', () => {
     expect(bucketLabel('2026-09-21T13:00:00', 'HOUR')).toBe('13시');
     expect(bucketLabel('2026-09-21T00:00:00', 'DAY')).toBe('9/21');
+  });
+});
+
+describe('isCurrentPeriod', () => {
+  const today = '2026-09-21'; // 월요일
+
+  it('월은 같은 연·월이면 진행 중이다', () => {
+    expect(isCurrentPeriod('2026-09-01', 'MONTH', today)).toBe(true);
+    expect(isCurrentPeriod('2026-08-21', 'MONTH', today)).toBe(false);
+    expect(isCurrentPeriod('2025-09-21', 'MONTH', today)).toBe(false);
+  });
+
+  // 주는 월요일 시작이다. 일요일 9/20 은 지난주, 일요일 9/27 은 이번 주다
+  it('주는 같은 ISO 주이면 진행 중이다', () => {
+    expect(isCurrentPeriod('2026-09-27', 'WEEK', today)).toBe(true);
+    expect(isCurrentPeriod('2026-09-20', 'WEEK', today)).toBe(false);
+  });
+
+  it('일은 같은 날이어야 진행 중이다', () => {
+    expect(isCurrentPeriod('2026-09-21', 'DAY', today)).toBe(true);
+    expect(isCurrentPeriod('2026-09-20', 'DAY', today)).toBe(false);
   });
 });

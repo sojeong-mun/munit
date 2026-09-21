@@ -26,6 +26,23 @@ function startOfIsoWeek(date: Date): Date {
   return start;
 }
 
+/**
+ * 기준일이 속한 기간에 오늘이 들어 있는가 — 진행 중인 기간인가.
+ *
+ * <p>서버는 집계 구간의 끝을 현재 시각으로 자른다(#8). 진행 중인 기간이면 오늘 이후 날짜로 적은
+ * 기록이 집계에서 빠지므로 화면이 그 사실을 알려야 한다(설계서 §10, §11 #7).
+ */
+export function isCurrentPeriod(anchorIso: string, period: StatsPeriod, todayIso: string): boolean {
+  if (period === 'DAY') return anchorIso === todayIso;
+  if (period === 'WEEK') {
+    return (
+      isoDate(startOfIsoWeek(parseIsoDate(anchorIso))) ===
+      isoDate(startOfIsoWeek(parseIsoDate(todayIso)))
+    );
+  }
+  return anchorIso.slice(0, 7) === todayIso.slice(0, 7);
+}
+
 /** 조건 줄에 거는 기간 이름. 주는 시작·끝 날짜를 함께 낸다 — "9월 3주"는 세는 방식이 사람마다 다르다 */
 export function periodLabel(anchorIso: string, period: StatsPeriod): string {
   const date = parseIsoDate(anchorIso);

@@ -297,6 +297,20 @@ describe('StatsPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('칸을 누르면 그 눈금의 기록이 여기 나와요');
   });
 
+  // 서버가 집계 끝을 현재 시각으로 자른다. 진행 중이면 미래 날짜 기록이 빠진다는 걸 알린다(§11 #7)
+  it('진행 중인 기간에만 미래 날짜 기록이 빠진다는 문구를 단다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const notice = /진행 중인 기간이에요/;
+    expect(await screen.findByText(notice)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+
+    await screen.findByText('기록된 지출');
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  });
+
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
     vi.mocked(statsApi.summary).mockRejectedValue(new Error('boom'));
     renderPage();

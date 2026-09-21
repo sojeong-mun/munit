@@ -25,7 +25,7 @@ export function LoginPage() {
   const location = useLocation();
 
   // ProtectedRoute 가 넘긴 원래 목적지로 돌려보낸다
-  const from = (location.state as { from?: string } | null)?.from ?? '/home';
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
 
   const {
     register,

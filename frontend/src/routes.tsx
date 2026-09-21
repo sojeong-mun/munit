@@ -29,18 +29,25 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
-export const router = createBrowserRouter([
+/**
+ * 화면 경로는 설계서를 따른다 — R1 기록 `/`, A1 분석 `/analysis`(2026-09-21 이관).
+ *
+ * <p>옛 경로 `/home`·`/stats` 는 보호 라우트 <b>밖</b>에서 새 경로로 돌린다. 안에 두면 로그아웃 상태의
+ * 옛 북마크가 옛 경로를 `from` 으로 들고 로그인 화면에 가, 로그인 뒤 한 번 더 돌아 들어온다.
+ */
+export const appRoutes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
   ...devRoutes,
+  { path: '/home', element: <Navigate to="/" replace /> },
+  { path: '/stats', element: <Navigate to="/analysis" replace /> },
   {
     element: <ProtectedRoute />,
     children: [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <Navigate to="/home" replace /> },
-          { path: '/home', element: <HomePage /> },
-          { path: '/stats', element: <StatsPage /> },
+          { index: true, element: <HomePage /> },
+          { path: '/analysis', element: <StatsPage /> },
           { path: '/settings', element: <SettingsPage /> },
 
           // M1 기록 관리 — 세 대상이 한 화면의 보기 전환이라 경로도 하나다
@@ -64,5 +71,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  { path: '*', element: <Navigate to="/home" replace /> },
-]);
+  { path: '*', element: <Navigate to="/" replace /> },
+];
+
+export const router = createBrowserRouter(appRoutes);
