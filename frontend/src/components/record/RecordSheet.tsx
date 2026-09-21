@@ -189,9 +189,12 @@ export function RecordSheet({
         : transactionApi.create(input);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['recurringRules'] });
-      queryClient.invalidateQueries({ queryKey: ['stats'] });
+      // 규칙 생성·수정은 recurring_rules 만 바꾼다. 거래는 자정 스케줄러가 만든다
+      if (!recurringMode) {
+        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        queryClient.invalidateQueries({ queryKey: ['stats'] });
+      }
       onClose();
     },
     onError: (error) => {

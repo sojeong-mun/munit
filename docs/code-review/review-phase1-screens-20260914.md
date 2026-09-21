@@ -65,3 +65,15 @@
 - 카테고리/결제수단/고정거래 관리 화면 — 행 클릭 시 편집 시트가 열리고, 삭제 버튼 클릭이 편집 시트를 함께 띄우지 않는지
 - 폭 599px ↔ 600px 경계에서 시트가 열린 채로 리사이즈될 때 입력값이 유지되는지 (`ResponsiveSheet`가 상태 없음을 전제로 함)
 - 반복 규칙 생성/수정 후 `RecurringPanel` 목록·상태 배지가 올바르게 갱신되는지
+
+---
+
+### 반영 결과 (2026-09-21, 브랜치 `fix/recurring-save-invalidation`)
+| 항목 | 처리 | 내용 |
+|---|---|---|
+| 🟢 Suggestion 1 | 반영 | `RecordSheet` 저장 성공 시 반복 규칙 모드면 `['recurringRules']`만 무효화. 거래 모드는 기존대로 `transactions`·`stats`·`recurringRules` |
+
+- 근거(백엔드 대조): `RecurringRuleService.create`·`update`는 `recurring_rules`만 쓴다. 당일 회차를 함께 만드는 코드는 없다(`todayRecorded`·`writeHere` git 전체 이력 0건). 거래 응답은 `recurring`·`recurringRuleId`만 싣고, 통계 `RECURRING` 분해는 `t.is_recurring`만 본다 — 규칙 내용 변경이 거래·통계 응답을 바꾸지 않는다.
+- 테스트: `RecordSheet.test.tsx` 신규 2건. 수정 전 코드에서 규칙 저장 테스트가 실패하는 것을 확인.
+- 검증: `npm run typecheck` 통과, `vitest run` 40파일 413건 통과, `npm run build` 통과.
+- 전제 변경 시 주의: 규칙 생성 시 당일 회차를 기록하도록 백엔드가 바뀌면 이 분기를 생성 응답 기준으로 다시 넓혀야 한다.
