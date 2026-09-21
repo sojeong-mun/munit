@@ -28,8 +28,14 @@ export function TrendPace({ trend, previous, type, expectedTicks }: TrendPacePro
   const line = useMemo(() => {
     const recorded = toCells(trend, type, expectedTicks).filter((cell) => !cell.future);
     const now = cumulative(recorded.map((cell) => cell.value));
+    // 지난 기간이 더 길면(9월 30일 vs 8월 31일) 넘는 눈금을 자른다. 그대로 두면 점선이 가로축
+    // 끝을 넘어 그려지고, 그려지지도 않는 날의 누적이 세로축 최대값을 정한다
     const before = previous
-      ? cumulative(toCells(previous, type, expectedTicks).map((cell) => cell.value))
+      ? cumulative(
+          toCells(previous, type, expectedTicks)
+            .slice(0, expectedTicks)
+            .map((cell) => cell.value),
+        )
       : [];
     const max = Math.max(now[now.length - 1] ?? 0, before[before.length - 1] ?? 0, 1);
     const plotH = CHART.height - CHART.padTop - CHART.padBottom;

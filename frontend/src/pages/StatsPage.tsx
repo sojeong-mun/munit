@@ -131,6 +131,18 @@ export function StatsPage() {
 
   const items = breakdownQuery.data?.items ?? [];
 
+  // A1 유형에는 '전체'가 없다. 다른 유형의 분류 칩을 보여 주거나 들고 있으면
+  // type=INCOME&categoryId=식비 처럼 성립하지 않는 조건이 돼 모든 집계가 0 이 된다
+  const allCategories = categoriesQuery.data ?? [];
+  const visibleCategories = allCategories.filter((category) => category.type === type);
+
+  function changeType(next: TransactionType) {
+    setType(next);
+    setCategoryIds((ids) =>
+      ids.filter((id) => allCategories.some((category) => category.id === id && category.type === next)),
+    );
+  }
+
   /**
    * 로딩·에러·빈 상태는 막대 카드 하나가 맡는다. 타일 카드는 그릴 항목이 있을 때만 서므로
    * 같은 안내가 나란히 두 번 뜨지 않는다
@@ -158,10 +170,10 @@ export function StatsPage() {
         onPeriodChange={setPeriod}
         onShift={(delta) => setAnchorIso((iso) => shiftAnchor(iso, period, delta))}
         type={type}
-        onTypeChange={setType}
+        onTypeChange={changeType}
         view={view}
         onViewChange={setView}
-        categories={categoriesQuery.data ?? []}
+        categories={visibleCategories}
         selectedCategoryIds={categoryIds}
         onToggleCategory={(id) => setCategoryIds((ids) => toggleId(ids, id))}
         paymentMethods={paymentMethodsQuery.data ?? []}
@@ -186,7 +198,11 @@ export function StatsPage() {
               onCustomFromChange={setCustomFrom}
               onCustomToChange={setCustomTo}
               customBasis={customBasisQuery.data}
-              customBasisPending={customBasisQuery.isFetching}
+              customBasisPending={customBasisQuery.isLoading}
+              compareError={compareQuery.isError}
+              onRetryCompare={() => compareQuery.refetch()}
+              customBasisError={customBasisQuery.isError}
+              onRetryCustomBasis={() => customBasisQuery.refetch()}
             />
           )}
         </Card>

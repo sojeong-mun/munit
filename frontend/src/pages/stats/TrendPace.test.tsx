@@ -34,6 +34,20 @@ describe('TrendPace — 누적 지출 곡선', () => {
     expect(screen.getByText(/\+67,500/)).toBeInTheDocument();
   });
 
+  // 9월(30일) 화면에서 8월(31일)을 겹치면 31번째 점이 가로축 끝을 넘었다
+  it('지난 기간이 더 길면 이번 기간 눈금 수에 맞춰 자른다', () => {
+    const { container } = renderPace({
+      trend: trendOf([12000, 0, 38000]),
+      expectedTicks: 3,
+      previous: trendOf([10000, 10000, 10000, 90000]),
+    });
+
+    const before = container.querySelectorAll('polyline')[0];
+    expect(before.getAttribute('points')!.trim().split(' ')).toHaveLength(3);
+    // 잘린 넷째 날(90,000)이 세로축 최대값을 정하지 않는다. 최대값은 이번 기간 누적(50,000)이다
+    expect(screen.getByText('50,000원', { selector: 'text' })).toBeInTheDocument();
+  });
+
   it('지난 기간이 없으면 실선만 그린다', () => {
     const { container } = renderPace();
 

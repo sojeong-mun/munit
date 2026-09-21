@@ -1,4 +1,4 @@
-import { Amount, Badge, Input, SegmentedControl } from '@/components/ui';
+import { Amount, Badge, ErrorRetry, Input, SegmentedControl } from '@/components/ui';
 import type { StatsCompare, StatsSummary } from '@/features/stats/api';
 import { formatWon } from '../home/dateUtils';
 import styles from './SummaryView.module.css';
@@ -24,6 +24,14 @@ export interface SummaryViewProps {
   /** 직접 지정 기간의 집계. 아직 못 받았으면 없다 */
   customBasis?: StatsSummary;
   customBasisPending?: boolean;
+  /**
+   * 비교 조회 실패. 따로 받지 않으면 배지가 조용히 사라져 "변화 없음"으로 읽히고,
+   * 직접 지정은 날짜를 다 고른 뒤에도 "기간을 고르라"는 안내가 뜬다
+   */
+  compareError?: boolean;
+  onRetryCompare?: () => void;
+  customBasisError?: boolean;
+  onRetryCustomBasis?: () => void;
 }
 
 function changeRate(current: number, basis: number): number | null {
@@ -59,6 +67,10 @@ export function SummaryView({
   onCustomToChange,
   customBasis,
   customBasisPending,
+  compareError,
+  onRetryCompare,
+  customBasisError,
+  onRetryCustomBasis,
 }: SummaryViewProps) {
   const customRate = customBasis ? changeRate(summary.expense, customBasis.expense) : null;
   const customDiff = customBasis ? summary.expense - customBasis.expense : 0;
@@ -106,6 +118,10 @@ export function SummaryView({
         <p className={styles.count}>기간 내 기록 {summary.count}건</p>
       </div>
 
+      {basisMode === 'previous' && compareError && onRetryCompare && (
+        <ErrorRetry message="비교 기준을 불러오지 못했어요" onRetry={onRetryCompare} />
+      )}
+
       <hr className={styles.split} />
 
       <div className={styles.basis}>
@@ -137,24 +153,30 @@ export function SummaryView({
         )}
       </div>
 
-      {basisMode === 'custom' && (
-        <p className={styles.basisResult}>
-          {customBasisPending ? (
-            <span className={styles.hint}>비교 기간을 불러오는 중</span>
-          ) : !customBasis ? (
-            <span className={styles.hint}>비교할 기간을 고르면 지출 차이를 계산해요</span>
-          ) : (
-            <>
-              <span className={styles.hint}>그 기간 지출</span>
-              <Amount value={customBasis.expense} type="expense" size="sm" />
-              <span className={styles.hint}>
-                이번 기간이 {formatWon(Math.abs(customDiff))}원 {customDiff >= 0 ? '더' : '덜'} 썼어요
-              </span>
-              {customRate === null && <span className={styles.hint}>기준 기간 지출이 0 이라 증감률은 없어요</span>}
-            </>
-          )}
-        </p>
-      )}
+      {basisMode === 'custom' &&
+        (customBasisError && onRetryCustomBasis ? (
+          <ErrorRetry message="비교 기간을 불러오지 못했어요" onRetry={onRetryCustomBasis} />
+        ) : (
+          <p className={styles.basisResult}>
+            {customBasisPending ? (
+              <span className={styles.hint}>비교 기간을 불러오는 중</span>
+            ) : !customBasis ? (
+              <span className={styles.hint}>비교할 기간을 고르면 지출 차이를 계산해요</span>
+            ) : (
+              <>
+                <span className={styles.hint}>그 기간 지출</span>
+                <Amount value={customBasis.expense} type="expense" size="sm" />
+                <span className={styles.hint}>
+                  이번 기간이 {formatWon(Math.abs(customDiff))}원 {customDiff >= 0 ? '더' : '덜'}{' '}
+                  썼어요
+                </span>
+                {customRate === null && (
+                  <span className={styles.hint}>기준 기간 지출이 0 이라 증감률은 없어요</span>
+                )}
+              </>
+            )}
+          </p>
+        ))}
     </div>
   );
 }
