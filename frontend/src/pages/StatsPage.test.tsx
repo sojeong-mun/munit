@@ -1,0 +1,185 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { statsApi } from '@/features/stats/api';
+import { StatsPage } from './StatsPage';
+
+vi.mock('@/features/category/api', () => ({ categoryApi: { list: vi.fn(async () => []) } }));
+vi.mock('@/features/paymentMethod/api', () => ({ paymentMethodApi: { list: vi.fn(async () => []) } }));
+vi.mock('@/features/stats/api', () => ({
+  statsApi: { summary: vi.fn(), compare: vi.fn(), breakdown: vi.fn(), trend: vi.fn() },
+}));
+
+const SUMMARY = {
+  period: 'MONTH' as const,
+  from: '2026-09-01T00:00:00Z',
+  to: '2026-09-21T09:00:00Z',
+  expense: 1355000,
+  income: 2400000,
+  net: 1045000,
+  count: 81,
+};
+
+const COMPARE = {
+  period: 'MONTH' as const,
+  label: '지난달 같은 기간 대비',
+  truncated: true,
+  current: { startDate: '2026-09-01', endDateExclusive: '2026-10-01', from: '', to: '', expense: 1355000, income: 2400000 },
+  basis: { startDate: '2026-08-01', endDateExclusive: '2026-09-01', from: '', to: '', expense: 1205000, income: 2400000 },
+  expenseChangeRate: 0.124,
+  incomeChangeRate: 0,
+};
+
+const BREAKDOWN = {
+  groupBy: 'CATEGORY' as const,
+  type: 'EXPENSE' as const,
+  from: '2026-09-01T00:00:00Z',
+  to: '2026-09-21T09:00:00Z',
+  total: 1355000,
+  items: [
+    { id: 1, key: 'CATEGORY:1', label: '주거·통신', deleted: false, amount: 550000, count: 4, ratio: 0.406 },
+    { id: 2, key: 'CATEGORY:2', label: '식비', deleted: false, amount: 412000, count: 37, ratio: 0.304 },
+  ],
+};
+
+const TREND = {
+  bucket: 'DAY' as const,
+  from: '2026-09-01T00:00:00Z',
+  to: '2026-09-03T00:00:00Z',
+  points: [
+    { bucketStart: '2026-09-01T00:00:00', expense: 12000, income: 0 },
+    { bucketStart: '2026-09-02T00:00:00', expense: 0, income: 0 },
+  ],
+};
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <StatsPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('StatsPage', () => {
+  beforeEach(() => {
+    // 호출 횟수를 세는 테스트가 있어 매번 비운다. 구현은 남는다
+    vi.clearAllMocks();
+    vi.mocked(statsApi.summary).mockResolvedValue(SUMMARY);
+    vi.mocked(statsApi.compare).mockResolvedValue(COMPARE);
+    vi.mocked(statsApi.breakdown).mockResolvedValue(BREAKDOWN);
+    vi.mocked(statsApi.trend).mockResolvedValue(TREND);
+  });
+
+  it('요약 보기가 지출·수입과 기간 대비 배지, 보조 문구를 낸다', async () => {
+    renderPage();
+
+    expect(await screen.findByText('기록된 지출')).toBeInTheDocument();
+    expect(screen.getByText('12.4%')).toBeInTheDocument();
+    expect(screen.getAllByText('지난달 같은 기간 대비')).toHaveLength(2);
+  });
+
+  // 기준 기간 합계가 0 이면 서버가 증감률 키를 빼고 보낸다. 그때 배지를 그리지 않는 건 화면 몫이다
+  it('증감률이 없으면 배지를 렌더하지 않는다', async () => {
+    vi.mocked(statsApi.compare).mockResolvedValue({
+      ...COMPARE,
+      expenseChangeRate: undefined,
+      incomeChangeRate: undefined,
+    });
+    renderPage();
+
+    expect(await screen.findByText('기록된 지출')).toBeInTheDocument();
+    expect(screen.queryByText('12.4%')).not.toBeInTheDocument();
+  });
+
+  it('항목 분석으로 바꾸면 분류 막대가 나오고 첫 항목이 선택돼 있다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+
+    expect(await screen.findByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('전체의 40.6% · 4건')).toBeInTheDocument();
+  });
+
+  it('막대를 고르면 수치 카드만 바뀐다 — 화면은 그대로다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+    await user.click(await screen.findByRole('button', { name: /식비/ }));
+
+    expect(screen.getByText('전체의 30.4% · 37건')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('표현을 타일로 바꿔도 고른 항목이 유지된다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+    await user.click(await screen.findByRole('button', { name: /식비/ }));
+    await user.click(screen.getByRole('button', { name: '타일' }));
+
+    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('전체의 30.4% · 37건')).toBeInTheDocument();
+  });
+
+  it('분류 축을 바꾸면 그 축으로 다시 조회한다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+    await user.click(screen.getByRole('button', { name: '결제수단' }));
+
+    await waitFor(() =>
+      expect(statsApi.breakdown).toHaveBeenCalledWith(expect.anything(), 'PAYMENT_METHOD'),
+    );
+  });
+
+  it('기간 이동과 기간 단위가 같은 조건으로 네 집계에 실린다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+    await user.click(screen.getByRole('button', { name: '주' }));
+
+    await waitFor(() =>
+      expect(statsApi.summary).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'WEEK' })),
+    );
+    expect(statsApi.trend).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'WEEK' }));
+  });
+
+  // 점선은 compare 로 못 그린다 — 합계만 주고 눈금이 없다
+  it('누적 곡선의 점선을 위해 이전 기간 추이도 함께 불러온다', async () => {
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+    await waitFor(() => expect(statsApi.trend).toHaveBeenCalledTimes(2));
+
+    const dates = vi.mocked(statsApi.trend).mock.calls.map(([query]) => query.date);
+    expect(new Set(dates).size).toBe(2);
+  });
+
+  it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
+    vi.mocked(statsApi.summary).mockRejectedValue(new Error('boom'));
+    renderPage();
+
+    expect(await screen.findByText('요약을 불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.getByText('날짜별 추이')).toBeInTheDocument();
+  });
+
+  it('항목 분석에 결과가 없으면 빈 상태를 낸다', async () => {
+    vi.mocked(statsApi.breakdown).mockResolvedValue({ ...BREAKDOWN, total: 0, items: [] });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+
+    expect(await screen.findByText('이 조건에 맞는 기록이 없어요')).toBeInTheDocument();
+  });
+});

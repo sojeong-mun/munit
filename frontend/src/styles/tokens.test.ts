@@ -160,6 +160,15 @@ describe('tokens.css — 차트 색은 5테마 전 배경에서 읽힌다', () =
     const values = chartTokens.map((token) => tokens[token]);
     expect(new Set(values).size).toBe(values.length);
   });
+
+  // 분류 타일(A1 §4-12)은 차트 색을 면으로 깔고 그 위에 --content-on-fill 글자를 얹는다.
+  // 면 위 글자라 색을 바꾸면 이 보장이 깨진다 — 타일 구현이 이 테스트에 기대고 있다
+  it.each(chartTokens)('%s 면 위에서 --content-on-fill 글자가 읽힌다', (token) => {
+    for (const [theme, vars] of Object.entries(palette)) {
+      const ratio = contrastRatio(tokens[token], vars['--base']);
+      expect(ratio, `${token} 위 ${theme}/base 글자`).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
 });
 
 describe('tokens.css — 상태 색', () => {

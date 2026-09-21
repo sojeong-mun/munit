@@ -1,0 +1,194 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.layerLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.layerHint {
+  font-size: var(--text-body-xs);
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.axisText {
+  font-size: 10px;
+  fill: var(--content-muted);
+}
+
+/* 지난 기간은 점선이다 — 색만 달리하면 두 선이 같은 무게로 읽혀 어느 쪽이 지금인지 흐려진다 */
+.before {
+  fill: none;
+  stroke: var(--content-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.now {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 2.5;
+}
+
+.head {
+  fill: var(--chart-1);
+}
+
+.diffUp,
+.diffDown {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.diffUp {
+  fill: var(--data-expense);
+}
+
+.diffDown {
+  fill: var(--data-income);
+}
+
+.divider {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: var(--space-2) 0;
+}
+
+/* 칸이 손가락보다 좁아지면(320px 에서 30칸이면 5px) 줄 안에서만 가로로 흘린다.
+   페이지는 밀리지 않고, 눈금과 칸이 같은 상자 안이라 어긋나지도 않는다 */
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: 2px;
+  min-width: max-content;
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 12px;
+}
+
+.slot[data-week-gap] {
+  margin-left: 10px;
+}
+
+.cell {
+  flex: 1 1 auto;
+  min-width: 12px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+}
+
+.cell[data-level='1'] { background: color-mix(in srgb, var(--chart-1) 22%, var(--surface)); }
+.cell[data-level='2'] { background: color-mix(in srgb, var(--chart-1) 42%, var(--surface)); }
+.cell[data-level='3'] { background: color-mix(in srgb, var(--chart-1) 62%, var(--surface)); }
+.cell[data-level='4'] { background: color-mix(in srgb, var(--chart-1) 81%, var(--surface)); }
+.cell[data-level='5'] { background: var(--chart-1); }
+
+/* 주말은 빈 칸일 때도 자리를 알 수 있게 바닥을 한 톤 내린다 */
+.cell[data-weekend][data-level='0'] {
+  background: var(--surface-tint);
+}
+
+/* 아직 오지 않은 눈금은 "0원 쓴 날"이 아니다 */
+.cell[data-future] {
+  background: transparent;
+  border-style: dashed;
+}
+
+.cell[data-peak] {
+  box-shadow: inset 0 0 0 2px var(--border-strong);
+}
+
+.detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  min-height: 40px;
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  font-size: var(--text-body-sm);
+}
+
+.detailLabel {
+  font-weight: var(--weight-semibold);
+}
+
+.detailValue {
+  font-family: var(--font-amount);
+  font-weight: var(--weight-regular);
+}
+
+.detailValue[data-type='expense'] { color: var(--data-expense); }
+.detailValue[data-type='income'] { color: var(--data-income); }
+
+.hint {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.legendItem i {
+  width: 16px;
+  height: 10px;
+  display: inline-block;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+}
+
+.legendItem i[data-level='1'] { background: color-mix(in srgb, var(--chart-1) 22%, var(--surface)); }
+.legendItem i[data-level='2'] { background: color-mix(in srgb, var(--chart-1) 42%, var(--surface)); }
+.legendItem i[data-level='3'] { background: color-mix(in srgb, var(--chart-1) 62%, var(--surface)); }
+.legendItem i[data-level='4'] { background: color-mix(in srgb, var(--chart-1) 81%, var(--surface)); }
+.legendItem i[data-level='5'] { background: var(--chart-1); }
+.legendItem i[data-future] { background: transparent; border-style: dashed; }
+
+.empty {
+  padding: var(--space-4) 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+}

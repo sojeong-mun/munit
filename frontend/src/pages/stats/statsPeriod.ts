@@ -1,0 +1,42 @@
+import type { StatsPeriod } from '@/features/stats/api';
+import { isoDate, parseIsoDate, WEEKDAY_LABELS } from '../home/dateUtils';
+
+/** 기간 단위별 기준일 이동. 주는 ISO 기준(월요일 시작)이라 서버 `StatsPeriod` 와 같은 경계를 쓴다 */
+export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: number): string {
+  const date = parseIsoDate(anchorIso);
+  if (period === 'DAY') date.setDate(date.getDate() + delta);
+  else if (period === 'WEEK') date.setDate(date.getDate() + delta * 7);
+  else date.setMonth(date.getMonth() + delta, 1);
+  return isoDate(date);
+}
+
+function startOfIsoWeek(date: Date): Date {
+  const start = new Date(date);
+  // getDay() 는 일요일이 0 이다. 월요일 시작으로 바꾸려면 일요일을 7 로 본다
+  const weekday = start.getDay() === 0 ? 7 : start.getDay();
+  start.setDate(start.getDate() - (weekday - 1));
+  return start;
+}
+
+/** 조건 줄에 거는 기간 이름. 주는 시작·끝 날짜를 함께 낸다 — "9월 3주"는 세는 방식이 사람마다 다르다 */
+export function periodLabel(anchorIso: string, period: StatsPeriod): string {
+  const date = parseIsoDate(anchorIso);
+  if (period === 'DAY') {
+    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAY_LABELS[date.getDay()]})`;
+  }
+  if (period === 'WEEK') {
+    const start = startOfIsoWeek(date);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    return `${start.getMonth() + 1}월 ${start.getDate()}일 ~ ${end.getMonth() + 1}월 ${end.getDate()}일`;
+  }
+  return `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+}
+
+/** 추이 눈금 라벨. 시간 단위(하루 보기)는 시각을, 일 단위는 날짜를 쓴다 */
+export function bucketLabel(bucketStart: string, bucket: 'HOUR' | 'DAY'): string {
+  const [datePart, timePart = '00:00'] = bucketStart.split('T');
+  const [, month, day] = datePart.split('-');
+  if (bucket === 'HOUR') return `${Number(timePart.slice(0, 2))}시`;
+  return `${Number(month)}/${Number(day)}`;
+}
