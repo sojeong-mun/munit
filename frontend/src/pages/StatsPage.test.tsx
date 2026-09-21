@@ -182,16 +182,38 @@ describe('StatsPage', () => {
     expect(screen.getByText(/지금까지/)).toBeInTheDocument();
   });
 
-  it('항목 분석 보기에서도 두 층이 모두 남는다', async () => {
+  // 항목 분석의 추이는 고른 분류와 연결되지 않아 같은 그림만 되풀이된다(§3, 2026-09-21 변경)
+  it('항목 분석 보기에는 추이를 두지 않는다', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
 
-    expect(await screen.findByText('누적 지출')).toBeInTheDocument();
+    expect(await screen.findByText('비중 타일')).toBeInTheDocument();
     expect(screen.getByText('선택 항목')).toBeInTheDocument();
-    expect(screen.getByText('비중 타일')).toBeInTheDocument();
-    expect(screen.getByText('날짜별 추이')).toBeInTheDocument();
+    expect(screen.queryByText('누적 지출')).not.toBeInTheDocument();
+    expect(screen.queryByText('날짜별 추이')).not.toBeInTheDocument();
+  });
+
+  it('직접 지정 기간을 고르면 그 기간 지출로 비교한다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(statsApi.summary).mockImplementation(async (query) =>
+      query.from ? { ...SUMMARY, expense: 1000000 } : SUMMARY,
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '직접 지정' }));
+    await user.type(screen.getByLabelText('비교 시작'), '2026-07-01');
+    await user.type(screen.getByLabelText('비교 끝'), '2026-07-31');
+
+    await waitFor(() =>
+      expect(statsApi.summary).toHaveBeenCalledWith(
+        expect.objectContaining({ from: expect.any(String), to: expect.any(String) }),
+      ),
+    );
+    expect(await screen.findByText('2026-07-01 ~ 2026-07-31 대비')).toBeInTheDocument();
+    // 이번 기간 1,355,000 − 기준 1,000,000
+    expect(screen.getByText(/355,000원.*더 썼어요/)).toBeInTheDocument();
   });
 
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {

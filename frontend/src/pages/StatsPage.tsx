@@ -10,10 +10,10 @@ import { formatWon, isoDate } from './home/dateUtils';
 import { BreakdownBars } from './stats/BreakdownBars';
 import { BreakdownTiles } from './stats/BreakdownTiles';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
-import { SummaryView } from './stats/SummaryView';
+import { SummaryView, type BasisMode } from './stats/SummaryView';
 import { TrendPace } from './stats/TrendPace';
 import { TrendStrip } from './stats/TrendStrip';
-import { shiftAnchor } from './stats/statsPeriod';
+import { shiftAnchor, toInstantRange } from './stats/statsPeriod';
 import { tickCount } from './stats/trendScale';
 import styles from './StatsPage.module.css';
 
@@ -44,8 +44,12 @@ function toggleId(ids: number[], id: number): number[] {
  * <p>선택 항목 수치는 <b>타일 카드 아래</b>에 둔다. 막대 카드가 항목 수만큼 길어지는 쪽이라
  * 수치까지 그쪽에 붙이면 두 칸의 세로 길이가 크게 벌어진다.
  *
- * <p>추이 두 층은 두 보기 공통으로 화면 아래에 깔린다(설계서 §3 ⑤) — 누적 곡선이 위,
- * 농도 스트립이 그 아래다.
+ * <p>추이 두 층(누적 곡선·농도 스트립)은 <b>요약 보기 전용</b>이다. 항목 분석에서는 고른
+ * 분류와 연결되지 않아 조건 줄 기준의 같은 그림만 되풀이된다 — 설계서 §3 의 "두 보기 공통"을
+ * 2026-09-21 에 바꿨다.
+ *
+ * <p>비교 기준(§4-6)은 요약 카드가 맡는다. 직전 기간은 `/api/stats/compare` 가, 직접 지정한
+ * 기간은 같은 조건으로 부른 `summary` 가 기준값을 준다.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -56,6 +60,9 @@ export function StatsPage() {
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [basisMode, setBasisMode] = useState<BasisMode>('previous');
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
 
   const query: StatsQuery = useMemo(
     () => ({
@@ -75,12 +82,33 @@ export function StatsPage() {
   const paymentMethodsQuery = useQuery({ queryKey: ['paymentMethods'], queryFn: paymentMethodApi.list });
   const summaryQuery = useQuery({ queryKey: [...key, 'summary'], queryFn: () => statsApi.summary(query) });
   const compareQuery = useQuery({ queryKey: [...key, 'compare'], queryFn: () => statsApi.compare(query) });
-  const trendQuery = useQuery({ queryKey: [...key, 'trend'], queryFn: () => statsApi.trend(query) });
+  const trendQuery = useQuery({
+    queryKey: [...key, 'trend'],
+    queryFn: () => statsApi.trend(query),
+    enabled: view === 'summary',
+  });
   // 누적 곡선의 점선(지난 기간 같은 시점)은 compare 로 못 그린다 — 합계만 주고 눈금이 없다
   const previousQuery = useQuery({
     queryKey: [...key, 'trend', 'previous'],
     queryFn: () => statsApi.trend({ ...query, date: shiftAnchor(anchorIso, period, -1) }),
+    enabled: view === 'summary',
   });
+  // 직접 지정 비교는 같은 조건(유형·필터)에 기간만 바꿔 다시 센다.
+  // compare API 는 직전 기간만 계산하므로(파라미터 없음) 이 경로는 summary 를 쓴다
+  const customRange = customFrom && customTo ? toInstantRange(customFrom, customTo) : null;
+  const customBasisQuery = useQuery({
+    queryKey: ['stats', 'basis', customRange?.from, customRange?.to, type, categoryIds, paymentMethodIds],
+    queryFn: () =>
+      statsApi.summary({
+        from: customRange!.from,
+        to: customRange!.to,
+        type,
+        categoryId: categoryIds.length ? categoryIds : undefined,
+        paymentMethodId: paymentMethodIds.length ? paymentMethodIds : undefined,
+      }),
+    enabled: view === 'summary' && basisMode === 'custom' && customRange !== null,
+  });
+
   const breakdownQuery = useQuery({
     queryKey: [...key, 'breakdown', group],
     queryFn: () => statsApi.breakdown(query, group),
@@ -148,7 +176,18 @@ export function StatsPage() {
           ) : summaryQuery.isError ? (
             <ErrorRetry message="요약을 불러오지 못했어요" onRetry={() => summaryQuery.refetch()} />
           ) : (
-            <SummaryView summary={summaryQuery.data} compare={compareQuery.data} />
+            <SummaryView
+              summary={summaryQuery.data}
+              compare={compareQuery.data}
+              basisMode={basisMode}
+              onBasisModeChange={setBasisMode}
+              customFrom={customFrom}
+              customTo={customTo}
+              onCustomFromChange={setCustomFrom}
+              onCustomToChange={setCustomTo}
+              customBasis={customBasisQuery.data}
+              customBasisPending={customBasisQuery.isFetching}
+            />
           )}
         </Card>
       ) : (
@@ -205,23 +244,29 @@ export function StatsPage() {
         </div>
       )}
 
-      <Card>{paceBlock}</Card>
+      {/* 추이 두 층은 요약 보기 전용이다 — 항목 분석에서는 고른 분류와 연결되지 않아
+          조건 줄 기준의 같은 그림만 되풀이된다(설계서 §3, 2026-09-21 변경) */}
+      {view === 'summary' && (
+        <>
+          <Card>{paceBlock}</Card>
 
-      <Card>
-        <p className={styles.sectionLabel}>날짜별 추이</p>
-        {trendQuery.isPending ? (
-          <Skeleton lines={3} label="추이를 불러오는 중" />
-        ) : trendQuery.isError ? (
-          <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
-        ) : (
-          <TrendStrip
-            trend={trendQuery.data}
-            type={type}
-            period={period}
-            expectedTicks={tickCount(period, anchorIso)}
-          />
-        )}
-      </Card>
+          <Card>
+            <p className={styles.sectionLabel}>날짜별 추이</p>
+            {trendQuery.isPending ? (
+              <Skeleton lines={3} label="추이를 불러오는 중" />
+            ) : trendQuery.isError ? (
+              <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
+            ) : (
+              <TrendStrip
+                trend={trendQuery.data}
+                type={type}
+                period={period}
+                expectedTicks={tickCount(period, anchorIso)}
+              />
+            )}
+          </Card>
+        </>
+      )}
 
       {/* 조건 전달은 R1 주간 보기가 아직 없어 붙이지 못한다 — 지금은 화면 이동만 한다 */}
       <Link className={styles.related} to="/home">

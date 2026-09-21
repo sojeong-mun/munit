@@ -1,3 +1,9 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .grid {
   display: grid;
   gap: var(--space-4);
@@ -32,4 +38,32 @@
   grid-column: 1 / -1;
   font-size: var(--text-body-xs);
   color: var(--content-muted);
+}
+
+.split {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 0;
+}
+
+/* 비교 기준과 그 결과는 배지 바로 아래 붙인다 — 멀어지면 "무엇 대비인지"를 두 번 읽어야 한다 */
+.basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.basisResult {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
 }

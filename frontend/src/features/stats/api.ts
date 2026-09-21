@@ -10,6 +10,9 @@ export interface StatsQuery {
   period?: StatsPeriod;
   /** 기간의 기준일(YYYY-MM-DD). 없으면 서버가 오늘로 본다 */
   date?: string;
+  /** 반개구간 [from, to). period·date 대신 쓴다 — 사용자가 직접 고른 비교 기간이 이걸 쓴다 */
+  from?: string;
+  to?: string;
   type?: TransactionType;
   categoryId?: number[];
   paymentMethodId?: number[];
@@ -84,8 +87,14 @@ export interface StatsTrend {
 
 function toSearch(query: StatsQuery, extra: Record<string, string> = {}): string {
   const params = new URLSearchParams();
-  if (query.period) params.set('period', query.period);
-  if (query.date) params.set('date', query.date);
+  // from/to 를 주면 서버가 period·date 를 무시하므로 함께 싣지 않는다
+  if (query.from || query.to) {
+    if (query.from) params.set('from', query.from);
+    if (query.to) params.set('to', query.to);
+  } else {
+    if (query.period) params.set('period', query.period);
+    if (query.date) params.set('date', query.date);
+  }
   if (query.type) params.set('type', query.type);
   query.categoryId?.forEach((id) => params.append('categoryId', String(id)));
   query.paymentMethodId?.forEach((id) => params.append('paymentMethodId', String(id)));
