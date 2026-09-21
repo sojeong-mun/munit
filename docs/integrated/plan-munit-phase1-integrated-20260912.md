@@ -143,7 +143,7 @@ Task 2~6의 최종 커밋 해시는 원문에 없어 보충하지 않는다. 위
 | ① 토큰                  | palette·tokens·reset·fonts·index + 대비 회귀 테스트                                                                                      | 구현 완료 기록. 잔여 서체 실측은 아래 목록                                           |
 | ② 액션·금액·폼          | `cx`·`Labelled`·axe / Button·IconButton·Fab / Amount·AmountInput / Field·Input·Textarea·Select·Switch·RadioGroup·FileInput·DateTimeField | Task 1~6 완료 기록. 기록 작성 화면을 조립할 최소 집합                                |
 | ③ 조합·오버레이·상태    | Chip·SegmentedControl·Tabs / Card·Badge·ListItem / Overlay·BottomSheet·Modal / Skeleton·EmptyState·ErrorRetry                            | **완료(2026-09-14)**. 12종 구현·테스트 86건. 계획서: `plan-munit-design-system-3-composites-20260914.md` |
-| ④ 브랜드 그래픽·차트    | graphics.css / LabTag·DataTag·StatusDot·DotPattern·PixelDecor·GlitchNumber / ChartTheme                                                  | 장식 CSS·recharts 연동. `--font-display`를 넓게 적용하기 전 R2 잔여 실측             |
+| ④ 브랜드 그래픽·차트    | graphics.css / LabTag·DataTag·StatusDot·DotPattern·PixelDecor·GlitchNumber / ~~ChartTheme~~                                              | 장식 CSS. **ChartTheme·recharts 연동은 폐기(2026-09-21)** — A1 차트를 DOM/SVG 로 직접 그리고 `recharts` 의존성을 제거했다(분석 설계서 §11 #5) |
 | ⑤ 쇼케이스·마이그레이션 | `/styleguide`(DEV 가드 + lazy), `global.css` 해체, 기존 5개 화면 교체, 스펙 §12 검증                                                     | **완료(2026-09-15)**. `global.css` 해체·화면 교체는 2026-09-14, `/styleguide` 와 5테마 실브라우저 검증은 2026-09-15 |
 
 ### 완료 기록과 잔여 항목

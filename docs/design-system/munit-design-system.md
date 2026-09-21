@@ -642,7 +642,7 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 | `Skeleton`         | `variant: text/block/list`                                        | 전 화면 로딩                    |
 | `EmptyState`       | `title`, `description`, `action`                                  | 전 화면 빈 상태                 |
 | `ErrorRetry`       | `message`, `onRetry`                                              | 전 화면 에러                    |
-| `ChartTheme`       | recharts 색 배열 주입                                             | 통계                            |
+| ~~`ChartTheme`~~   | **폐기(2026-09-21)** — 아래 §ChartTheme 참고                      | —                               |
 | `PixelSprite`      | `rows`, `tip`, `scale`(정수), `shadow`                            | 설정(테마 모드)                 |
 | `ThemeMascot`      | `theme`, `PixelSprite` 표시 prop                                  | 설정(테마 모드)                 |
 | `ThemePicker`      | `label`, `value: ThemeId`, `onChange`                             | 설정(테마 모드)                 |
@@ -682,7 +682,11 @@ MonaS의 비트맵 여부와 선명한 크기는 **실측 미완료**다(§12-3)
 설계서 8종 전부가 "정상 / 로딩 / 에러 / 빈" 4상태 표를 갖고 있는데, 지금은 각 페이지가 이 마크업을 손으로 반복한다(`CategoriesPage` 등). 프리미티브로 승격해 흡수한다.
 `ErrorRetry`는 `role="alert"` + 재시도 버튼. `Skeleton`은 reduced-motion에서 펄스 정지.
 
-**ChartTheme**
+**ChartTheme — 폐기(2026-09-21)**
+> A1 분석 화면이 recharts 를 쓰지 않기로 하면서(분석 설계서 §11 #5) 이 컴포넌트는 만들지 않았고 `recharts` 의존성도 제거했다.
+> recharts 의 셀은 포커스를 받지 못해 항목 선택을 `aria-pressed` 버튼으로 만들 수 없다. 차트는 DOM/SVG 로 직접 그리고
+> `var(--chart-N)` 를 스타일에 바로 쓰므로 색 배열을 JS 로 읽어 주입할 필요가 없다. 아래는 폐기 전 계획으로 남긴다.
+
 `--chart-1…5`를 `getComputedStyle(document.documentElement)`로 읽어 배열로 만들고 recharts에 주입한다. `--chart-1…5` 자체는 §6-1 규칙 4에 따라 테마 무관 고정이라 색 배열은 재계산할 이유가 없다. 테마에 따라 바뀌는 것은 조각 사이 `--surface` 2px 스트로크 색이므로, `useThemeStore`의 `theme`을 의존성에 넣는 것은 스트로크 재계산을 위해서다. 라벨·범례는 필수로 둔다(§6-1 규칙 4).
 
 **ThemePicker**
