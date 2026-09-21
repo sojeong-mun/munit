@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ko" data-theme="original">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Munit — A1 분석 차트 시안 (선택용)</title>
+
+<style>
+/* ==========================================================================
+   fonts — 저장소의 실제 자산을 상대경로로 참조한다.
+   file:// 로 열면 브라우저가 폰트 로드를 막을 수 있다. 그 경우 npx serve 등으로
+   저장소 루트를 띄우고 /docs/design-system/ 경로로 연다.
+   ========================================================================== */
+@font-face {
+  font-family: 'MonaS10x12';
+  src: url('../../frontend/public/fonts/MonaS10x12.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20A9, U+2190-21FF,
+    U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard';
+  src: url('../../frontend/public/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* ==========================================================================
+   palette.css — Layer 1 원시 팔레트 (frontend/src/styles/palette.css 와 동일 값)
+   ========================================================================== */
+:root,
+[data-theme='original'] {
+  --brand-1: #D95845; --brand-1-strong: #993E31; --brand-1-hl: #E7978C; --brand-1-shade: #B24839;
+  --brand-2: #E5B34C; --brand-2-strong: #725926; --brand-2-hl: #EFD090; --brand-2-shade: #BC933E;
+  --brand-3: #7F9255; --brand-3-strong: #5A673C; --brand-3-hl: #B0BB96; --brand-3-shade: #687846;
+  --base: #F5EDDF; --ink: #24211D; --line: #3C3730; --raised: #F9F4EC; --sunken: #E8E1D3;
+  --tint: #F1D8C9; --muted: #5F5A53; --subtle: #BAB4A9; --hover: #8B3B2F; --press: #7D372C;
+  --logo-1: #D95845; --logo-2: #C09640; --logo-3: #7F9255; --logo-border: #3C3730;
+}
+[data-theme='sunny'] {
+  --brand-1: #E5B83F; --brand-1-strong: #725C1F; --brand-1-hl: #EFD388; --brand-1-shade: #BC9734;
+  --brand-2: #E87545; --brand-2-strong: #A45331; --brand-2-hl: #F1A98C; --brand-2-shade: #BE6039;
+  --brand-3: #5F784D; --brand-3-strong: #506541; --brand-3-hl: #9CAB91; --brand-3-shade: #4E623F;
+  --base: #FFF2D2; --ink: #29251E; --line: #3E3729; --raised: #FFF7E4; --sunken: #F2E6C7;
+  --tint: #FBEABD; --muted: #655E50; --subtle: #C3B9A0; --hover: #69551F; --press: #604F1F;
+  --logo-1: #C09B35; --logo-2: #E87545; --logo-3: #5F784D; --logo-border: #3E3729;
+}
+[data-theme='celadon'] {
+  --brand-1: #78A978; --brand-1-strong: #476447; --brand-1-hl: #ABCAAB; --brand-1-shade: #628B62;
+  --brand-2: #A34C67; --brand-2-strong: #A34C67; --brand-2-hl: #C690A1; --brand-2-shade: #863E54;
+  --brand-3: #D3A74A; --brand-3-strong: #7D632C; --brand-3-hl: #E4C88F; --brand-3-shade: #AD893D;
+  --base: #EEF0DF; --ink: #29302A; --line: #37402F; --raised: #F5F6EC; --sunken: #E2E4D4;
+  --tint: #DDE6D1; --muted: #60665D; --subtle: #B7BAAC; --hover: #435E44; --press: #405840;
+  --logo-1: #78A978; --logo-2: #A34C67; --logo-3: #B18C3E; --logo-border: #37402F;
+}
+[data-theme='sky'] {
+  --brand-1: #69ADD0; --brand-1-strong: #3E677B; --brand-1-hl: #A2CCE2; --brand-1-shade: #568EAB;
+  --brand-2: #D85B49; --brand-2-strong: #984034; --brand-2-hl: #E7998E; --brand-2-shade: #B14B3C;
+  --brand-3: #D1A94A; --brand-3-strong: #7C642C; --brand-3-hl: #E2CA8F; --brand-3-shade: #AB8B3D;
+  --base: #EEF0E8; --ink: #262827; --line: #2F3A3E; --raised: #F5F6F1; --sunken: #E2E4DC;
+  --tint: #DBE7E5; --muted: #5E605D; --subtle: #B6B8B2; --hover: #3B5F71; --press: #385867;
+  --logo-1: #5891AF; --logo-2: #D85B49; --logo-3: #B08E3E; --logo-border: #2F3A3E;
+}
+[data-theme='berry'] {
+  --brand-1: #B94769; --brand-1-strong: #9B3C58; --brand-1-hl: #D48DA2; --brand-1-shade: #983A56;
+  --brand-2: #C69BCA; --brand-2-strong: #755C78; --brand-2-hl: #DCC1DE; --brand-2-shade: #A27FA6;
+  --brand-3: #7B9270; --brand-3-strong: #57674F; --brand-3-hl: #ADBBA6; --brand-3-shade: #65785C;
+  --base: #F0E7D9; --ink: #292329; --line: #3B2C36; --raised: #F6F1E8; --sunken: #E4DBCE;
+  --tint: #E8D1C9; --muted: #615A5A; --subtle: #B8B0A8; --hover: #8D3952; --press: #80364D;
+  --logo-1: #B94769; --logo-2: #A682AA; --logo-3: #7B9270; --logo-border: #3B2C36;
+}
+
+/* ==========================================================================
+   tokens.css — Layer 2 역할 토큰
+   선택자가 `:root, [data-theme]` 인 이유: var() 는 선언된 요소에서 치환되므로
+   :root 에만 두면 하위 data-theme 미리보기가 루트 테마 색으로 해석된다.
+   ========================================================================== */
+:root,
+[data-theme] {
+  --surface: var(--base);
+  --surface-raised: var(--raised);
+  --surface-sunken: var(--sunken);
+  --surface-tint: var(--tint);
+  --scrim: rgb(0 0 0 / 55%);
+
+  --content: var(--ink);
+  --content-muted: var(--muted);
+  --content-on-fill: var(--base);
+  --content-link: var(--brand-1-strong);
+
+  --border: var(--line);
+  --border-strong: var(--ink);
+  --border-subtle: var(--subtle);
+
+  --interactive: var(--brand-1-strong);
+  --interactive-hover: var(--hover);
+  --interactive-press: var(--press);
+  --focus-ring: var(--brand-1-strong);
+
+  /* 데이터 — 테마 무관 고정 */
+  --data-expense: #8D3627;
+  --data-income: #37624A;
+  --data-neutral: #5A5249;
+  --chart-1: #993E31; --chart-2: #604D1A; --chart-3: #476447;
+  --chart-4: #345767; --chart-5: #9B3C58;
+
+  /* 상태 — 테마 무관 고정 */
+  --danger: #94231D;  --danger-surface: #EDDDCF;
+  --warning: #664C12; --warning-surface: #EAE0CF;
+  --success: #275A3A; --success-surface: #E5E1D2;
+  --info: #33607F;    --info-surface: #E5E2D7;
+
+  /* 마스코트 */
+  --mascot-1: var(--brand-1); --mascot-1-hl: var(--brand-1-hl); --mascot-1-shade: var(--brand-1-shade);
+  --mascot-2: var(--brand-2); --mascot-2-hl: var(--brand-2-hl); --mascot-2-shade: var(--brand-2-shade);
+  --mascot-3: var(--brand-3); --mascot-3-hl: var(--brand-3-hl); --mascot-3-shade: var(--brand-3-shade);
+  --mascot-face: var(--raised);
+  --mascot-line: var(--line);
+  --mascot-blush: #F2A598;
+
+  /* 실링왁스 — 글자가 올라가지 않는 면이라 원색을 쓴다 */
+  --seal-1: var(--brand-1);
+  --seal-1-hl: var(--brand-1-hl);
+  --seal-1-shade: var(--brand-1-shade);
+  --seal-face: var(--raised);
+  --seal-line: var(--line);
+  --seal-blush: #F2A598;
+
+  /* 로고 워드마크 베벨 — 로고 전용 대비 보정값이라 --brand-* 와 다르다 */
+  --logo-1-hl: #E7978C; --logo-1-shade: #B24839;
+  --logo-2-hl: #D8BE89; --logo-2-shade: #9D7B34;
+  --logo-3-hl: #B0BB96; --logo-3-shade: #687846;
+}
+[data-theme='sunny'] {
+  --logo-1-hl: #D8C182; --logo-1-shade: #9D7F2B;
+  --logo-2-hl: #F1A98C; --logo-2-shade: #BE6039;
+  --logo-3-hl: #9CAB91; --logo-3-shade: #4E623F;
+}
+[data-theme='celadon'] {
+  --logo-1-hl: #ABCAAB; --logo-1-shade: #628B62;
+  --logo-2-hl: #C690A1; --logo-2-shade: #863E54;
+  --logo-3-hl: #CFB887; --logo-3-shade: #917333;
+}
+[data-theme='sky'] {
+  --logo-1-hl: #97BBCD; --logo-1-shade: #487790;
+  --logo-2-hl: #E7998E; --logo-2-shade: #B14B3C;
+  --logo-3-hl: #CEB987; --logo-3-shade: #907433;
+}
+[data-theme='berry'] {
+  --logo-1-hl: #D48DA2; --logo-1-shade: #983A56;
+  --logo-2-hl: #C8B2CA; --logo-2-shade: #886B8B;
+  --logo-3-hl: #ADBBA6; --logo-3-shade: #65785C;
+}
+
+:root {
+  --font-display: 'MonaS10x12', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* 한글이 섞여도 unicode-range 로 Pretendard 에 넘어가도록 폴백에 본문 서체를 둔다 */
+  --font-amount: 'MonaS10x12', 'Pretendard', ui-monospace, SFMono-Regular, monospace;
+
+  --text-pixel-sm: 12px;
+  --text-pixel-md: 24px;
+  --text-pixel-lg: 36px;
+
+  --text-body-xs: 0.75rem;
+  --text-body-sm: 0.875rem;
+  --text-body-md: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-body-xl: 1.5rem;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.6;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-bevel: 2px;
+
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --radius-appicon: 25%;
+
+  --bevel-width: 2px;
+  --shadow-hard-sm: 2px 2px 0 var(--border);
+  --shadow-hard-md: 4px 4px 0 var(--border);
+  --shadow-hard-lg: 6px 6px 0 var(--border);
+
+  --duration-fast: 80ms;
+  --duration-normal: 160ms;
+  --duration-slow: 240ms;
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-sheet: 110;
+
+  --tabbar-height: 60px;
+  --content-max-width: 1200px;
+}
+
+/* --------------------------------------------------------------------------
+   T1(밀도)·T2(반경) 확정값 — munit-phase1-prototype.html 의 제안을 채택했다.
+   반경 4px, 밀도 촘촘. 비교용 토글은 제거했다
+   -------------------------------------------------------------------------- */
+:root {
+  --r-card: var(--radius-sm);
+  --r-ctl: var(--radius-sm);
+  --pad-card: var(--space-3);
+  --gap-stack: var(--space-3);
+  --gap-tight: var(--space-2);
+}
+
+/* ==========================================================================
+   reset
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  line-height: var(--leading-normal);
+  background: var(--surface);
+  color: var(--content);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible {
+  outline: var(--bevel-width) solid var(--focus-ring);
+  outline-offset: var(--space-bevel);
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ==========================================================================
+   graphics.css — DOT 패턴·픽셀 장식
+   ========================================================================== */
+.dot-pattern {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.pixel-decor {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  color: var(--border-subtle);
+  letter-spacing: 2px;
+}
+
+/* ==========================================================================
+   브랜드 그래픽 — LabTag / DataTag / StatusDot
+   ========================================================================== */
+.tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  line-height: 1;
+  letter-spacing: 0.5px;
+  font-weight: var(--weight-bold);
+  color: var(--content-muted);
+  white-space: nowrap;
+}
+.tag--lab { color: var(--interactive); }
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+/* 머리글의 상태 표시는 의미색(info)이 아니라 보조 텍스트다. 화면에서 파란색을
+   쓰는 곳이 여기 하나뿐이라 혼자 튄다. info 톤은 실제 알림용으로 남겨 둔다 */
+.status-dot[data-tone='muted'] { color: var(--content-muted); }
+.status-dot[data-tone='info'] { color: var(--info); }
+.status-dot[data-tone='warning'] { color: var(--warning); }
+.status-dot[data-tone='success'] { color: var(--success); }
+
+/* ==========================================================================
+   Amount — 색 단독 의존 금지. 부호를 항상 병기한다
+   ========================================================================== */
+.amount {
+  font-family: var(--font-amount);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+.amount[data-type='expense'] { color: var(--data-expense); }
+.amount[data-type='income']  { color: var(--data-income); }
+.amount[data-type='neutral'] { color: var(--data-neutral); }
+.amount[data-size='sm'] { font-size: var(--text-pixel-sm); }
+.amount[data-size='md'] { font-size: var(--text-pixel-md); }
+.amount[data-size='lg'] { font-size: var(--text-pixel-lg); }
+.amount__unit { font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
+
+/* Badge — 방향 화살표 + 퍼센트 + 텍스트를 항상 함께 낸다 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge__arrow { font-family: var(--font-display); font-size: var(--text-pixel-sm); }
+.badge[data-direction='up'] { color: var(--data-expense); }
+.badge[data-direction='down'] { color: var(--data-income); }
+.badge[data-direction='flat'] { color: var(--data-neutral); }
+
+/* ==========================================================================
+   Button / IconButton / Chip / SegmentedControl
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-body-sm);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+.btn[data-variant='fill'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='fill']:hover { background: var(--interactive-hover); }
+.btn[data-variant='outline'] {
+  background: var(--surface-raised);
+  color: var(--content);
+  box-shadow: var(--shadow-hard-sm);
+}
+.btn[data-variant='ghost'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--content-link);
+}
+.btn[data-size='sm'] { min-height: 36px; padding: 0 var(--space-3); }
+/* 일간 기록 맨 아래의 추가 버튼. 아직 없는 기록의 자리라 점선으로 비워 둔다.
+   variant 를 붙이지 않는다 — .btn[data-variant] 가 특이도로 배경·보더를 덮는다 */
+.day-add {
+  width: 100%;
+  margin-top: var(--space-2);
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--content-muted);
+  box-shadow: none;
+}
+.day-add:hover { background: var(--surface-raised); }
+/* 좁은 화면에는 우하단 FAB 가 늘 떠 있다. 같은 행동의 입구를 두 곳에 두지 않는다 */
+@media (max-width: 760px) { .day-add { display: none; } }
+.day-add:active { box-shadow: none; transform: translate(1px, 1px); }
+/* 눌림은 이징이 아니라 위치 이동으로 표현한다 — 면이 그림자 자리로 내려앉는다 */
+.btn:active:not([data-variant='ghost']) { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-hard-sm);
+}
+.icon-btn:hover { background: var(--surface-tint); }
+.icon-btn:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 컨트롤 높이는 44px 하나로 맞춘다. 터치 타깃 기준이기도 하고,
+   제각각인 높이가 한 줄에 섞이면 줄이 울퉁불퉁해 보인다 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body-sm);
+  box-shadow: var(--shadow-hard-sm);
+}
+.chip[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+.chip:active { box-shadow: 0 0 0 var(--border); transform: translate(2px, 2px); }
+
+/* 선택이 화면 전체를 재조회하는 필터이므로 tablist 가 아니라 group + aria-pressed 를 쓴다 */
+.segmented {
+  display: inline-flex;
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-ctl);
+  overflow: hidden;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hard-sm);
+}
+.segmented button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  border-right: var(--bevel-width) solid var(--border);
+  font-size: var(--text-body-sm);
+}
+.segmented button:last-child { border-right: 0; }
+.segmented button[aria-pressed='true'] {
+  background: var(--interactive);
+  color: var(--content-on-fill);
+  font-weight: var(--weight-semibold);
+}
+
+/* ==========================================================================
+   Card
+   ========================================================================== */
+.card {
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* ==========================================================================
+   시안 전용 레이아웃 — 위 블록까지는 R1 시안(munit-r1-home-draft-20260912.html)의
+   팔레트·토큰·리셋·컴포넌트 CSS 를 그대로 옮긴 것이다. 아래만 이 문서의 것이다
+   ========================================================================== */
+.page { max-width: var(--content-max-width); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+.doc-head { border-bottom: var(--bevel-width) solid var(--border); padding-bottom: var(--space-4); margin-bottom: var(--space-6); }
+.doc-head h1 { font-family: var(--font-display); font-size: var(--text-pixel-md); line-height: 1.2; }
+.doc-head p { margin-top: var(--space-2); color: var(--content-muted); font-size: var(--text-body-sm); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+.toolbar__label { font-size: var(--text-body-xs); color: var(--content-muted); }
+/* 시안 문서용 컨트롤 — 5개짜리 세그먼트가 좁은 폭에서 줄을 넘치지 않게 한다 */
+.toolbar .segmented { flex-wrap: wrap; }
+.toolbar .segmented button { padding: 0 var(--space-3); font-size: var(--text-body-xs); }
+
+.section { margin-top: var(--space-10); }
+.section > h2 { font-family: var(--font-display); font-size: var(--text-body-xl); }
+.section > .lede { margin-top: var(--space-2); color: var(--content-muted); font-size: var(--text-body-sm); max-width: 70ch; }
+
+/* minmax 의 최소값을 min() 으로 감싸지 않으면 320px 미만 화면에서 칸이 뷰포트를 밀어낸다 */
+.options { display: grid; gap: var(--space-4); margin-top: var(--space-5); grid-template-columns: 1fr; }
+/* 네 안을 2×2 로 세운다 — 3열이면 한 칸이 아래로 떨어져 나머지와 나란히 비교되지 않는다 */
+@media (min-width: 761px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.option { display: flex; flex-direction: column; gap: var(--space-3); }
+.option__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.option__name { font-weight: var(--weight-bold); }
+.option__note { font-size: var(--text-body-xs); color: var(--content-muted); }
+.option__verdict { font-size: var(--text-body-xs); line-height: 1.5; border-top: 1px solid var(--border-subtle); padding-top: var(--space-2); }
+.option__verdict b { font-weight: var(--weight-semibold); }
+.recommended { outline: var(--bevel-width) solid var(--interactive); outline-offset: 2px; }
+
+.chart-slot { min-height: 220px; display: grid; place-items: center; }
+.chart-slot svg { width: 100%; height: auto; display: block; }
+
+/* 분류 항목 버튼 — 조각·막대·타일·버블 어느 표현이든 같은 역할이라 한 클래스로 둔다.
+   포커스 링이 잘리지 않도록 SVG 는 overflow 를 열어 둔다 */
+.pick { cursor: pointer; }
+.pick:focus-visible { outline: var(--bevel-width) solid var(--focus-ring); outline-offset: 1px; }
+svg.picks { overflow: visible; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); font-size: var(--text-body-xs); }
+.legend__item { display: inline-flex; align-items: center; gap: var(--space-1); }
+.legend__swatch { width: 12px; height: 12px; border: 1px solid var(--border); flex-shrink: 0; }
+
+.picked { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); }
+.picked__name { font-weight: var(--weight-semibold); }
+.picked__meta { font-size: var(--text-body-xs); color: var(--content-muted); }
+
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; width: 100%; }
+.tile { border: 2px solid var(--surface); background: var(--chart-1); color: #FFFFFF; padding: var(--space-2); text-align: left; display: flex; flex-direction: column; justify-content: flex-end; min-height: 56px; }
+.tile__name { font-size: var(--text-body-xs); font-weight: var(--weight-semibold); }
+.tile__value { font-size: var(--text-body-xs); }
+.tile[aria-pressed='true'] { outline: 3px solid var(--border-strong); outline-offset: -3px; }
+
+.table-scroll { overflow-x: auto; }
+.compare-table { width: 100%; border-collapse: collapse; margin-top: var(--space-5); font-size: var(--text-body-sm); }
+.compare-table th, .compare-table td { border: 1px solid var(--border); padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; }
+.compare-table th { background: var(--surface-tint); font-weight: var(--weight-semibold); }
+
+.screen { margin-top: var(--space-5); border: var(--bevel-width) solid var(--border); background: var(--surface); padding: var(--space-4); }
+.cond-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.cond-row__spacer { flex: 1; }
+.period { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); }
+.summary-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin-top: var(--space-4); }
+.summary-card__label { font-size: var(--text-body-sm); color: var(--content-muted); }
+.summary-card__row { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; }
+.summary-card__hint { margin-top: var(--space-2); font-size: var(--text-body-xs); color: var(--content-muted); }
+.analysis { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.analysis[data-layout='two'] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.trend-block { margin-top: var(--space-3); }
+.related { margin-top: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2); color: var(--content-link); font-weight: var(--weight-semibold); }
+
+@media (max-width: 760px) {
+  .analysis[data-layout='two'] { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="doc-head">
+  <h1>Munit — A1 분석 차트 시안 (선택용)</h1>
+  <p>
+    화면 설계서 <code>spec-munit-분석-20260914.md</code> §11 미결 3건을 고르기 위한 비교 시안이다.
+    데이터는 예시 값이고, 색·서체·컨트롤은 실제 토큰(<code>--chart-1~5</code>, <code>MonaS10x12</code>)을 그대로 쓴다.
+    조각·막대·타일·버블은 전부 눌러 볼 수 있다 — 누르면 아래 수치 카드만 바뀐다(§7-1).
+  </p>
+  <div class="toolbar">
+    <span class="toolbar__label">테마</span>
+    <div class="segmented" role="group" aria-label="테마 미리보기">
+      <button type="button" data-theme-pick="original" aria-pressed="true">original</button>
+      <button type="button" data-theme-pick="sunny" aria-pressed="false">sunny</button>
+      <button type="button" data-theme-pick="celadon" aria-pressed="false">celadon</button>
+      <button type="button" data-theme-pick="sky" aria-pressed="false">sky</button>
+      <button type="button" data-theme-pick="berry" aria-pressed="false">berry</button>
+    </div>
+    <span class="toolbar__label">차트 5색은 테마와 무관하게 고정이다 — 바뀌는 것은 배경·선·강조다</span>
+  </div>
+</header>
+
+<section class="section" id="decision-1">
+  <h2>결정 1 — 분류 그래프의 대표 표현 (§4-12)</h2>
+  <p class="lede">
+    같은 데이터(9월 지출 6개 분류)를 네 형태로 그렸다. 차트 5색의 상호 대비가 1.0이라
+    조각 사이 <code>--surface</code> 2px 스트로크와 라벨이 네 안 모두에 들어가 있다.
+    6번째 항목은 색이 <code>--chart-1</code>로 순환한다 — 그 구간에서 색은 구분 수단이 아니다.
+  </p>
+
+  <div class="options">
+    <div class="card option" data-variant="donut">
+      <div class="option__head"><span class="option__name">A. 도넛</span><span class="option__note">구 통계 설계서의 형태</span></div>
+      <div class="chart-slot" data-slot="donut"></div>
+      <div class="legend" data-legend="donut"></div>
+      <p class="picked" data-picked="donut"></p>
+      <p class="option__verdict"><b>장점</b> 전체 대비 비중이 한눈에 보인다. <b>단점</b> 조각 각도 비교가 부정확하고, 라벨을 밖에 빼면 6개부터 지시선이 엉킨다. 분류가 1개면 100% 단일 조각이라 스트로크가 안 보인다(§10).</p>
+    </div>
+
+    <div class="card option recommended" data-variant="bar">
+      <div class="option__head"><span class="option__name">B. 가로 막대</span><span class="option__note">권장</span></div>
+      <div class="chart-slot" data-slot="bar"></div>
+      <p class="picked" data-picked="bar"></p>
+      <p class="option__verdict"><b>장점</b> 길이 비교가 정확하고 라벨이 항목 옆에 붙어 색에 기대지 않는다. 긴 분류명·항목 증가를 세로로 흡수한다(§10 긴 이름 규칙이 수월). 각 막대가 버튼이라 키보드 순회가 자연스럽다. <b>단점</b> "전체의 몇 %"라는 감각은 도넛보다 약하다 — 막대 끝 % 병기로 메운다.</p>
+    </div>
+
+    <div class="card option" data-variant="tile">
+      <div class="option__head"><span class="option__name">C. 카테고리 타일</span><span class="option__note">면적=비중</span></div>
+      <div class="chart-slot" data-slot="tile"></div>
+      <p class="picked" data-picked="tile"></p>
+      <p class="option__verdict"><b>장점</b> 화면을 꽉 채워 모바일에서 밀도가 좋다. <b>단점</b> 면적 비교는 길이보다 부정확하고, 작은 항목은 타일 안에 이름이 안 들어가 잘린다. 채워진 면 위 글자라 대비를 따로 잡아야 한다(차트 5색은 글자 배경용으로 검증된 값이 아니다).</p>
+    </div>
+
+    <div class="card option" data-variant="bubble">
+      <div class="option__head"><span class="option__name">D. 버블</span><span class="option__note">지름=비중</span></div>
+      <div class="chart-slot" data-slot="bubble"></div>
+      <p class="picked" data-picked="bubble"></p>
+      <p class="option__verdict"><b>장점</b> 인상적이고 장식성이 높다. <b>단점</b> 면적·지름 어느 쪽을 값에 매핑해도 오독된다. 배치가 값과 무관해 순서를 못 읽고, 작은 버블은 터치 표적 44px을 못 채운다. 가계부의 "얼마 썼나"에 가장 안 맞는다.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+  <table class="compare-table">
+    <caption class="visually-hidden">분류 그래프 네 안 비교</caption>
+    <thead><tr><th>기준</th><th>A 도넛</th><th>B 가로 막대</th><th>C 타일</th><th>D 버블</th></tr></thead>
+    <tbody>
+      <tr><th>값 비교 정확도</th><td>중(각도)</td><td><b>상(길이)</b></td><td>중(면적)</td><td>하(지름)</td></tr>
+      <tr><th>긴 분류명</th><td>지시선 엉킴</td><td><b>여유</b></td><td>잘림</td><td>잘림</td></tr>
+      <tr><th>항목 10개 이상</th><td>조각 얇아짐</td><td><b>스크롤로 흡수</b></td><td>타일 과소</td><td>겹침</td></tr>
+      <tr><th>키보드·터치(44px)</th><td>조각 표적 불균일</td><td><b>행 전체가 표적</b></td><td>작은 타일 미달</td><td>작은 원 미달</td></tr>
+      <tr><th>색 대비 1.0 의존</th><td>라벨 필요</td><td><b>라벨이 이미 옆에</b></td><td>면 위 글자 대비 추가 검증</td><td>라벨 필요</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="decision-2">
+  <h2>결정 2 — 날짜별 추이는 라인인가 막대인가 (§4-14)</h2>
+  <p class="lede">
+    같은 데이터(9월 1~30일 일별 지출, 거래 없는 날은 0)를 두 형태로 그렸다.
+    <code>/api/stats/trend</code>는 빈 눈금을 0으로 채워 내려 준다 — 그 0을 어떻게 보여 줄지가 실제 쟁점이다.
+  </p>
+  <div class="options">
+    <div class="card option">
+      <div class="option__head"><span class="option__name">A. 라인</span></div>
+      <div class="chart-slot" data-slot="trend-line"></div>
+      <p class="option__verdict"><b>단점</b> 기록이 없는 날과 0원을 쓴 날이 같은 모양으로 바닥에 붙고, 선이 그 사이를 이어 "쓰다가 줄였다"처럼 읽힌다. 일 단위 지출은 연속량이 아니다.</p>
+    </div>
+    <div class="card option recommended">
+      <div class="option__head"><span class="option__name">B. 막대</span><span class="option__note">권장</span></div>
+      <div class="chart-slot" data-slot="trend-bar"></div>
+      <p class="option__verdict"><b>장점</b> 하루치 합계라는 이산값에 맞고, 빈 날은 막대가 없어 "기록 없음"으로 읽힌다. 막대 하나가 하루라 탭·툴팁 표적이 명확하다. <b>단점</b> 눈금이 많아지면(<code>from/to</code>는 400눈금까지 허용) 막대가 1px 이하가 된다 — 기간 단위 일/주/월에서는 최대 31개라 문제없고, 긴 사용자 지정 구간은 주 단위로 접는 규칙이 따로 필요하다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="decision-3">
+  <h2>결정 3 — 데스크톱 차트 배치 (§5)</h2>
+  <p class="lede">권장안(막대 + 추이 막대)을 실제 화면 골격에 얹었다. 아래 토글로 1열·2열을 바꿔 본다. 모바일(760px 이하)에서는 항상 1열이다.</p>
+  <div class="toolbar">
+    <div class="segmented" role="group" aria-label="데스크톱 배치">
+      <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
+      <button type="button" data-layout-pick="two" aria-pressed="true">2열 (권장)</button>
+    </div>
+    <span class="toolbar__label">2열 = 그래프 | 선택 항목 수치. 추이는 어느 쪽이든 가로 전체를 쓴다</span>
+  </div>
+
+  <div class="screen">
+    <div class="cond-row">
+      <span class="period">
+        <button class="icon-btn" type="button" aria-label="이전 기간">◀</button>
+        2026년 9월
+        <button class="icon-btn" type="button" aria-label="다음 기간">▶</button>
+      </span>
+      <div class="segmented" role="group" aria-label="기간 단위">
+        <button type="button" aria-pressed="false">일</button>
+        <button type="button" aria-pressed="false">주</button>
+        <button type="button" aria-pressed="true">월</button>
+      </div>
+      <button class="chip" type="button" aria-pressed="true">지출</button>
+      <button class="chip" type="button" aria-pressed="false">수입</button>
+      <button class="chip" type="button" aria-pressed="false">필터 0</button>
+      <div class="segmented" role="group" aria-label="비교 기준">
+        <button type="button" aria-pressed="true">이전 기간</button>
+        <button type="button" aria-pressed="false">지난해 같은 기간</button>
+      </div>
+      <span class="cond-row__spacer"></span>
+      <div class="segmented" role="group" aria-label="보기 전환">
+        <button type="button" data-view-pick="summary" aria-pressed="false">요약</button>
+        <button type="button" data-view-pick="breakdown" aria-pressed="true">항목 분석</button>
+      </div>
+    </div>
+
+    <div class="summary-grid" data-view="summary" hidden>
+      <div class="card summary-card">
+        <p class="summary-card__label">기록된 지출</p>
+        <p class="summary-card__row">
+          <span class="amount" data-type="expense" data-size="md">-1,355,000</span><span class="amount__unit">원</span>
+          <span class="badge" data-direction="up"><span class="badge__arrow">▲</span>12.4% 증가</span>
+        </p>
+        <p class="summary-card__hint">지난달 같은 기간(9월 1~21일) 대비</p>
+      </div>
+      <div class="card summary-card">
+        <p class="summary-card__label">기록된 수입</p>
+        <p class="summary-card__row">
+          <span class="amount" data-type="income" data-size="md">+2,400,000</span><span class="amount__unit">원</span>
+          <span class="badge" data-direction="flat"><span class="badge__arrow">■</span>0.0% 변화 없음</span>
+        </p>
+        <p class="summary-card__hint">지난달 같은 기간(9월 1~21일) 대비</p>
+      </div>
+    </div>
+
+    <div data-view="breakdown">
+      <div class="segmented" role="group" aria-label="분류 선택">
+        <button type="button" aria-pressed="true">카테고리</button>
+        <button type="button" aria-pressed="false">수입·지출</button>
+        <button type="button" aria-pressed="false">결제수단</button>
+        <button type="button" aria-pressed="false">고정 거래</button>
+      </div>
+      <div class="analysis" data-layout="two">
+        <div class="card">
+          <div class="chart-slot" data-slot="screen-bar"></div>
+        </div>
+        <div class="card">
+          <p class="summary-card__label">선택 항목</p>
+          <p class="picked" data-picked="screen-bar"></p>
+          <p class="summary-card__hint">그래프에서 항목을 고르면 이 카드만 바뀐다. 화면은 넘어가지 않는다(§7-1).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card trend-block">
+      <p class="summary-card__label">날짜별 추이</p>
+      <div class="chart-slot" data-slot="screen-trend"></div>
+    </div>
+
+    <a class="related" href="#decision-3">같은 조건의 기록 보기 →</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2>고르고 나면 남는 것</h2>
+  <ul class="lede" style="list-style: disc; padding-left: 1.2em;">
+    <li>권장안대로면 recharts 중 <code>BarChart</code>·<code>Cell</code>만 쓰면 되고 <code>PieChart</code>는 안 쓴다.</li>
+    <li>막대 클릭·키보드 선택은 recharts 기본 이벤트로는 접근성 요건(포커스·<code>aria-pressed</code>)을 못 채운다 — 막대 위에 버튼 레이어를 얹거나 SVG를 직접 그리는 방식 중 하나를 정해야 한다. 이 시안은 SVG 직접 그리기다.</li>
+    <li>§10 "미래 거래만 있는 기간" 안내 문구와 §9 차트 대체 표(표 형태 제공 여부)는 이 시안에서 정하지 않았다.</li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+const FMT = new Intl.NumberFormat('ko-KR');
+const ITEMS = [
+  { name: '주거·통신', value: 550000, count: 4 },
+  { name: '식비', value: 412000, count: 37 },
+  { name: '쇼핑', value: 187000, count: 9 },
+  { name: '교통', value: 98000, count: 22 },
+  { name: '기타', value: 63000, count: 6 },
+  { name: '의료·건강', value: 45000, count: 3 },
+];
+const TOTAL = ITEMS.reduce((sum, item) => sum + item.value, 0);
+const color = (index) => `var(--chart-${(index % 5) + 1})`;
+const pct = (value) => ((value / TOTAL) * 100).toFixed(1);
+
+/* 일별 지출 — 9월 1~30일. 0 인 날이 실제로 섞여 있어야 라인/막대 차이가 드러난다 */
+const TREND = [12000, 0, 38000, 5500, 0, 0, 62000, 8900, 0, 24000, 0, 0, 41000, 13500, 7800,
+  0, 55000, 0, 9200, 31000, 0, 0, 18700, 6400, 0, 47000, 12300, 0, 0, 29500];
+
+const svg = (viewBox, inner, extra = '') =>
+  `<svg viewBox="${viewBox}" role="img" ${extra}>${inner}</svg>`;
+
+function setPicked(slot, index) {
+  const target = document.querySelector(`[data-picked="${slot}"]`);
+  if (!target) return;
+  const item = ITEMS[index];
+  target.innerHTML = `<span class="picked__name">${item.name}</span>` +
+    `<span><span class="amount" data-type="expense" data-size="sm">-${FMT.format(item.value)}</span><span class="amount__unit">원</span></span>` +
+    `<span class="picked__meta">전체의 ${pct(item.value)}% · ${item.count}건</span>`;
+  document.querySelectorAll(`[data-slot="${slot}"] .pick, [data-slot="${slot}"] .tile`).forEach((node, i) => {
+    node.setAttribute('aria-pressed', String(i === index));
+  });
+}
+
+function bindPicks(slot) {
+  document.querySelectorAll(`[data-slot="${slot}"] .pick, [data-slot="${slot}"] .tile`).forEach((node, index) => {
+    node.addEventListener('click', () => setPicked(slot, index));
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setPicked(slot, index); }
+    });
+  });
+  setPicked(slot, 0);
+}
+
+/* A. 도넛 — 조각 사이 --surface 2px 스트로크, 범례 필수 */
+function donut(slot) {
+  const R = 70, r = 42, cx = 110, cy = 92;
+  let angle = -Math.PI / 2;
+  const arcs = ITEMS.map((item, index) => {
+    const sweep = (item.value / TOTAL) * Math.PI * 2;
+    const [x0, y0] = [cx + R * Math.cos(angle), cy + R * Math.sin(angle)];
+    const [x1, y1] = [cx + R * Math.cos(angle + sweep), cy + R * Math.sin(angle + sweep)];
+    const [ix1, iy1] = [cx + r * Math.cos(angle + sweep), cy + r * Math.sin(angle + sweep)];
+    const [ix0, iy0] = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    const large = sweep > Math.PI ? 1 : 0;
+    const d = `M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1} L${ix1} ${iy1} A${r} ${r} 0 ${large} 0 ${ix0} ${iy0} Z`;
+    angle += sweep;
+    return `<path class="pick" d="${d}" fill="${color(index)}" stroke="var(--surface)" stroke-width="2"
+      tabindex="0" role="button" aria-pressed="false" aria-label="${item.name} ${FMT.format(item.value)}원, 전체의 ${pct(item.value)}%"></path>`;
+  }).join('');
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg('0 0 220 184', arcs, 'class="picks" aria-label="분류별 지출 도넛"');
+  document.querySelector('[data-legend="donut"]').innerHTML = ITEMS.map((item, index) =>
+    `<span class="legend__item"><span class="legend__swatch" style="background:${color(index)}"></span>${item.name} ${pct(item.value)}%</span>`).join('');
+}
+
+/* B. 가로 막대 — 라벨이 항목 옆에 붙어 색에 기대지 않는다 */
+function bars(slot) {
+  const W = 420, rowH = 34, barX = 96, barW = 250;
+  const max = ITEMS[0].value;
+  const rows = ITEMS.map((item, index) => {
+    const y = index * rowH + 6;
+    const w = Math.max(2, (item.value / max) * barW);
+    return `<g class="pick" tabindex="0" role="button" aria-pressed="false"
+        aria-label="${item.name} ${FMT.format(item.value)}원, 전체의 ${pct(item.value)}%, ${item.count}건">
+      <rect x="0" y="${y - 6}" width="${W}" height="${rowH}" fill="transparent"></rect>
+      <text x="0" y="${y + 15}" font-size="13" fill="var(--content)">${item.name}</text>
+      <rect x="${barX}" y="${y + 3}" width="${w}" height="16" fill="${color(index)}" stroke="var(--surface)" stroke-width="2"></rect>
+      <text x="${barX + w + 8}" y="${y + 16}" font-size="12" fill="var(--content-muted)">${pct(item.value)}%</text>
+    </g>`;
+  }).join('');
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${ITEMS.length * rowH + 12}`, rows, 'class="picks" aria-label="분류별 지출 막대"');
+}
+
+/* C. 타일 — 비중에 따라 칸 수를 나눠 면적으로 보인다 */
+function tiles(slot) {
+  const spans = ITEMS.map((item) => Math.max(1, Math.round((item.value / TOTAL) * 12)));
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    `<div class="tiles">${ITEMS.map((item, index) => `
+      <button type="button" class="tile" aria-pressed="false"
+        style="grid-column: span ${spans[index]}; background:${color(index)}; min-height:${44 + spans[index] * 10}px"
+        aria-label="${item.name} ${FMT.format(item.value)}원, 전체의 ${pct(item.value)}%">
+        <span class="tile__name">${item.name}</span><span class="tile__value">${pct(item.value)}%</span>
+      </button>`).join('')}</div>`;
+}
+
+/* D. 버블 — 면적을 값에 비례시킨다(지름 비례는 과장이 더 심하다) */
+function bubbles(slot) {
+  const maxR = 46;
+  let x = 10;
+  const circles = ITEMS.map((item, index) => {
+    const radius = Math.sqrt(item.value / ITEMS[0].value) * maxR;
+    const cx = x + radius;
+    x = cx + radius + 6;
+    return `<g class="pick" tabindex="0" role="button" aria-pressed="false"
+        aria-label="${item.name} ${FMT.format(item.value)}원, 전체의 ${pct(item.value)}%">
+      <circle cx="${cx}" cy="70" r="${radius}" fill="${color(index)}" stroke="var(--surface)" stroke-width="2"></circle>
+      <text x="${cx}" y="134" font-size="11" text-anchor="middle" fill="var(--content)">${item.name}</text>
+    </g>`;
+  }).join('');
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg('0 0 430 150', circles, 'class="picks" aria-label="분류별 지출 버블"');
+}
+
+/* 추이 — 같은 데이터, 라인과 막대 */
+function trend(slot, shape) {
+  const W = 420, H = 130, pad = 18;
+  const max = Math.max(...TREND);
+  const step = (W - pad * 2) / (TREND.length - 1);
+  const y = (value) => H - pad - (value / max) * (H - pad * 2);
+  const axis = `<line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="var(--border)" stroke-width="1"></line>`;
+  const ticks = [1, 10, 20, 30].map((day) => {
+    const cx = pad + (day - 1) * step;
+    return `<text x="${cx}" y="${H - 4}" font-size="10" text-anchor="middle" fill="var(--content-muted)">${day}</text>`;
+  }).join('');
+  const body = shape === 'line'
+    ? `<polyline points="${TREND.map((value, index) => `${pad + index * step},${y(value)}`).join(' ')}"
+         fill="none" stroke="var(--chart-1)" stroke-width="2"></polyline>` +
+      TREND.map((value, index) => `<circle cx="${pad + index * step}" cy="${y(value)}" r="2" fill="var(--chart-1)"></circle>`).join('')
+    : TREND.map((value, index) => value === 0 ? '' :
+        `<rect x="${pad + index * step - 4}" y="${y(value)}" width="8" height="${H - pad - y(value)}"
+           fill="var(--chart-1)" stroke="var(--surface)" stroke-width="1"></rect>`).join('');
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`, axis + body + ticks,
+      `aria-label="9월 일별 지출 추이 ${shape === 'line' ? '라인' : '막대'}"`);
+}
+
+donut('donut'); bars('bar'); tiles('tile'); bubbles('bubble'); bars('screen-bar');
+['donut', 'bar', 'tile', 'bubble', 'screen-bar'].forEach(bindPicks);
+trend('trend-line', 'line'); trend('trend-bar', 'bar'); trend('screen-trend', 'bar');
+
+document.querySelectorAll('[data-theme-pick]').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.documentElement.dataset.theme = button.dataset.themePick;
+    document.querySelectorAll('[data-theme-pick]').forEach((other) =>
+      other.setAttribute('aria-pressed', String(other === button)));
+  });
+});
+
+document.querySelectorAll('[data-layout-pick]').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelector('.analysis').dataset.layout = button.dataset.layoutPick;
+    document.querySelectorAll('[data-layout-pick]').forEach((other) =>
+      other.setAttribute('aria-pressed', String(other === button)));
+  });
+});
+
+document.querySelectorAll('[data-view-pick]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const view = button.dataset.viewPick;
+    document.querySelectorAll('[data-view]').forEach((panel) => {
+      panel.hidden = panel.dataset.view !== view;
+    });
+    document.querySelectorAll('[data-view-pick]').forEach((other) =>
+      other.setAttribute('aria-pressed', String(other === button)));
+  });
+});
+</script>
+
+</body>
+</html>
