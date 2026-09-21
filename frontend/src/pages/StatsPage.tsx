@@ -34,7 +34,7 @@ function toggleId(ids: number[], id: number): number[] {
 
 /**
  * A1 — 분석 (`docs/spec/spec-munit-분석-20260914.md`). 조건 줄 하나가 집계 API 네 개에
- * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
+ * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
  * 확정했다 — 분류는 <b>가로 막대와 카테고리 타일을 2열로 나란히</b> 둔다. 전환 컨트롤은 없다:
@@ -115,7 +115,7 @@ export function StatsPage() {
     enabled: view === 'breakdown',
   });
 
-  // 두 보기가 같은 누적 곡선을 쓴다. 자리도 같다 — 농도 스트립 카드 바로 위
+  // 누적 곡선은 요약 보기에서 농도 스트립 카드 바로 위에 선다
   const paceBlock = trendQuery.isPending ? (
     <Skeleton lines={3} label="누적 지출을 불러오는 중" />
   ) : trendQuery.isError ? (
@@ -274,6 +274,8 @@ export function StatsPage() {
               <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
             ) : (
               <TrendStrip
+                // 칸 선택은 인덱스라 조건이 바뀌면 다른 날을 가리킨다. 조건마다 새로 시작한다
+                key={`${period}-${anchorIso}-${type}`}
                 trend={trendQuery.data}
                 type={type}
                 period={period}

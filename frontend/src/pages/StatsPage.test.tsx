@@ -105,9 +105,10 @@ describe('StatsPage', () => {
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
 
     const bars = within(await screen.findByRole('list'));
-    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
+    // 타일은 aria-hidden 이다(막대와 같은 조작의 시각 보조). 카드 제목으로 찾고 hidden 을 켠다
+    const tiles = within(screen.getByText('비중 타일').parentElement!);
     expect(bars.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(tiles.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(tiles.getByRole('button', { name: /주거·통신/, hidden: true })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('전체의 40.6% · 4건')).toBeInTheDocument();
   });
 
@@ -129,8 +130,9 @@ describe('StatsPage', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
-    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
-    await user.click(tiles.getByRole('button', { name: /식비/ }));
+    // 타일은 aria-hidden 이다(막대와 같은 조작의 시각 보조). 카드 제목으로 찾고 hidden 을 켠다
+    const tiles = within(screen.getByText('비중 타일').parentElement!);
+    await user.click(tiles.getByRole('button', { name: /식비/, hidden: true }));
 
     const bars = within(screen.getByRole('list'));
     expect(bars.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
@@ -273,6 +275,26 @@ describe('StatsPage', () => {
 
     expect(await screen.findByText('비교 기간을 불러오지 못했어요')).toBeInTheDocument();
     expect(screen.queryByText('비교할 기간을 고르면 지출 차이를 계산해요')).not.toBeInTheDocument();
+  });
+
+  // 처음 가는 기간은 스켈레톤을 거치며 스트립이 새로 마운트돼 선택이 저절로 풀린다.
+  // 이미 캐시된 기간 사이를 오가면 스트립이 그대로 남아, 선택(인덱스)이 새 기간의
+  // 같은 번째 날을 고른 적 없이 가리킨다
+  it('캐시된 기간으로 옮겨도 스트립 칸 선택이 풀린다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const cell = () => screen.findByRole('button', { name: '9/1 12,000원' });
+    await cell();
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+    await cell();
+    await user.click(screen.getByRole('button', { name: '다음 기간' }));
+    await user.click(await cell());
+    expect(screen.getByRole('status')).toHaveTextContent('−12,000원');
+
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('칸을 누르면 그 눈금의 기록이 여기 나와요');
   });
 
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {

@@ -12,10 +12,17 @@ describe('shiftAnchor', () => {
     expect(shiftAnchor('2026-09-01', 'WEEK', -1)).toBe('2026-08-25');
   });
 
-  // 말일 기준일을 그대로 두면 31일→2월에서 달이 넘어간다. 달 이동은 1일로 맞춘다
-  it('월 단위는 기준일을 1일로 맞춰 옮긴다', () => {
-    expect(shiftAnchor('2026-01-31', 'MONTH', 1)).toBe('2026-02-01');
-    expect(shiftAnchor('2026-03-15', 'MONTH', -1)).toBe('2026-02-01');
+  // 1일로 고정하면 월 이동 뒤 [주]·[일]로 바꿀 때 오늘 대신 1일이 든 주가 열린다
+  it('월 단위는 날짜를 지키며 옮긴다', () => {
+    expect(shiftAnchor('2026-03-15', 'MONTH', -1)).toBe('2026-02-15');
+    expect(shiftAnchor('2026-09-21', 'MONTH', 1)).toBe('2026-10-21');
+  });
+
+  // 그대로 두면 1/31 → 2/31 → 3/3 으로 달을 건너뛴다
+  it('옮긴 달에 그 날짜가 없으면 말일로 맞춘다', () => {
+    expect(shiftAnchor('2026-01-31', 'MONTH', 1)).toBe('2026-02-28');
+    expect(shiftAnchor('2026-03-31', 'MONTH', -1)).toBe('2026-02-28');
+    expect(shiftAnchor('2028-01-31', 'MONTH', 1)).toBe('2028-02-29');
   });
 });
 

@@ -6,7 +6,15 @@ export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: numbe
   const date = parseIsoDate(anchorIso);
   if (period === 'DAY') date.setDate(date.getDate() + delta);
   else if (period === 'WEEK') date.setDate(date.getDate() + delta * 7);
-  else date.setMonth(date.getMonth() + delta, 1);
+  else {
+    // 달을 옮겨도 날짜는 지킨다. 1일로 고정하면 월 이동 뒤 [주]·[일]로 바꿀 때 1일이 든 주가
+    // 열린다. 옮긴 달에 그날이 없으면(1/31 → 2월) 말일로 맞춘다 — 그대로 두면 3월로 넘어간다
+    const day = date.getDate();
+    date.setDate(1);
+    date.setMonth(date.getMonth() + delta);
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(day, lastDay));
+  }
   return isoDate(date);
 }
 
