@@ -13,7 +13,7 @@ import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
 import { SummaryView, type BasisMode } from './stats/SummaryView';
 import { TrendPace } from './stats/TrendPace';
 import { TrendStrip } from './stats/TrendStrip';
-import { shiftAnchor, toInstantRange } from './stats/statsPeriod';
+import { isCurrentPeriod, shiftAnchor, toInstantRange } from './stats/statsPeriod';
 import { tickCount } from './stats/trendScale';
 import styles from './StatsPage.module.css';
 
@@ -199,6 +199,7 @@ export function StatsPage() {
               onCustomToChange={setCustomTo}
               customBasis={customBasisQuery.data}
               customBasisPending={customBasisQuery.isLoading}
+              inProgress={isCurrentPeriod(anchorIso, period, isoDate(new Date()))}
               compareError={compareQuery.isError}
               onRetryCompare={() => compareQuery.refetch()}
               customBasisError={customBasisQuery.isError}
@@ -287,7 +288,7 @@ export function StatsPage() {
       )}
 
       {/* 조건 전달은 R1 주간 보기가 아직 없어 붙이지 못한다 — 지금은 화면 이동만 한다 */}
-      <Link className={styles.related} to="/home">
+      <Link className={styles.related} to="/">
         같은 조건의 기록 보기
         <ArrowRight size={16} aria-hidden />
       </Link>

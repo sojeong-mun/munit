@@ -28,6 +28,8 @@ export interface SummaryViewProps {
    * 비교 조회 실패. 따로 받지 않으면 배지가 조용히 사라져 "변화 없음"으로 읽히고,
    * 직접 지정은 날짜를 다 고른 뒤에도 "기간을 고르라"는 안내가 뜬다
    */
+  /** 기준 기간에 오늘이 들어 있다. 오늘 이후 날짜로 적은 기록은 집계에서 빠진다 */
+  inProgress?: boolean;
   compareError?: boolean;
   onRetryCompare?: () => void;
   customBasisError?: boolean;
@@ -67,6 +69,7 @@ export function SummaryView({
   onCustomToChange,
   customBasis,
   customBasisPending,
+  inProgress,
   compareError,
   onRetryCompare,
   customBasisError,
@@ -116,6 +119,12 @@ export function SummaryView({
           </div>
         ))}
         <p className={styles.count}>기간 내 기록 {summary.count}건</p>
+        {/* 미래 거래가 있든 없든 같은 문구를 단다. 건수를 세려면 요청이 하나 더 필요하다(§11 #7) */}
+        {inProgress && (
+          <p className={styles.count}>
+            진행 중인 기간이에요 — 오늘 이후 날짜로 적은 기록은 아직 집계에 들어가지 않아요
+          </p>
+        )}
       </div>
 
       {basisMode === 'previous' && compareError && onRetryCompare && (

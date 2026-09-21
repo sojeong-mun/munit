@@ -12,8 +12,8 @@ import styles from './AppHeader.module.css';
  * 기록 추가는 탭이 아니라 전 화면대의 FAB 가 맡는 공통 행동이라 여기에 없다.
  */
 const MENU = [
-  { to: '/home', label: '기록' },
-  { to: '/stats', label: '분석' },
+  { to: '/', label: '기록' },
+  { to: '/analysis', label: '분석' },
   { to: '/settings', label: '설정' },
 ] as const;
 
