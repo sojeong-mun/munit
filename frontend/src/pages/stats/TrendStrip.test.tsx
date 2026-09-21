@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { StatsTrend } from '@/features/stats/api';
 import { TrendStrip } from './TrendStrip';
 
-/** 2026-09-01 은 화요일이다. 주말(5·6일)·월요일(7일) 판정이 이 사실에 기대고 있다 */
+/** 2026-09-01 은 화요일이다. 주말(5·6일)·주의 첫날 일요일(6일) 판정이 이 사실에 기대고 있다 */
 function trendOf(values: number[]): StatsTrend {
   return {
     bucket: 'DAY',
@@ -48,11 +48,13 @@ describe('TrendStrip — 날짜별 농도 스트립', () => {
   it('주말과 주 경계를 표시한다', () => {
     const { cells, container } = renderStrip();
 
-    // 5일(토)·6일(일)이 주말, 7일(월) 앞에 주 경계 여백
+    // 5일(토)·6일(일)이 주말. 주는 일요일에 시작하므로 6일(일) 앞에 주 경계 여백
     expect(cells()[4].dataset.weekend).toBe('true');
     expect(cells()[5].dataset.weekend).toBe('true');
     expect(cells()[6].dataset.weekend).toBeUndefined();
-    expect(container.querySelectorAll('[data-week-gap]')).toHaveLength(1);
+    const gaps = container.querySelectorAll('[data-week-gap]');
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]).toContainElement(cells()[5]);
   });
 
   it('칸을 누르면 그 눈금의 금액이 상세 줄에 뜬다', async () => {

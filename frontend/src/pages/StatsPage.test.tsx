@@ -311,6 +311,21 @@ describe('StatsPage', () => {
     expect(screen.queryByText(notice)).not.toBeInTheDocument();
   });
 
+  // 같은 조건을 기록 화면에 넘긴다. [주] 는 R1 주간, [월]·[일] 은 R1 월간
+  it('"같은 조건의 기록 보기"가 기간·유형을 기록 화면 주소에 싣는다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+    const link = () => screen.getByRole('link', { name: /같은 조건의 기록 보기/ });
+    expect(link().getAttribute('href')).toMatch(/^\/\?view=month&date=\d{4}-\d{2}-\d{2}&type=EXPENSE$/);
+
+    await user.click(screen.getByRole('button', { name: '주' }));
+    await user.click(screen.getByRole('button', { name: '수입' }));
+
+    expect(link().getAttribute('href')).toMatch(/^\/\?view=week&date=\d{4}-\d{2}-\d{2}&type=INCOME$/);
+  });
+
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
     vi.mocked(statsApi.summary).mockRejectedValue(new Error('boom'));
     renderPage();

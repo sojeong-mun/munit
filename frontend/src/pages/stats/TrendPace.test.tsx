@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { StatsTrend } from '@/features/stats/api';
 import { TrendPace } from './TrendPace';
 
-/** 2026-09-01 은 화요일이다. 주말(5·6일)·월요일(7일) 판정이 이 사실에 기대고 있다 */
+/** 2026-09-01 은 화요일이다. 주말(5·6일)·주의 첫날 일요일(6일) 판정이 이 사실에 기대고 있다 */
 function trendOf(values: number[]): StatsTrend {
   return {
     bucket: 'DAY',

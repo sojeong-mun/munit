@@ -4,7 +4,13 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 
-/** 분석 화면의 기간 단위(설계서 §4-2). 주는 ISO 기준으로 월요일에 시작한다. */
+/**
+ * 분석 화면의 기간 단위(설계서 §4-2).
+ *
+ * <p>주는 <b>일요일에 시작</b>한다. 기록 화면(R1)의 달력·주간 보기가 일요일 시작(기록 설계서 §5-7,
+ * 국내 가계부 통상 기준)이라, ISO(월요일)로 두면 분석에서 본 주 합계와 기록에서 본 주 합계가
+ * 6일만 겹쳐 서로 다르게 나온다(2026-09-21 변경).
+ */
 public enum StatsPeriod {
 
     DAY,
@@ -15,7 +21,7 @@ public enum StatsPeriod {
         return switch (this) {
             case DAY -> new PeriodRange(date, date.plusDays(1));
             case WEEK -> {
-                LocalDate start = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate start = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
                 yield new PeriodRange(start, start.plusWeeks(1));
             }
             case MONTH -> {

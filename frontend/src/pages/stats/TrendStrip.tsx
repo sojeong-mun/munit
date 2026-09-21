@@ -62,8 +62,8 @@ export function TrendStrip({ trend, type, period, expectedTicks }: TrendStripPro
           {cells.map((cell, index) => {
             const date = toDate(cell.bucketStart);
             const weekend = period !== 'DAY' && [0, 6].includes(date.getDay());
-            // 월요일 앞을 띄워 한 줄 안에서도 주 리듬이 보인다. 선을 그으면 칸이 더 잘게 보인다
-            const weekGap = period === 'MONTH' && date.getDay() === 1 && index !== 0;
+            // 일요일(주의 첫날) 앞을 띄워 한 줄 안에서도 주 리듬이 보인다. 선을 그으면 칸이 더 잘게 보인다
+            const weekGap = period === 'MONTH' && date.getDay() === 0 && index !== 0;
             const tick = bucketLabel(cell.bucketStart, trend.bucket);
             const text = cell.future
               ? '아직 오지 않은 눈금'

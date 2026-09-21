@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, ErrorRetry } from '@/components/ui';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -14,9 +15,20 @@ import { DayPanel } from './home/DayPanel';
 import { FilterBar, type TypeFilter, type ViewMode } from './home/FilterBar';
 import { MonthCalendar } from './home/MonthCalendar';
 import { SummaryHead } from './home/SummaryHead';
-import { WeekViewPlaceholder } from './home/WeekViewPlaceholder';
-import { addMonths, combineDateWithNow, isoDate, parseIsoDate, startOfMonth } from './home/dateUtils';
-import { useMonthTransactions, type RecordFilters } from './home/useMonthTransactions';
+import { WeekView } from './home/WeekView';
+import {
+  addDays,
+  addMonths,
+  combineDateWithNow,
+  isoDate,
+  monthLabel,
+  parseIsoDate,
+  startOfMonth,
+  startOfWeek,
+  weekLabel,
+} from './home/dateUtils';
+import { readRecordConditions } from './home/recordConditions';
+import { useMonthTransactions, useWeekTransactions, type RecordFilters } from './home/useMonthTransactions';
 import styles from './HomePage.module.css';
 
 function toggleId(ids: number[], id: number): number[] {
@@ -27,7 +39,11 @@ function toggleId(ids: number[], id: number): number[] {
  * R1 — 기록 (기록 설계서 `spec-munit-기록-20260912.md`). 월간 우표 달력과 일간 기록을
  * 나란히 둔다. 날짜를 고르면 화면 전환 없이 옆의 일간 기록만 바뀐다(§10).
  *
- * 이번 착수분은 월간 보기만 구현한다. 주간 보기(§6)는 전환 버튼만 두고 안내로 대신한다.
+ * 월간 보기는 우표 달력, 주간 보기(§6)는 날짜 그룹 장부다. 두 보기는 **선택일 하나**를 공유한다 —
+ * 보기를 바꾸면 선택일이 든 달·주가 열리고, 옆 일간 기록은 그대로 남는다.
+ *
+ * <p>기간 이동은 보기에 따라 한 달 / 한 주씩이다(2026-09-21 결정 — 설계서는 "월 이동"만 정의해
+ * 주간에서 다음 주로 갈 길이 없었다). 머리글 합계도 주간에서는 그 주 합계라 보이는 목록과 합이 맞는다.
  */
 export function HomePage() {
   const theme = useThemeStore((s) => s.theme);
@@ -36,12 +52,17 @@ export function HomePage() {
   const openCreate = useRecordSheetStore((s) => s.openCreate);
   const openEdit = useRecordSheetStore((s) => s.openEdit);
 
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
-  const [selectedDate, setSelectedDate] = useState(() => isoDate(new Date()));
-  const [view, setView] = useState<ViewMode>('month');
-  const [type, setType] = useState<TypeFilter>('ALL');
-  const [categoryIds, setCategoryIds] = useState<number[]>([]);
-  const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>([]);
+  // 분석(A1)의 "같은 조건의 기록 보기"가 URL 로 넘긴 조건. 첫 진입 때 한 번만 읽는다 —
+  // 이후 조작은 화면 상태가 맡고 URL 에 되쓰지 않는다
+  const [searchParams] = useSearchParams();
+  const [initial] = useState(() => readRecordConditions(searchParams));
+
+  const [selectedDate, setSelectedDate] = useState(() => initial.date ?? isoDate(new Date()));
+  const [month, setMonth] = useState(() => startOfMonth(parseIsoDate(selectedDate)));
+  const [view, setView] = useState<ViewMode>(initial.view ?? 'month');
+  const [type, setType] = useState<TypeFilter>(initial.type ?? 'ALL');
+  const [categoryIds, setCategoryIds] = useState<number[]>(initial.categoryIds ?? []);
+  const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>(initial.paymentMethodIds ?? []);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -52,7 +73,11 @@ export function HomePage() {
 
   const categoriesQuery = useQuery({ queryKey: ['categories', 'all'], queryFn: () => categoryApi.list() });
   const paymentMethodsQuery = useQuery({ queryKey: ['paymentMethods'], queryFn: paymentMethodApi.list });
-  const transactionsQuery = useMonthTransactions(month, filters);
+  const weekStart = useMemo(() => startOfWeek(parseIsoDate(selectedDate)), [selectedDate]);
+  // 보이는 보기의 데이터만 받는다. 월을 걸친 주는 월 데이터를 잘라 쓰면 앞뒤 달 기록이 빠진다
+  const monthQuery = useMonthTransactions(month, filters, view === 'month');
+  const weekQuery = useWeekTransactions(weekStart, filters, view === 'week');
+  const transactionsQuery = view === 'month' ? monthQuery : weekQuery;
 
   const byDate = useMemo(() => {
     const map = new Map<string, Transaction[]>();
@@ -102,7 +127,19 @@ export function HomePage() {
     setSelectedDate(isoDate(next));
   }, []);
 
-  const handleSelect = useCallback((iso: string) => setSelectedDate(iso), []);
+  // 달이 선택일을 따라간다. 주간에서 다음 달로 넘어간 뒤 월간으로 돌아와도 같은 날이 보인다
+  const handleSelect = useCallback((iso: string) => {
+    setSelectedDate(iso);
+    setMonth(startOfMonth(parseIsoDate(iso)));
+  }, []);
+
+  const shiftPeriod = useCallback(
+    (delta: number) => {
+      if (view === 'month') goToMonth(addMonths(month, delta));
+      else handleSelect(isoDate(addDays(parseIsoDate(selectedDate), delta * 7)));
+    },
+    [view, month, selectedDate, goToMonth, handleSelect],
+  );
   const handleToggleExpand = useCallback(
     (id: number) => setExpandedId((current) => (current === id ? null : id)),
     [],
@@ -123,9 +160,10 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <FilterBar
-        month={month}
-        onPrevMonth={() => goToMonth(addMonths(month, -1))}
-        onNextMonth={() => goToMonth(addMonths(month, 1))}
+        periodText={view === 'month' ? monthLabel(month) : weekLabel(weekStart)}
+        periodUnit={view === 'month' ? '달' : '주'}
+        onPrev={() => shiftPeriod(-1)}
+        onNext={() => shiftPeriod(1)}
         view={view}
         onViewChange={setView}
         type={type}
@@ -146,7 +184,12 @@ export function HomePage() {
 
       <div className={styles.layout}>
         <Card className={styles.calendarCard}>
-          <SummaryHead month={month} expenseTotal={expenseTotal} incomeTotal={incomeTotal} />
+          <SummaryHead
+            month={month}
+            expenseTotal={expenseTotal}
+            incomeTotal={incomeTotal}
+            scope={view}
+          />
 
           {view === 'month' ? (
             transactionsQuery.isPending ? (
@@ -169,7 +212,15 @@ export function HomePage() {
               </>
             )
           ) : (
-            <WeekViewPlaceholder />
+            <WeekView
+              transactions={weekQuery.data ?? []}
+              isLoading={weekQuery.isPending}
+              isError={weekQuery.isError}
+              onRetry={() => weekQuery.refetch()}
+              selectedDate={selectedDate}
+              onSelectDate={handleSelect}
+              theme={theme}
+            />
           )}
         </Card>
 

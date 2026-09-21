@@ -92,6 +92,25 @@ export function addMonths(date: Date, delta: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + delta, 1);
 }
 
+/**
+ * 그 날이 든 주의 일요일 00:00(로컬). 주는 일요일 시작이다(§5-7) — 달력 한 줄과 주간 보기의 한 주,
+ * 분석(A1)의 [주] 가 모두 같은 경계를 쓴다
+ */
+export function startOfWeek(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - date.getDay());
+}
+
+export function addDays(date: Date, delta: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
+}
+
+/** "09.20–09.26" — 주간 보기의 기간 이동 라벨. 월 라벨("2026.09")과 같은 표기 결을 쓴다 */
+export function weekLabel(weekStart: Date): string {
+  const end = addDays(weekStart, 6);
+  const md = (d: Date) => `${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+  return `${md(weekStart)}–${md(end)}`;
+}
+
 /** 달력 칸의 `aria-label` — 날짜·합계·지출/수입·최다 지출일·오늘 여부를 문장으로 담는다 (§12) */
 export function dayAriaLabel(params: {
   date: Date;

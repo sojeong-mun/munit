@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Chip, SegmentedControl } from '@/components/ui';
 import type { Category, TransactionType } from '@/features/category/api';
 import type { PaymentMethod } from '@/features/paymentMethod/api';
-import { monthLabel } from './dateUtils';
 import styles from './FilterBar.module.css';
 
 export type ViewMode = 'month' | 'week';
@@ -20,9 +19,12 @@ const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
 ];
 
 export interface FilterBarProps {
-  month: Date;
-  onPrevMonth: () => void;
-  onNextMonth: () => void;
+  /** 기간 이동 라벨. 월간은 "2026.09", 주간은 "09.20–09.26" */
+  periodText: string;
+  /** 월간은 한 달씩, 주간은 한 주씩 옮긴다 — 화살표 이름도 그에 맞춘다 */
+  periodUnit: '달' | '주';
+  onPrev: () => void;
+  onNext: () => void;
   view: ViewMode;
   onViewChange: (view: ViewMode) => void;
   type: TypeFilter;
@@ -42,9 +44,10 @@ export interface FilterBarProps {
  * 좁은 화면의 `필터 n` 접기(§5-6)는 이번 착수분 범위 밖이라 칩이 그대로 줄바꿈된다.
  */
 export function FilterBar({
-  month,
-  onPrevMonth,
-  onNextMonth,
+  periodText,
+  periodUnit,
+  onPrev,
+  onNext,
   view,
   onViewChange,
   type,
@@ -59,11 +62,11 @@ export function FilterBar({
   return (
     <div className={styles.bar}>
       <div className={styles.periodNav}>
-        <button type="button" className={styles.navButton} onClick={onPrevMonth} aria-label="이전 달">
+        <button type="button" className={styles.navButton} onClick={onPrev} aria-label={`이전 ${periodUnit}`}>
           <ChevronLeft size={18} aria-hidden />
         </button>
-        <span className={styles.periodLabel}>{monthLabel(month)}</span>
-        <button type="button" className={styles.navButton} onClick={onNextMonth} aria-label="다음 달">
+        <span className={styles.periodLabel}>{periodText}</span>
+        <button type="button" className={styles.navButton} onClick={onNext} aria-label={`다음 ${periodUnit}`}>
           <ChevronRight size={18} aria-hidden />
         </button>
       </div>

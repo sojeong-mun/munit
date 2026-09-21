@@ -1,0 +1,119 @@
+.list {
+  display: block;
+}
+
+.group + .group {
+  margin-top: var(--space-5);
+}
+
+/* 여백만으로는 그룹이 갈라지지 않는다. 달력 요일 줄과 같은 처리 — 틴트 바탕에 위아래 선 —
+   로 날짜를 줄의 머리로 못박는다. sticky 라 그룹을 훑는 동안 어느 날짜인지 계속 남는다 */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-tint);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-regular);
+}
+
+.date {
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+
+.date:hover {
+  color: var(--interactive);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 지금 옆 일간 기록이 보여 주는 날. 색만이 아니라 ▸ 기호를 함께 붙인다 */
+.date[aria-pressed='true'] {
+  color: var(--interactive);
+}
+
+.date[aria-pressed='true']::before {
+  content: '▸ ';
+}
+
+.meta {
+  color: var(--content-muted);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  /* 영수증 절취선과 같은 점선. 기록 사이를 끊되 실선처럼 칸을 만들지는 않는다 */
+  border-bottom: 1px dashed var(--border-subtle);
+}
+
+/* 마지막 줄 아래 여백은 카드 안쪽 여백과 겹쳐 두 배로 벌어진다 */
+.item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* 일간 기록의 영수증과 같은 아이콘 상자. 같은 기록이 두 보기에서 다른 얼굴을 하면 알아보기 어렵다 */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  color: var(--content);
+}
+
+.icon svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.sub {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  flex-shrink: 0;
+}

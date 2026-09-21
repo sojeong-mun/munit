@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TransactionType } from '@/features/category/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
-import { startOfMonth, startOfNextMonth } from './dateUtils';
+import { addDays, isoDate, startOfMonth, startOfNextMonth } from './dateUtils';
 
 export interface RecordFilters {
   type: TransactionType | 'ALL';
@@ -14,19 +14,17 @@ export const ALL_FILTERS: RecordFilters = { type: 'ALL', categoryIds: [], paymen
 const PAGE_SIZE = 200;
 
 /**
- * 월 전체 거래를 한 번에 받는다 — 달력·머리글 합계·일간 기록이 같은 데이터를 나눠 쓰므로
+ * 한 구간[from, to)의 거래를 한 번에 받는다 — 달력·머리글 합계·일간 기록이 같은 데이터를 나눠 쓰므로
  * 날짜별로 따로 조회하지 않는다(R1 작업 지시 §11). 커서 페이지가 남아 있으면 이어 받는다.
  */
-async function fetchAllMonthTransactions(month: Date, filters: RecordFilters): Promise<Transaction[]> {
-  const from = startOfMonth(month).toISOString();
-  const to = startOfNextMonth(month).toISOString();
+async function fetchAllTransactions(from: Date, to: Date, filters: RecordFilters): Promise<Transaction[]> {
   const all: Transaction[] = [];
   let cursor: string | undefined;
 
   do {
     const page = await transactionApi.search({
-      from,
-      to,
+      from: from.toISOString(),
+      to: to.toISOString(),
       type: filters.type === 'ALL' ? undefined : filters.type,
       categoryId: filters.categoryIds.length ? filters.categoryIds : undefined,
       paymentMethodId: filters.paymentMethodIds.length ? filters.paymentMethodIds : undefined,
@@ -40,7 +38,7 @@ async function fetchAllMonthTransactions(month: Date, filters: RecordFilters): P
   return all;
 }
 
-export function useMonthTransactions(month: Date, filters: RecordFilters) {
+export function useMonthTransactions(month: Date, filters: RecordFilters, enabled = true) {
   return useQuery({
     queryKey: [
       'transactions',
@@ -51,6 +49,26 @@ export function useMonthTransactions(month: Date, filters: RecordFilters) {
       filters.categoryIds,
       filters.paymentMethodIds,
     ],
-    queryFn: () => fetchAllMonthTransactions(month, filters),
+    queryFn: () => fetchAllTransactions(startOfMonth(month), startOfNextMonth(month), filters),
+    enabled,
+  });
+}
+
+/**
+ * 주간 보기의 한 주(일~토). 월 데이터를 잘라 쓰지 않는다 — 월을 걸친 주(8/30~9/5)에서는
+ * 앞뒤 달의 기록이 빠진다. 키가 'transactions' 로 시작해 기록 저장·삭제 시 함께 갱신된다.
+ */
+export function useWeekTransactions(weekStart: Date, filters: RecordFilters, enabled = true) {
+  return useQuery({
+    queryKey: [
+      'transactions',
+      'week',
+      isoDate(weekStart),
+      filters.type,
+      filters.categoryIds,
+      filters.paymentMethodIds,
+    ],
+    queryFn: () => fetchAllTransactions(weekStart, addDays(weekStart, 7), filters),
+    enabled,
   });
 }

@@ -1,7 +1,8 @@
 import type { StatsPeriod } from '@/features/stats/api';
-import { isoDate, parseIsoDate, WEEKDAY_LABELS } from '../home/dateUtils';
+// 주 경계는 R1 과 같은 함수를 쓴다. 두 곳에 따로 두면 한쪽만 바뀌어 같은 '주'의 합계가 어긋난다
+import { isoDate, parseIsoDate, startOfWeek, WEEKDAY_LABELS } from '../home/dateUtils';
 
-/** 기간 단위별 기준일 이동. 주는 ISO 기준(월요일 시작)이라 서버 `StatsPeriod` 와 같은 경계를 쓴다 */
+/** 기간 단위별 기준일 이동. 주는 일요일 시작 — 서버 `StatsPeriod`·R1 달력과 같은 경계다 */
 export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: number): string {
   const date = parseIsoDate(anchorIso);
   if (period === 'DAY') date.setDate(date.getDate() + delta);
@@ -18,13 +19,6 @@ export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: numbe
   return isoDate(date);
 }
 
-function startOfIsoWeek(date: Date): Date {
-  const start = new Date(date);
-  // getDay() 는 일요일이 0 이다. 월요일 시작으로 바꾸려면 일요일을 7 로 본다
-  const weekday = start.getDay() === 0 ? 7 : start.getDay();
-  start.setDate(start.getDate() - (weekday - 1));
-  return start;
-}
 
 /**
  * 기준일이 속한 기간에 오늘이 들어 있는가 — 진행 중인 기간인가.
@@ -36,8 +30,8 @@ export function isCurrentPeriod(anchorIso: string, period: StatsPeriod, todayIso
   if (period === 'DAY') return anchorIso === todayIso;
   if (period === 'WEEK') {
     return (
-      isoDate(startOfIsoWeek(parseIsoDate(anchorIso))) ===
-      isoDate(startOfIsoWeek(parseIsoDate(todayIso)))
+      isoDate(startOfWeek(parseIsoDate(anchorIso))) ===
+      isoDate(startOfWeek(parseIsoDate(todayIso)))
     );
   }
   return anchorIso.slice(0, 7) === todayIso.slice(0, 7);
@@ -50,7 +44,7 @@ export function periodLabel(anchorIso: string, period: StatsPeriod): string {
     return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAY_LABELS[date.getDay()]})`;
   }
   if (period === 'WEEK') {
-    const start = startOfIsoWeek(date);
+    const start = startOfWeek(date);
     const end = new Date(start);
     end.setDate(end.getDate() + 6);
     return `${start.getMonth() + 1}월 ${start.getDate()}일 ~ ${end.getMonth() + 1}월 ${end.getDate()}일`;
