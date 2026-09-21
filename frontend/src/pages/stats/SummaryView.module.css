@@ -1,0 +1,35 @@
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+
+/* 두 칸이 나란히 설 때도 건수는 아래 한 줄을 통째로 쓴다 */
+.count {
+  grid-column: 1 / -1;
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { bucketLabel, periodLabel, shiftAnchor } from './statsPeriod';
+
+describe('shiftAnchor', () => {
+  it('일 단위는 하루씩 옮긴다', () => {
+    expect(shiftAnchor('2026-09-21', 'DAY', -1)).toBe('2026-09-20');
+    expect(shiftAnchor('2026-09-30', 'DAY', 1)).toBe('2026-10-01');
+  });
+
+  it('주 단위는 7일씩 옮긴다', () => {
+    expect(shiftAnchor('2026-09-21', 'WEEK', 1)).toBe('2026-09-28');
+    expect(shiftAnchor('2026-09-01', 'WEEK', -1)).toBe('2026-08-25');
+  });
+
+  // 말일 기준일을 그대로 두면 31일→2월에서 달이 넘어간다. 달 이동은 1일로 맞춘다
+  it('월 단위는 기준일을 1일로 맞춰 옮긴다', () => {
+    expect(shiftAnchor('2026-01-31', 'MONTH', 1)).toBe('2026-02-01');
+    expect(shiftAnchor('2026-03-15', 'MONTH', -1)).toBe('2026-02-01');
+  });
+});
+
+describe('periodLabel', () => {
+  it('일 단위는 요일까지 낸다', () => {
+    expect(periodLabel('2026-09-21', 'DAY')).toBe('2026년 9월 21일 (월)');
+  });
+
+  // 주는 월요일 시작이다. 서버 StatsPeriod.WEEK 가 ISO 기준이라 경계를 맞춘다
+  it('주 단위는 월요일부터 일요일까지의 범위를 낸다', () => {
+    expect(periodLabel('2026-09-24', 'WEEK')).toBe('9월 21일 ~ 9월 27일');
+    expect(periodLabel('2026-09-20', 'WEEK')).toBe('9월 14일 ~ 9월 20일');
+  });
+
+  it('월 단위는 연월을 낸다', () => {
+    expect(periodLabel('2026-09-21', 'MONTH')).toBe('2026년 9월');
+  });
+});
+
+describe('bucketLabel', () => {
+  it('시간 눈금은 시각을, 날짜 눈금은 월/일을 낸다', () => {
+    expect(bucketLabel('2026-09-21T13:00:00', 'HOUR')).toBe('13시');
+    expect(bucketLabel('2026-09-21T00:00:00', 'DAY')).toBe('9/21');
+  });
+});

@@ -1,0 +1,69 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* 행 전체가 표적이다 — 막대만 누르게 하면 금액이 작은 항목의 표적이 1~2px 이 된다 */
+.row {
+  display: grid;
+  grid-template-columns: minmax(6ch, 11ch) minmax(0, 1fr) 5ch;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.row:hover {
+  background: var(--surface-tint);
+}
+
+.row[aria-pressed='true'] {
+  background: var(--surface-tint);
+  outline: 1px solid var(--border-strong);
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deleted {
+  margin-left: var(--space-1);
+  color: var(--content-muted);
+  font-size: var(--text-body-xs);
+}
+
+.track {
+  display: block;
+  height: 16px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  /* 조각 사이 --surface 경계를 남긴다 — 5색의 상호 대비가 1.0 이라 맞붙으면 하나로 보인다 */
+  border-right: 2px solid var(--surface);
+}
+
+.ratio {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .row {
+    grid-template-columns: minmax(5ch, 8ch) minmax(0, 1fr) 4ch;
+  }
+}
