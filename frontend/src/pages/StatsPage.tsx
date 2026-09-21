@@ -7,6 +7,7 @@ import { categoryApi, type TransactionType } from '@/features/category/api';
 import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { statsApi, type BreakdownGroup, type StatsPeriod, type StatsQuery } from '@/features/stats/api';
 import { formatWon, isoDate } from './home/dateUtils';
+import { toRecordSearch } from './home/recordConditions';
 import { BreakdownBars } from './stats/BreakdownBars';
 import { BreakdownTiles } from './stats/BreakdownTiles';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
@@ -287,8 +288,22 @@ export function StatsPage() {
         </>
       )}
 
-      {/* 조건 전달은 R1 주간 보기가 아직 없어 붙이지 못한다 — 지금은 화면 이동만 한다 */}
-      <Link className={styles.related} to="/">
+      {/* 같은 조건을 기록 화면에 넘긴다. 기간 단위 [주] 는 R1 주간, [월]·[일] 은 R1 월간으로 연다 —
+          R1 에는 일 보기가 없어, 그날을 고른 월간(옆 일간 기록이 그날)이 가장 가깝다.
+          주 경계는 두 화면 모두 일요일 시작이라 같은 '주'가 열린다 */}
+      <Link
+        className={styles.related}
+        to={{
+          pathname: '/',
+          search: toRecordSearch({
+            view: period === 'WEEK' ? 'week' : 'month',
+            date: anchorIso,
+            type,
+            categoryIds,
+            paymentMethodIds,
+          }),
+        }}
+      >
         같은 조건의 기록 보기
         <ArrowRight size={16} aria-hidden />
       </Link>

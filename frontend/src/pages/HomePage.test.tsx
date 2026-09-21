@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import type { Transaction, TransactionPage } from '@/features/transaction/api';
 import { HomePage } from './HomePage';
 import { addDays, dayLabel, isoDate, monthLabel, startOfWeek, weekLabel } from './home/dateUtils';
@@ -40,11 +41,13 @@ function page(items: Transaction[]): TransactionPage {
   return { items };
 }
 
-function renderHomePage() {
+function renderHomePage(path = '/') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <HomePage />
+      <MemoryRouter initialEntries={[path]}>
+        <HomePage />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -166,6 +169,30 @@ describe('HomePage', () => {
 
       expect(screen.getByText(monthLabel(moved))).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '다음 달' })).toBeInTheDocument();
+    },
+    TEST_TIMEOUT,
+  );
+  // 분석(A1)의 "같은 조건의 기록 보기"가 넘긴 조건으로 연다
+  it(
+    '링크로 넘어온 보기·날짜·유형·필터로 첫 화면을 연다',
+    async () => {
+      vi.mocked(transactionApi.search).mockResolvedValue(page([]));
+      renderHomePage('/?view=week&date=2026-09-22&type=EXPENSE&categoryId=1&paymentMethodId=2');
+
+      expect(await screen.findByText('09.20–09.26', undefined, FIND_TIMEOUT)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '주간' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: '지출' })).toHaveAttribute('aria-pressed', 'true');
+      await waitFor(() =>
+        expect(transactionApi.search).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            from: new Date(2026, 8, 20).toISOString(),
+            to: new Date(2026, 8, 27).toISOString(),
+            type: 'EXPENSE',
+            categoryId: [1],
+            paymentMethodId: [2],
+          }),
+        ),
+      );
     },
     TEST_TIMEOUT,
   );

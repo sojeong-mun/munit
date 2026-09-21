@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, ErrorRetry } from '@/components/ui';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -26,6 +27,7 @@ import {
   startOfWeek,
   weekLabel,
 } from './home/dateUtils';
+import { readRecordConditions } from './home/recordConditions';
 import { useMonthTransactions, useWeekTransactions, type RecordFilters } from './home/useMonthTransactions';
 import styles from './HomePage.module.css';
 
@@ -50,12 +52,17 @@ export function HomePage() {
   const openCreate = useRecordSheetStore((s) => s.openCreate);
   const openEdit = useRecordSheetStore((s) => s.openEdit);
 
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
-  const [selectedDate, setSelectedDate] = useState(() => isoDate(new Date()));
-  const [view, setView] = useState<ViewMode>('month');
-  const [type, setType] = useState<TypeFilter>('ALL');
-  const [categoryIds, setCategoryIds] = useState<number[]>([]);
-  const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>([]);
+  // 분석(A1)의 "같은 조건의 기록 보기"가 URL 로 넘긴 조건. 첫 진입 때 한 번만 읽는다 —
+  // 이후 조작은 화면 상태가 맡고 URL 에 되쓰지 않는다
+  const [searchParams] = useSearchParams();
+  const [initial] = useState(() => readRecordConditions(searchParams));
+
+  const [selectedDate, setSelectedDate] = useState(() => initial.date ?? isoDate(new Date()));
+  const [month, setMonth] = useState(() => startOfMonth(parseIsoDate(selectedDate)));
+  const [view, setView] = useState<ViewMode>(initial.view ?? 'month');
+  const [type, setType] = useState<TypeFilter>(initial.type ?? 'ALL');
+  const [categoryIds, setCategoryIds] = useState<number[]>(initial.categoryIds ?? []);
+  const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>(initial.paymentMethodIds ?? []);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
