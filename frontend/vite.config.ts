@@ -27,11 +27,11 @@ export default defineConfig({
     restoreMocks: true,
     // 기본 5초는 부하가 걸릴 때 오탐을 낸다. 실제로 멈춘 테스트는 15초면 잡힌다
     testTimeout: 15000,
-    // threads 로는 못 바꾼다 — DateTimeField 의 DST 테스트가 파일별 TZ 에 기대고 있어
-    // 워커를 공유하면 깨진다. forks 를 유지하되 동시 실행 수를 낮춘다:
-    // "dateUtils 의 export 가 함수가 아니다" 류의 오류가 파일을 옮겨 가며 산발적으로 났고
-    // (격리 실행에서는 전부 통과) 모듈 러너가 부분 초기화된 모듈을 돌려주는 경합으로 보인다
-    maxWorkers: 4,
+    // 풀은 기본 forks 를 유지한다 — threads 는 DateTimeField 의 DST 테스트가 파일별 TZ 에
+    // 기대고 있어 워커를 공유하면 깨진다.
+    // vitest 4.0.0 에서 "dateUtils 의 export 가 함수가 아니다" 류 오류가 파일을 옮겨 가며 나서
+    // maxWorkers 를 4 로 묶었었다. 4.1.11 로 올린 뒤 제한 없이 6회 연속 통과해 제한을 뺐다
+    // (2026-09-21). 다시 나타나면 maxWorkers 부터 되살려 본다
     // CSS를 처리하지 않는다. 클래스명이 빌드와 달라지므로 테스트는 ARIA·DOM으로만 검증한다
     css: false,
   },
