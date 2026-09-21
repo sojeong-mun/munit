@@ -10,7 +10,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: start;
+  /* start 로 두면 짧은 카드가 위에 떠 두 칸의 바닥이 어긋난다 — 같은 높이로 세운다 */
+  align-items: stretch;
 }
 
 @media (max-width: 760px) {
@@ -32,7 +33,7 @@
   margin-top: var(--space-3);
 }
 
-/* 그래프와 선택 항목 수치는 한 카드 안의 두 층이다 — 선으로 갈라 둔다 */
+/* 타일과 선택 항목 수치는 한 카드 안의 두 층이다 — 선으로 갈라 둔다 */
 .split {
   width: 100%;
   border: 0;

@@ -41,6 +41,9 @@ function toggleId(ids: number[], id: number): number[] {
  * 두 표현이 서로 다른 질문("누가 더 큰가" / "무엇이 이 기간을 채웠나")에 답하고 같은 선택을
  * 공유하므로, 고르게 하는 대신 둘 다 보여 준다.
  *
+ * <p>선택 항목 수치는 <b>타일 카드 아래</b>에 둔다. 막대 카드가 항목 수만큼 길어지는 쪽이라
+ * 수치까지 그쪽에 붙이면 두 칸의 세로 길이가 크게 벌어진다.
+ *
  * <p>추이 두 층은 두 보기 공통으로 화면 아래에 깔린다(설계서 §3 ⑤) — 누적 곡선이 위,
  * 농도 스트립이 그 아래다.
  */
@@ -162,27 +165,6 @@ export function StatsPage() {
                 />,
               )}
             </div>
-
-            <hr className={styles.split} />
-
-            <p className={styles.sectionLabel}>선택 항목</p>
-            {selected ? (
-              <div className={styles.picked}>
-                <p className={styles.pickedName}>
-                  {selected.label}
-                  {selected.deleted && <span className={styles.deleted}>(삭제됨)</span>}
-                </p>
-                <Amount value={selected.amount} type={type === 'EXPENSE' ? 'expense' : 'income'} size="md" />
-                <p className={styles.pickedMeta}>
-                  전체의 {(selected.ratio * 100).toFixed(1)}% · {selected.count}건
-                </p>
-                <p className={styles.pickedMeta}>
-                  기간 합계 {formatWon(breakdownQuery.data?.total ?? 0)}원
-                </p>
-              </div>
-            ) : (
-              <p className={styles.pickedMeta}>그래프에서 항목을 고르면 수치가 여기 나와요</p>
-            )}
           </Card>
 
           {items.length > 0 && (
@@ -196,6 +178,28 @@ export function StatsPage() {
                   onSelect={setSelectedKey}
                 />
               </div>
+
+              {/* 두 카드의 세로 길이를 맞추려고 수치를 이쪽 아래에 둔다. 막대 카드가 훨씬 길다 */}
+              <hr className={styles.split} />
+
+              <p className={styles.sectionLabel}>선택 항목</p>
+              {selected ? (
+                <div className={styles.picked}>
+                  <p className={styles.pickedName}>
+                    {selected.label}
+                    {selected.deleted && <span className={styles.deleted}>(삭제됨)</span>}
+                  </p>
+                  <Amount value={selected.amount} type={type === 'EXPENSE' ? 'expense' : 'income'} size="md" />
+                  <p className={styles.pickedMeta}>
+                    전체의 {(selected.ratio * 100).toFixed(1)}% · {selected.count}건
+                  </p>
+                  <p className={styles.pickedMeta}>
+                    기간 합계 {formatWon(breakdownQuery.data?.total ?? 0)}원
+                  </p>
+                </div>
+              ) : (
+                <p className={styles.pickedMeta}>그래프에서 항목을 고르면 수치가 여기 나와요</p>
+              )}
             </Card>
           )}
         </div>
