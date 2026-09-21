@@ -67,3 +67,15 @@
 - `--icon-*` 토큰을 기존 `--mascot-*` 패턴과 동일하게 설계해 일관성 있고, `tsc --noEmit` 통과.
 - 구 컴포넌트(`CategoryPixelIcon.tsx`, `categoryIcons.ts`) 삭제 후 참조가 하나도 남지 않음 — 죽은 코드 없이 깔끔하게 교체됨.
 - `ManagePage.module.css`를 여러 패널이 공유하지만 `.icon` 클래스가 다른 곳에서 이미 쓰이고 있지 않아 충돌 위험 없음을 확인.
+
+---
+
+### 반영 결과 (2026-09-21, 브랜치 `fix/category-icon-review-followups`)
+| 항목 | 처리 | 내용 |
+|---|---|---|
+| 🟡 Warning 1 | 반영 | `categoryIconMaps.test.ts` 추가 — 26종 전수 16×16·허용 문자 검사. `CATEGORY_ICON_KEYS` export 추가. 리뷰 범위 밖이지만 같은 부류(캐스팅에 가려진 조용한 폴백)라 기본 lucide 매핑 14종이 "기타"로 떨어지지 않는지도 함께 검사 |
+| 🟢 Suggestion 1 | 반영 | `ManagePage.module.css` 주석을 "테두리·색상 스타일만 맞춘다 — 크기는 36px(영수증은 44px)"로 정정 |
+| 🟢 Suggestion 2 | 반영 | `CategoryIcon`의 `runs`·`groups` 계산을 `useMemo([rows])` 하나로 통합 |
+
+- 검증: `npm run typecheck` 통과, `vitest run` 40파일 454건 통과, `npm run build` 통과.
+- 미검증: `/manage`·홈 영수증의 실브라우저 렌더 확인 — 두 화면 모두 로그인 필요, 로컬 PostgreSQL 부재. 렌더 결과는 계산 위치만 옮긴 변경이라 동일해야 하며, 기존 `Receipt`·`CategoriesPanel` 테스트가 통과한 것을 근거로 삼는다.

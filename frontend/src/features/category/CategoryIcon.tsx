@@ -131,11 +131,12 @@ export interface CategoryIconProps {
 export const CategoryIcon = memo(function CategoryIcon({ icon, type, className }: CategoryIconProps) {
   const key = resolveCategoryIconKey(icon, type);
   const rows = categoryIconRows(key);
-  const runs = useMemo(() => buildRuns(resolveCells(rows)), [rows]);
-
-  const groups = DRAW_ORDER.map((token) => runs.filter((r) => r.token === token)).filter(
-    (items) => items.length > 0,
-  );
+  const groups = useMemo(() => {
+    const runs = buildRuns(resolveCells(rows));
+    return DRAW_ORDER.map((token) => runs.filter((r) => r.token === token)).filter(
+      (items) => items.length > 0,
+    );
+  }, [rows]);
 
   return (
     <svg

@@ -478,6 +478,8 @@ const ICON_MAPS = {
 
 export type CategoryIconKey = keyof typeof ICON_MAPS;
 
+export const CATEGORY_ICON_KEYS = Object.keys(ICON_MAPS) as CategoryIconKey[];
+
 /** 지출 기본 카테고리(V2__seed_default_templates.sql)의 lucide 아이콘명 → 아이콘 슬러그 */
 const EXPENSE_LUCIDE_TO_SLUG: Record<string, string> = {
   utensils: 'food',
