@@ -702,7 +702,7 @@ svg.picks { overflow: visible; }
 
 <section class="section" id="decision-3">
   <h2>데스크톱 차트 배치 (§5) — 확정: 2열</h2>
-  <p class="lede">확정안을 실제 화면 골격에 얹었다 — 왼쪽 칸은 분류 그래프 + 선택 항목 수치, 오른쪽 칸은 누적 곡선(E), 아래 카드는 농도 스트립(H). 모바일(760px 이하)에서는 항상 1열이다.</p>
+  <p class="lede">확정안을 실제 화면 골격에 얹었다 — 왼쪽 칸은 <b>막대 + 선택 항목 수치</b>, 오른쪽 칸은 <b>비중 타일</b>, 아래는 누적 곡선과 농도 스트립이다. <b>표현 전환 컨트롤은 두지 않는다</b>: 두 표현이 서로 다른 질문에 답하고 같은 선택을 공유하므로 고르게 하는 대신 둘 다 보여 준다. 모바일(760px 이하)에서는 항상 1열이다.</p>
   <div class="toolbar">
     <div class="segmented" role="group" aria-label="데스크톱 배치">
       <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
@@ -753,16 +753,10 @@ svg.picks { overflow: visible; }
     </div>
 
     <div data-view="breakdown">
-      <div class="chart-head">
-        <div class="segmented" role="group" aria-label="분류 선택">
-          <button type="button" aria-pressed="true">카테고리</button>
-          <button type="button" aria-pressed="false">결제수단</button>
-          <button type="button" aria-pressed="false">고정 거래</button>
-        </div>
-        <div class="segmented" role="group" aria-label="그래프 표현">
-          <button type="button" data-shape-pick="bars" aria-pressed="true">막대</button>
-          <button type="button" data-shape-pick="tiles" aria-pressed="false">타일</button>
-        </div>
+      <div class="segmented" role="group" aria-label="분류 선택">
+        <button type="button" aria-pressed="true">카테고리</button>
+        <button type="button" aria-pressed="false">결제수단</button>
+        <button type="button" aria-pressed="false">고정 거래</button>
       </div>
       <div class="analysis" data-layout="two">
         <div class="card">
@@ -773,10 +767,15 @@ svg.picks { overflow: visible; }
           <p class="summary-card__hint">그래프에서 항목을 고르면 이 줄만 바뀐다. 화면은 넘어가지 않는다(§7-1).</p>
         </div>
         <div class="card">
-          <p class="summary-card__label">누적 지출</p>
-          <div class="chart-slot" data-slot="screen-pace"></div>
+          <p class="summary-card__label">비중 타일</p>
+          <div class="chart-slot" data-slot="screen-tile"></div>
         </div>
       </div>
+    </div>
+
+    <div class="card trend-block">
+      <p class="summary-card__label">누적 지출</p>
+      <div class="chart-slot" data-slot="screen-pace" style="min-height: 0"></div>
     </div>
 
     <div class="card trend-block">
@@ -1020,6 +1019,7 @@ bars('bar'); tiles('tile'); bars('screen-chart');
 
 trendPace('trend-pace');
 trendPace('screen-pace');
+tiles('screen-tile');
 trendStrip('trend-strip');
 trendStrip('screen-trend');
 
@@ -1054,16 +1054,6 @@ document.querySelectorAll('[data-layout-pick]').forEach((button) => {
   button.addEventListener('click', () => {
     document.querySelector('.analysis').dataset.layout = button.dataset.layoutPick;
     document.querySelectorAll('[data-layout-pick]').forEach((other) =>
-      other.setAttribute('aria-pressed', String(other === button)));
-  });
-});
-
-document.querySelectorAll('[data-shape-pick]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const shape = button.dataset.shapePick;
-    if (shape === 'bars') bars('screen-chart'); else tiles('screen-chart');
-    bindPicks('screen-chart');
-    document.querySelectorAll('[data-shape-pick]').forEach((other) =>
       other.setAttribute('aria-pressed', String(other === button)));
   });
 });

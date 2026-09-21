@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
@@ -96,36 +96,42 @@ describe('StatsPage', () => {
     expect(screen.queryByText('12.4%')).not.toBeInTheDocument();
   });
 
-  it('항목 분석으로 바꾸면 분류 막대가 나오고 첫 항목이 선택돼 있다', async () => {
+  it('항목 분석으로 바꾸면 막대와 타일이 나란히 서고 첫 항목이 선택돼 있다', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
 
-    expect(await screen.findByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
+    const bars = within(await screen.findByRole('list'));
+    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
+    expect(bars.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(tiles.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('전체의 40.6% · 4건')).toBeInTheDocument();
   });
 
-  it('막대를 고르면 수치 카드만 바뀐다 — 화면은 그대로다', async () => {
+  it('막대를 고르면 수치 줄만 바뀐다 — 화면은 그대로다', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
-    await user.click(await screen.findByRole('button', { name: /식비/ }));
+    const bars = within(await screen.findByRole('list'));
+    await user.click(bars.getByRole('button', { name: /식비/ }));
 
     expect(screen.getByText('전체의 30.4% · 37건')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(bars.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('표현을 타일로 바꿔도 고른 항목이 유지된다', async () => {
+  // 두 표현은 전환하지 않고 나란히 선다. 어느 쪽에서 골라도 선택은 하나다
+  it('타일에서 고른 항목이 막대와 수치 줄에도 반영된다', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
-    await user.click(await screen.findByRole('button', { name: /식비/ }));
-    await user.click(screen.getByRole('button', { name: '타일' }));
+    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
+    await user.click(tiles.getByRole('button', { name: /식비/ }));
 
-    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
+    const bars = within(screen.getByRole('list'));
+    expect(bars.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('전체의 30.4% · 37건')).toBeInTheDocument();
   });
 
@@ -184,6 +190,7 @@ describe('StatsPage', () => {
 
     expect(await screen.findByText('누적 지출')).toBeInTheDocument();
     expect(screen.getByText('선택 항목')).toBeInTheDocument();
+    expect(screen.getByText('비중 타일')).toBeInTheDocument();
     expect(screen.getByText('날짜별 추이')).toBeInTheDocument();
   });
 

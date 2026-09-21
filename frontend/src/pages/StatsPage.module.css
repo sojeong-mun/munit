@@ -4,10 +4,11 @@
   gap: var(--gap-stack);
 }
 
-/* 그래프 | 선택 항목 수치. 조각을 고르고 수치를 읽는 동선을 짧게 둔다 (2026-09-21 시안 확정) */
+/* 막대 | 타일. 두 표현을 나란히 두고 전환하지 않는다 (2026-09-21 확정).
+   3:2 로 기울이면 타일 12칸이 좁아져 작은 타일의 이름이 잘린다 — 반씩 나눈다 */
 .analysis {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
 }

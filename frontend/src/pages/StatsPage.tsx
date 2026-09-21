@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
@@ -28,18 +28,6 @@ const GROUP_OPTIONS: { value: BreakdownGroup; label: string }[] = [
   { value: 'RECURRING', label: '고정 거래' },
 ];
 
-/**
- * 분류 그래프의 두 표현 (2026-09-21 시안 확정). 막대는 "누가 더 큰가"(순위·정확한 비교),
- * 타일은 "무엇이 이 기간을 채웠나"(전체 그림)를 답한다. 같은 데이터·같은 선택을 공유하므로
- * 전환해도 고른 항목이 유지된다.
- */
-type BreakdownShape = 'bars' | 'tiles';
-
-const SHAPE_OPTIONS: { value: BreakdownShape; label: string }[] = [
-  { value: 'bars', label: '막대' },
-  { value: 'tiles', label: '타일' },
-];
-
 function toggleId(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((existing) => existing !== id) : [...ids, id];
 }
@@ -49,11 +37,12 @@ function toggleId(ids: number[], id: number): number[] {
  * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
- * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 데스크톱은 2열.
+ * 확정했다 — 분류는 <b>가로 막대와 카테고리 타일을 2열로 나란히</b> 둔다. 전환 컨트롤은 없다:
+ * 두 표현이 서로 다른 질문("누가 더 큰가" / "무엇이 이 기간을 채웠나")에 답하고 같은 선택을
+ * 공유하므로, 고르게 하는 대신 둘 다 보여 준다.
  *
- * <p>추이 두 층은 한 카드에 붙이지 않는다. <b>누적 곡선</b>은 항목 분석 2열의 오른쪽 칸에서
- * 분류 그래프와 나란히 서고, <b>농도 스트립</b>은 두 보기 공통으로 화면 아래에 깔린다
- * (설계서 §3 ⑤). 요약 보기에서는 누적 곡선이 스트립 카드 바로 위에 붙는다.
+ * <p>추이 두 층은 두 보기 공통으로 화면 아래에 깔린다(설계서 §3 ⑤) — 누적 곡선이 위,
+ * 농도 스트립이 그 아래다.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -61,7 +50,6 @@ export function StatsPage() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [view, setView] = useState<StatsView>('summary');
   const [group, setGroup] = useState<BreakdownGroup>('CATEGORY');
-  const [shape, setShape] = useState<BreakdownShape>('bars');
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -96,7 +84,7 @@ export function StatsPage() {
     enabled: view === 'breakdown',
   });
 
-  // 두 보기가 같은 누적 곡선을 쓴다. 자리만 다르다 — 항목 분석은 2열 오른쪽, 요약은 스트립 위
+  // 두 보기가 같은 누적 곡선을 쓴다. 자리도 같다 — 농도 스트립 카드 바로 위
   const paceBlock = trendQuery.isPending ? (
     <Skeleton lines={3} label="누적 지출을 불러오는 중" />
   ) : trendQuery.isError ? (
@@ -111,6 +99,23 @@ export function StatsPage() {
   );
 
   const items = breakdownQuery.data?.items ?? [];
+
+  /**
+   * 로딩·에러·빈 상태는 막대 카드 하나가 맡는다. 타일 카드는 그릴 항목이 있을 때만 서므로
+   * 같은 안내가 나란히 두 번 뜨지 않는다
+   */
+  const renderBreakdown = (chart: ReactNode) => {
+    if (breakdownQuery.isPending) return <Skeleton lines={5} label="항목 분석을 불러오는 중" />;
+    if (breakdownQuery.isError) {
+      return <ErrorRetry message="항목 분석을 불러오지 못했어요" onRetry={() => breakdownQuery.refetch()} />;
+    }
+    if (items.length === 0) {
+      return (
+        <EmptyState title="이 조건에 맞는 기록이 없어요" description="기간을 넓히거나 필터를 줄여 보세요" />
+      );
+    }
+    return chart;
+  };
   // 선택은 조건이 바뀌면 사라진다. 지난 조건의 키를 붙들고 있으면 빈 카드가 남는다
   const selected = items.find((item) => item.key === selectedKey) ?? items[0];
 
@@ -146,40 +151,15 @@ export function StatsPage() {
       ) : (
         <div className={styles.analysis}>
           <Card>
-            <div className={styles.chartHead}>
-              <SegmentedControl label="분류 선택" options={GROUP_OPTIONS} value={group} onValueChange={setGroup} />
-              <SegmentedControl
-                label="그래프 표현"
-                options={SHAPE_OPTIONS}
-                value={shape}
-                onValueChange={setShape}
-                dense
-              />
-            </div>
+            <SegmentedControl label="분류 선택" options={GROUP_OPTIONS} value={group} onValueChange={setGroup} />
             <div className={styles.chart}>
-              {breakdownQuery.isPending ? (
-                <Skeleton lines={5} label="항목 분석을 불러오는 중" />
-              ) : breakdownQuery.isError ? (
-                <ErrorRetry message="항목 분석을 불러오지 못했어요" onRetry={() => breakdownQuery.refetch()} />
-              ) : items.length === 0 ? (
-                <EmptyState
-                  title="이 조건에 맞는 기록이 없어요"
-                  description="기간을 넓히거나 필터를 줄여 보세요"
-                />
-              ) : shape === 'bars' ? (
+              {renderBreakdown(
                 <BreakdownBars
                   items={items}
-                  total={breakdownQuery.data.total}
+                  total={breakdownQuery.data?.total ?? 0}
                   selectedKey={selected?.key ?? null}
                   onSelect={setSelectedKey}
-                />
-              ) : (
-                <BreakdownTiles
-                  items={items}
-                  total={breakdownQuery.data.total}
-                  selectedKey={selected?.key ?? null}
-                  onSelect={setSelectedKey}
-                />
+                />,
               )}
             </div>
 
@@ -205,11 +185,23 @@ export function StatsPage() {
             )}
           </Card>
 
-          <Card>{paceBlock}</Card>
+          {items.length > 0 && (
+            <Card>
+              <p className={styles.sectionLabel}>비중 타일</p>
+              <div className={styles.chart}>
+                <BreakdownTiles
+                  items={items}
+                  total={breakdownQuery.data?.total ?? 0}
+                  selectedKey={selected?.key ?? null}
+                  onSelect={setSelectedKey}
+                />
+              </div>
+            </Card>
+          )}
         </div>
       )}
 
-      {view === 'summary' && <Card>{paceBlock}</Card>}
+      <Card>{paceBlock}</Card>
 
       <Card>
         <p className={styles.sectionLabel}>날짜별 추이</p>
