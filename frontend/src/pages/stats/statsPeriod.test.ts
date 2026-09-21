@@ -31,10 +31,11 @@ describe('periodLabel', () => {
     expect(periodLabel('2026-09-21', 'DAY')).toBe('2026년 9월 21일 (월)');
   });
 
-  // 주는 월요일 시작이다. 서버 StatsPeriod.WEEK 가 ISO 기준이라 경계를 맞춘다
-  it('주 단위는 월요일부터 일요일까지의 범위를 낸다', () => {
-    expect(periodLabel('2026-09-24', 'WEEK')).toBe('9월 21일 ~ 9월 27일');
-    expect(periodLabel('2026-09-20', 'WEEK')).toBe('9월 14일 ~ 9월 20일');
+  // 주는 일요일 시작이다. 서버 StatsPeriod.WEEK·R1 달력과 경계를 맞춘다
+  it('주 단위는 일요일부터 토요일까지의 범위를 낸다', () => {
+    expect(periodLabel('2026-09-24', 'WEEK')).toBe('9월 20일 ~ 9월 26일');
+    expect(periodLabel('2026-09-20', 'WEEK')).toBe('9월 20일 ~ 9월 26일');
+    expect(periodLabel('2026-09-19', 'WEEK')).toBe('9월 13일 ~ 9월 19일');
   });
 
   it('월 단위는 연월을 낸다', () => {
@@ -58,10 +59,12 @@ describe('isCurrentPeriod', () => {
     expect(isCurrentPeriod('2025-09-21', 'MONTH', today)).toBe(false);
   });
 
-  // 주는 월요일 시작이다. 일요일 9/20 은 지난주, 일요일 9/27 은 이번 주다
-  it('주는 같은 ISO 주이면 진행 중이다', () => {
-    expect(isCurrentPeriod('2026-09-27', 'WEEK', today)).toBe(true);
-    expect(isCurrentPeriod('2026-09-20', 'WEEK', today)).toBe(false);
+  // 주는 일요일 시작이다. 일요일 9/20·토요일 9/26 은 이번 주, 토요일 9/19·일요일 9/27 은 아니다
+  it('주는 같은 주(일~토)이면 진행 중이다', () => {
+    expect(isCurrentPeriod('2026-09-20', 'WEEK', today)).toBe(true);
+    expect(isCurrentPeriod('2026-09-26', 'WEEK', today)).toBe(true);
+    expect(isCurrentPeriod('2026-09-19', 'WEEK', today)).toBe(false);
+    expect(isCurrentPeriod('2026-09-27', 'WEEK', today)).toBe(false);
   });
 
   it('일은 같은 날이어야 진행 중이다', () => {
