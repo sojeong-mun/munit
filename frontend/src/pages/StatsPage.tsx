@@ -34,7 +34,8 @@ function toggleId(ids: number[], id: number): number[] {
  * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
- * 확정했다 — 분류는 가로 막대, 추이는 막대, 데스크톱은 2열.
+ * 확정했다 — 분류는 비중 순위 막대, 데스크톱은 2열. 추이 형태는 재시안 선택 대기 중이라
+ * 임시로 막대를 쓴다.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -122,6 +123,7 @@ export function StatsPage() {
                 <BreakdownBars
                   items={items}
                   total={breakdownQuery.data.total}
+                  type={type}
                   selectedKey={selected?.key ?? null}
                   onSelect={setSelectedKey}
                 />
