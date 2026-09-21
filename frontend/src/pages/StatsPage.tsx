@@ -11,7 +11,8 @@ import { BreakdownBars } from './stats/BreakdownBars';
 import { BreakdownTiles } from './stats/BreakdownTiles';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
 import { SummaryView } from './stats/SummaryView';
-import { TrendPanel } from './stats/TrendPanel';
+import { TrendPace } from './stats/TrendPace';
+import { TrendStrip } from './stats/TrendStrip';
 import { shiftAnchor } from './stats/statsPeriod';
 import { tickCount } from './stats/trendScale';
 import styles from './StatsPage.module.css';
@@ -48,8 +49,11 @@ function toggleId(ids: number[], id: number): number[] {
  * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
- * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 추이는 누적 곡선 + 농도
- * 스트립 합본, 데스크톱은 2열.
+ * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 데스크톱은 2열.
+ *
+ * <p>추이 두 층은 한 카드에 붙이지 않는다. <b>누적 곡선</b>은 항목 분석 2열의 오른쪽 칸에서
+ * 분류 그래프와 나란히 서고, <b>농도 스트립</b>은 두 보기 공통으로 화면 아래에 깔린다
+ * (설계서 §3 ⑤). 요약 보기에서는 누적 곡선이 스트립 카드 바로 위에 붙는다.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -91,6 +95,20 @@ export function StatsPage() {
     queryFn: () => statsApi.breakdown(query, group),
     enabled: view === 'breakdown',
   });
+
+  // 두 보기가 같은 누적 곡선을 쓴다. 자리만 다르다 — 항목 분석은 2열 오른쪽, 요약은 스트립 위
+  const paceBlock = trendQuery.isPending ? (
+    <Skeleton lines={3} label="누적 지출을 불러오는 중" />
+  ) : trendQuery.isError ? (
+    <ErrorRetry message="누적 지출을 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
+  ) : (
+    <TrendPace
+      trend={trendQuery.data}
+      previous={previousQuery.data}
+      type={type}
+      expectedTicks={tickCount(period, anchorIso)}
+    />
+  );
 
   const items = breakdownQuery.data?.items ?? [];
   // 선택은 조건이 바뀌면 사라진다. 지난 조건의 키를 붙들고 있으면 빈 카드가 남는다
@@ -164,9 +182,9 @@ export function StatsPage() {
                 />
               )}
             </div>
-          </Card>
 
-          <Card>
+            <hr className={styles.split} />
+
             <p className={styles.sectionLabel}>선택 항목</p>
             {selected ? (
               <div className={styles.picked}>
@@ -186,8 +204,12 @@ export function StatsPage() {
               <p className={styles.pickedMeta}>그래프에서 항목을 고르면 수치가 여기 나와요</p>
             )}
           </Card>
+
+          <Card>{paceBlock}</Card>
         </div>
       )}
+
+      {view === 'summary' && <Card>{paceBlock}</Card>}
 
       <Card>
         <p className={styles.sectionLabel}>날짜별 추이</p>
@@ -196,9 +218,8 @@ export function StatsPage() {
         ) : trendQuery.isError ? (
           <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
         ) : (
-          <TrendPanel
+          <TrendStrip
             trend={trendQuery.data}
-            previous={previousQuery.data}
             type={type}
             period={period}
             expectedTicks={tickCount(period, anchorIso)}

@@ -1,0 +1,86 @@
+/* 누적 지출 곡선 — 지난 기간 점선과 겹쳐 페이스를 비교한다 */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.hint {
+  font-size: var(--text-body-xs);
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.axisText {
+  font-size: 10px;
+  fill: var(--content-muted);
+}
+
+/* 지난 기간은 점선이다 — 색만 달리하면 두 선이 같은 무게로 읽혀 어느 쪽이 지금인지 흐려진다 */
+.before {
+  fill: none;
+  stroke: var(--content-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.now {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 2.5;
+}
+
+.head {
+  fill: var(--chart-1);
+}
+
+.diffUp,
+.diffDown {
+  font-family: var(--font-display);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.diffUp {
+  fill: var(--data-expense);
+}
+
+.diffDown {
+  fill: var(--data-income);
+}
+
+.total {
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+
+.total b {
+  font-family: var(--font-amount);
+  font-weight: var(--weight-regular);
+  color: var(--content);
+}
+
+.empty {
+  padding: var(--space-4) 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+}

@@ -651,24 +651,25 @@ svg.picks { overflow: visible; }
 </section>
 
 <section class="section" id="decision-2">
-  <h2>날짜별 추이 (§4-14) — 확정: E + H 합본</h2>
+  <h2>날짜별 추이 (§4-14) — 확정: E · H 를 각자 자리에</h2>
   <p class="lede">
-    <b>둘을 한 카드에 세로로 잇는다.</b> 위에 E 누적 곡선(이 달 페이스), 구분선, 아래에 H 농도 스트립(날짜별 세기).
-    서로 다른 질문에 답하면서 가로축(기간)이 같아 한 번에 읽힌다 — 곡선이 가팔라진 구간 바로 아래에
-    진한 칸이 몰려 있는 식으로 위아래가 서로를 설명한다.
+    <b>둘을 한 카드에 붙이지 않는다.</b> E 누적 곡선은 항목 분석 2열의 <b>오른쪽 칸</b>에서 분류 그래프와 나란히 서고,
+    H 농도 스트립은 두 보기 공통으로 화면 아래에 깔린다(§3 ⑤). 요약 보기에서는 곡선이 스트립 카드 바로 위에 붙는다.
+    선택 항목 수치는 분류 그래프와 같은 카드 안으로 내려간다.
   </p>
 
   <div class="options options--single">
     <div class="card option">
-      <div class="option__head"><span class="option__name">추이 패널 (합본)</span><span class="option__note">E 위 · H 아래</span></div>
+      <div class="option__head"><span class="option__name">두 층</span><span class="option__note">E · H</span></div>
       <p class="option__note">누적 지출 — 지난달 같은 시점과 비교</p>
       <div class="chart-slot" data-slot="trend-pace"></div>
       <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-3) 0" />
       <p class="option__note">날짜별 세기 — 칸을 누르면 그날 기록</p>
       <div class="chart-slot" data-slot="trend-strip" style="min-height: 0"></div>
       <p class="option__verdict">
-        <b>왜 합치나</b> E 는 "지난달보다 빨리 쓰고 있나"만 답하고 하루 금액을 못 보여 준다. H 는 그 반대다.
-        가로축이 같은 기간이라 세로로 이으면 두 질문이 한 화면에서 풀린다.
+        <b>왜 둘 다</b> E 는 "지난달보다 빨리 쓰고 있나"만 답하고 하루 금액을 못 보여 준다. H 는 그 반대다.
+        <b>왜 안 붙이나</b> 한 카드에 세로로 이으면 카드가 300px 를 넘어 항목 분석 2열의 오른쪽 칸이 비어 보인다 —
+        곡선을 그 칸으로 보내면 분류 그래프와 나란히 읽히고 스트립은 가로 전체를 쓴다.
         <b>비용</b> 세로 공간이 E(약 190px) + H(약 110px) 로 늘고, 이전 기간 <code>trend</code> 호출이 하나 더 붙는다(요청 +1).
         <b>구현 주의</b> 서버는 <code>to</code> 를 현재 시각으로 자르므로(#8) 진행 중인 기간의 눈금은 오늘까지만 온다 —
         스트립의 "아직 오지 않은 날" 칸은 화면이 기간 길이로 채워 그린다.
@@ -701,7 +702,7 @@ svg.picks { overflow: visible; }
 
 <section class="section" id="decision-3">
   <h2>데스크톱 차트 배치 (§5) — 확정: 2열</h2>
-  <p class="lede">확정안(B 막대 — 전환의 기본값)을 실제 화면 골격에 얹었다. 추이 자리에는 합본의 아래층(H)만 넣어 높이를 가늠했다. 모바일(760px 이하)에서는 항상 1열이다.</p>
+  <p class="lede">확정안을 실제 화면 골격에 얹었다 — 왼쪽 칸은 분류 그래프 + 선택 항목 수치, 오른쪽 칸은 누적 곡선(E), 아래 카드는 농도 스트립(H). 모바일(760px 이하)에서는 항상 1열이다.</p>
   <div class="toolbar">
     <div class="segmented" role="group" aria-label="데스크톱 배치">
       <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
@@ -766,11 +767,14 @@ svg.picks { overflow: visible; }
       <div class="analysis" data-layout="two">
         <div class="card">
           <div class="chart-slot" data-slot="screen-chart"></div>
-        </div>
-        <div class="card">
+          <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-3) 0" />
           <p class="summary-card__label">선택 항목</p>
           <p class="picked" data-picked="screen-chart"></p>
-          <p class="summary-card__hint">그래프에서 항목을 고르면 이 카드만 바뀐다. 화면은 넘어가지 않는다(§7-1).</p>
+          <p class="summary-card__hint">그래프에서 항목을 고르면 이 줄만 바뀐다. 화면은 넘어가지 않는다(§7-1).</p>
+        </div>
+        <div class="card">
+          <p class="summary-card__label">누적 지출</p>
+          <div class="chart-slot" data-slot="screen-pace"></div>
         </div>
       </div>
     </div>
@@ -1015,6 +1019,7 @@ bars('bar'); tiles('tile'); bars('screen-chart');
 ['bar', 'tile', 'screen-chart'].forEach(bindPicks);
 
 trendPace('trend-pace');
+trendPace('screen-pace');
 trendStrip('trend-strip');
 trendStrip('screen-trend');
 

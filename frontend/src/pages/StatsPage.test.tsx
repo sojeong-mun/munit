@@ -165,6 +165,28 @@ describe('StatsPage', () => {
     expect(new Set(dates).size).toBe(2);
   });
 
+  // 누적 곡선은 항목 분석 2열의 오른쪽 칸, 농도 스트립은 두 보기 공통으로 아래에 깔린다
+  it('요약 보기에서는 누적 곡선이 스트립 카드 위에 붙는다', async () => {
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+
+    expect(screen.getByText('누적 지출')).toBeInTheDocument();
+    expect(screen.getByText('날짜별 추이')).toBeInTheDocument();
+    expect(screen.getByText(/지금까지/)).toBeInTheDocument();
+  });
+
+  it('항목 분석 보기에서도 두 층이 모두 남는다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+
+    expect(await screen.findByText('누적 지출')).toBeInTheDocument();
+    expect(screen.getByText('선택 항목')).toBeInTheDocument();
+    expect(screen.getByText('날짜별 추이')).toBeInTheDocument();
+  });
+
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
     vi.mocked(statsApi.summary).mockRejectedValue(new Error('boom'));
     renderPage();
