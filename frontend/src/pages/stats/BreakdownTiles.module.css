@@ -1,0 +1,46 @@
+/* 칸 수는 컴포넌트가 화면 폭을 보고 인라인으로 정한다 — 타일 span 과 같은 값이어야 한다 */
+.grid {
+  display: grid;
+  /* 타일 사이를 --surface 로 갈라 둔다 — 차트 5색의 상호 대비가 1.0 이라 맞붙으면 한 덩어리로 보인다 */
+  gap: 2px;
+  width: 100%;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-height: 72px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--content-on-fill);
+  text-align: left;
+  overflow: hidden;
+}
+
+/* 선택은 안쪽 테두리로 알린다 — 바깥으로 그리면 옆 타일을 덮는다 */
+.tile[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--border-strong);
+}
+
+.name {
+  font-size: var(--text-body-xs);
+  font-weight: var(--weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deleted {
+  margin-left: var(--space-1);
+  font-weight: var(--weight-regular);
+  opacity: 0.85;
+}
+
+.ratio {
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  line-height: 1;
+}

@@ -578,6 +578,29 @@ svg.picks { overflow: visible; }
 .flow-legend { display: flex; gap: var(--space-3); font-size: var(--text-body-xs); color: var(--content-muted); }
 .flow-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .flow-legend i { width: 10px; height: 10px; display: inline-block; }
+
+/* H. 농도 스트립 — 농도 5단계. 차트색 하나를 알파로 나눈다(5색 순환과 섞으면 값으로 안 읽힌다) */
+.strip { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.strip__row { display: flex; gap: 2px; }
+.strip__cell {
+  flex: 1 1 0; min-width: 0; height: 40px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  padding: 0;
+}
+.strip__cell[data-level='1'] { background: color-mix(in srgb, var(--chart-1) 20%, var(--surface)); }
+.strip__cell[data-level='2'] { background: color-mix(in srgb, var(--chart-1) 40%, var(--surface)); }
+.strip__cell[data-level='3'] { background: color-mix(in srgb, var(--chart-1) 60%, var(--surface)); }
+.strip__cell[data-level='4'] { background: color-mix(in srgb, var(--chart-1) 80%, var(--surface)); }
+.strip__cell[data-level='5'] { background: var(--chart-1); }
+.strip__axis { display: flex; justify-content: space-between; font-size: var(--text-body-xs); color: var(--content-muted); }
+.strip__legend { display: flex; align-items: center; gap: 3px; font-size: var(--text-body-xs); color: var(--content-muted); }
+.strip__legend i { width: 14px; height: 10px; display: inline-block; border: 1px solid var(--border-subtle); }
+.strip__legend i[data-level='1'] { background: color-mix(in srgb, var(--chart-1) 20%, var(--surface)); }
+.strip__legend i[data-level='2'] { background: color-mix(in srgb, var(--chart-1) 40%, var(--surface)); }
+.strip__legend i[data-level='3'] { background: color-mix(in srgb, var(--chart-1) 60%, var(--surface)); }
+.strip__legend i[data-level='4'] { background: color-mix(in srgb, var(--chart-1) 80%, var(--surface)); }
+.strip__legend i[data-level='5'] { background: var(--chart-1); }
 </style>
 </head>
 <body>
@@ -606,7 +629,9 @@ svg.picks { overflow: visible; }
 <section class="section" id="decision-1">
   <h2>결정 1 — 분류 그래프의 대표 표현 (§4-12)</h2>
   <p class="lede">
-    같은 데이터(9월 지출 6개 분류)를 다섯 형태로 그렸다. <b>E 는 2차 요청(레퍼런스 3~5)으로 새로 만든 안</b>이다. 차트 5색의 상호 대비가 1.0이라
+    <b>확정: B 가로 막대 + C 카테고리 타일 두 표현을 함께 둔다.</b> 분류 그래프 위에 표현 전환을 두고
+    사용자가 고른다 — 막대는 "누가 더 큰가"(순위·정확한 비교), 타일은 "무엇이 이 달을 채웠나"(전체 그림)를 답한다.
+    둘은 같은 데이터·같은 선택 상태를 공유하고 전환해도 고른 항목이 유지된다. E(비중 순위 막대)는 폐기했다. 차트 5색의 상호 대비가 1.0이라
     조각 사이 <code>--surface</code> 2px 스트로크와 라벨이 다섯 안 모두에 들어가 있다.
     6번째 항목은 색이 <code>--chart-1</code>로 순환한다 — 그 구간에서 색은 구분 수단이 아니다.
   </p>
@@ -621,21 +646,21 @@ svg.picks { overflow: visible; }
     </div>
 
     <div class="card option recommended" data-variant="bar">
-      <div class="option__head"><span class="option__name">B. 가로 막대</span><span class="option__note">권장</span></div>
+      <div class="option__head"><span class="option__name">B. 가로 막대</span><span class="option__note">확정 · 순위 보기</span></div>
       <div class="chart-slot" data-slot="bar"></div>
       <p class="picked" data-picked="bar"></p>
       <p class="option__verdict"><b>장점</b> 길이 비교가 정확하고 라벨이 항목 옆에 붙어 색에 기대지 않는다. 긴 분류명·항목 증가를 세로로 흡수한다(§10 긴 이름 규칙이 수월). 각 막대가 버튼이라 키보드 순회가 자연스럽다. <b>단점</b> "전체의 몇 %"라는 감각은 도넛보다 약하다 — 막대 끝 % 병기로 메운다.</p>
     </div>
 
-    <div class="card option" data-variant="tile">
-      <div class="option__head"><span class="option__name">C. 카테고리 타일</span><span class="option__note">면적=비중</span></div>
+    <div class="card option recommended" data-variant="tile">
+      <div class="option__head"><span class="option__name">C. 카테고리 타일</span><span class="option__note">확정 · 전체 보기</span></div>
       <div class="chart-slot" data-slot="tile"></div>
       <p class="picked" data-picked="tile"></p>
       <p class="option__verdict"><b>장점</b> 화면을 꽉 채워 모바일에서 밀도가 좋다. <b>단점</b> 면적 비교는 길이보다 부정확하고, 작은 항목은 타일 안에 이름이 안 들어가 잘린다. 채워진 면 위 글자라 대비를 따로 잡아야 한다(차트 5색은 글자 배경용으로 검증된 값이 아니다).</p>
     </div>
 
-    <div class="card option recommended" data-variant="rank">
-      <div class="option__head"><span class="option__name">E. 비중 순위 막대</span><span class="option__note">확정 · 레퍼런스 3~5</span></div>
+    <div class="card option" data-variant="rank" style="opacity:.55">
+      <div class="option__head"><span class="option__name">E. 비중 순위 막대</span><span class="option__note">폐기 (2026-09-21)</span></div>
       <div class="chart-slot" data-slot="rank"></div>
       <p class="picked" data-picked="rank"></p>
       <p class="option__verdict"><b>가져온 것</b> 값을 그래픽으로 키우는 구성 — 비중 %를 픽셀 서체로 크게 앞세우고, 이름·금액·막대를 그 옆에 묶었다. <b>B와 다른 점</b> 길이 비교(막대)는 그대로 두되 첫 시선이 숫자에 가고, 금액을 원단위까지 같이 읽는다. <b>비용</b> 행 높이가 68px로 B(44px)보다 커서 한 화면에 5~6개만 들어간다 — 항목이 많으면 스크롤이 길어진다.</p>
@@ -695,7 +720,7 @@ svg.picks { overflow: visible; }
 </section>
 
 <section class="section" id="decision-2b">
-  <h2>결정 2 (재시안) — 날짜별 추이</h2>
+  <h2>결정 2 (2차 재시안) — 날짜별 추이 <span class="option__note">— D·F 폐기, E 유지</span></h2>
   <p class="lede">
     앞의 A·B·C 를 접고 <b>세 안을 새로 뽑았다.</b> 같은 데이터(9월 1~30일)를 쓰되 각 안이 답하려는 질문이 다르다 —
     D 는 "이번 주에 얼마 썼나", E 는 "지난달보다 빨리 쓰고 있나", F 는 "무슨 요일에 새나".
@@ -703,20 +728,20 @@ svg.picks { overflow: visible; }
   </p>
 
   <div class="options">
-    <div class="card option" data-variant="weekly">
-      <div class="option__head"><span class="option__name">D. 주 묶음 막대</span><span class="option__note">주 리듬 + 주 합계</span></div>
+    <div class="card option" data-variant="weekly" style="opacity:.55">
+      <div class="option__head"><span class="option__name">D. 주 묶음 막대</span><span class="option__note">폐기</span></div>
       <div class="chart-slot" data-slot="trend-weekly"></div>
       <p class="option__verdict"><b>답하는 질문</b> "이번 주에 얼마 썼나." 일별 막대를 주 단위로 묶어 사이를 띄우고, 주 합계를 픽셀 수치로 위에 건다. 0 인 날은 빈칸으로 남아 "안 쓴 날"이 바로 읽힌다. <b>비용</b> 주 라벨·합계가 붙어 세로 공간을 더 먹고, 기간 단위가 '일'(시간 눈금 24개)일 때는 묶을 주가 없어 그냥 막대로 떨어진다.</p>
     </div>
 
-    <div class="card option" data-variant="pace">
-      <div class="option__head"><span class="option__name">E. 누적 지출 곡선</span><span class="option__note">지난 기간과 겹쳐 보기</span></div>
+    <div class="card option recommended" data-variant="pace">
+      <div class="option__head"><span class="option__name">E. 누적 지출 곡선</span><span class="option__note">후보로 유지</span></div>
       <div class="chart-slot" data-slot="trend-pace"></div>
       <p class="option__verdict"><b>답하는 질문</b> "지난달보다 빨리 쓰고 있나." 누적 지출은 단조증가하는 연속량이라 <b>선이 정당한 유일한 경우</b>다(일별 금액은 이산값이라 선이 거짓말을 한다). 지난 기간 같은 시점 누적을 점선으로 겹쳐 페이스를 비교하고, 오늘 지점에 격차를 픽셀 수치로 건다. <b>비용</b> 하루 얼마 썼는지는 안 보인다. 점선을 그리려면 이전 기간 <code>trend</code> 를 한 번 더 호출해야 한다(요청 +1).</p>
     </div>
 
-    <div class="card option" data-variant="weekday">
-      <div class="option__head"><span class="option__name">F. 요일 격자</span><span class="option__note">요일 패턴</span></div>
+    <div class="card option" data-variant="weekday" style="opacity:.55">
+      <div class="option__head"><span class="option__name">F. 요일 격자</span><span class="option__note">폐기</span></div>
       <div class="chart-slot" data-slot="trend-weekday"></div>
       <p class="option__verdict"><b>답하는 질문</b> "무슨 요일에 새나." 세로는 주, 가로는 요일. 칸 안의 사각형 크기가 그날 지출이고 최다일만 테두리로 집는다. 주말 열이 굵게 차오르는 식의 패턴이 바로 보인다. <b>비용</b> R1 의 월간 우표 달력과 <b>형태가 겹친다</b> — 같은 격자를 두 화면이 쓰면 "여기가 어디인지"가 흐려진다. 기간 단위 '일'·'주' 에서는 칸이 1~7개라 격자가 성립하지 않는다.</p>
     </div>
@@ -738,9 +763,52 @@ svg.picks { overflow: visible; }
   </div>
 </section>
 
+<section class="section" id="decision-2c">
+  <h2>결정 2 (3차) — 추이 새 후보 3종 <span class="option__note">— E 와 나란히 비교</span></h2>
+  <p class="lede">
+    남겨 둔 E(누적 곡선) 옆에 다른 계열로 세 안을 더 뽑았다. 앞서 접은 것들과 겹치지 않게
+    <b>G 는 값의 모양</b>, <b>H 는 한 줄 압축</b>, <b>I 는 E 와의 합본</b>으로 방향을 갈랐다.
+  </p>
+
+  <div class="options">
+    <div class="card option" data-variant="step">
+      <div class="option__head"><span class="option__name">G. 계단 면적</span><span class="option__note">이산값의 면적</span></div>
+      <div class="chart-slot" data-slot="trend-step"></div>
+      <p class="option__verdict"><b>생각</b> 선은 점 사이를 이어 없는 값을 지어내지만, 계단은 "이날은 이 금액"을 폭으로 유지하다 다음 날 꺾인다 — 이산값을 면적으로 보여 주는 정직한 방법이다. 면적이 차 있어 막대보다 덩어리가 읽히고, 0 인 날은 바닥에 붙은 구간으로 남는다. <b>비용</b> 0 구간이 "값 0"인지 "기록 없음"인지는 여전히 구분이 안 된다 — 바닥 구간에 점선 처리를 더해야 한다.</p>
+    </div>
+
+    <div class="card option" data-variant="strip">
+      <div class="option__head"><span class="option__name">H. 농도 스트립</span><span class="option__note">한 줄로 압축</span></div>
+      <div class="chart-slot" data-slot="trend-strip"></div>
+      <p class="option__verdict"><b>생각</b> 높이를 버리고 한 줄에 눕힌다. 칸의 농도(5단계)가 그날 지출이고, 기록 없는 날은 빈 칸이라 바로 갈린다. 세로 공간을 거의 안 먹어 <b>추이가 화면의 주인공이 아닐 때</b> 맞고, 눈금이 400개여도 줄 길이만 늘면 된다. <b>비용</b> 금액 차이를 농도로만 읽어 정밀도가 가장 낮다 — 대신 칸을 누르면 그날 금액을 띄워야 한다.</p>
+    </div>
+
+    <div class="card option" data-variant="combo">
+      <div class="option__head"><span class="option__name">I. 막대 + 누적선 합본</span><span class="option__note">E 를 품는 안</span></div>
+      <div class="chart-slot" data-slot="trend-combo"></div>
+      <p class="option__verdict"><b>생각</b> 일별 막대(왼쪽 축)와 누적 곡선(오른쪽 축)을 한 판에 겹친다. "어제 얼마 썼나"와 "이 달 페이스가 어떤가"를 동시에 답한다 — E 의 장점을 가져오면서 하루 금액이 사라지는 약점을 막대가 메운다. <b>비용</b> 축이 둘이라 읽는 규칙을 한 번 배워야 하고(오른쪽 축 라벨 필수), 요소가 많아 좁은 화면에서 뭉갠다. 지난 기간 점선까지 얹으면 선이 셋이 된다.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+  <table class="compare-table">
+    <caption class="visually-hidden">추이 3차 후보 비교</caption>
+    <thead><tr><th>기준</th><th>E 누적 곡선</th><th>G 계단 면적</th><th>H 농도 스트립</th><th>I 막대+누적선</th></tr></thead>
+    <tbody>
+      <tr><th>하루 금액</th><td>안 보임</td><td><b>보임</b></td><td>농도로만</td><td><b>보임</b></td></tr>
+      <tr><th>페이스(빠른지)</th><td><b>정확</b></td><td>대략</td><td>안 보임</td><td><b>정확</b></td></tr>
+      <tr><th>0 인 날 구분</th><td>평평한 구간</td><td>평평한 구간</td><td><b>빈 칸</b></td><td><b>막대 없음</b></td></tr>
+      <tr><th>세로 공간</th><td>보통</td><td>보통</td><td><b>가장 적음</b></td><td>가장 많음</td></tr>
+      <tr><th>읽는 난이도</th><td>낮음</td><td>낮음</td><td><b>가장 낮음</b></td><td>높음(2축)</td></tr>
+      <tr><th>추가 API 호출</th><td>+1</td><td>없음</td><td>없음</td><td>+1(점선 얹을 때)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <section class="section" id="decision-3">
   <h2>결정 3 — 데스크톱 차트 배치 (§5)</h2>
-  <p class="lede">확정안(E 비중 순위 막대 + 추이는 선택 대기)을 실제 화면 골격에 얹었다. 아래 토글로 1열·2열을 바꿔 본다. 모바일(760px 이하)에서는 항상 1열이다.</p>
+  <p class="lede">확정안(B 가로 막대 — 전환의 기본값 + 추이는 선택 대기)을 실제 화면 골격에 얹었다. 아래 토글로 1열·2열을 바꿔 본다. 모바일(760px 이하)에서는 항상 1열이다.</p>
   <div class="toolbar">
     <div class="segmented" role="group" aria-label="데스크톱 배치">
       <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
@@ -970,7 +1038,7 @@ function trend(slot, shape) {
       `aria-label="9월 일별 지출 추이 ${shape === 'line' ? '라인' : '막대'}"`);
 }
 
-donut('donut'); bars('bar'); tiles('tile'); bubbles('bubble'); rankRows('screen-bar');
+donut('donut'); bars('bar'); tiles('tile'); bubbles('bubble'); bars('screen-bar');
 ['donut', 'bar', 'tile', 'bubble', 'screen-bar'].forEach(bindPicks);
 trend('trend-line', 'line'); trend('trend-bar', 'bar'); trend('screen-trend', 'bar');
 
@@ -1182,6 +1250,97 @@ function trendWeekday(slot) {
 trendWeekly('trend-weekly');
 trendPace('trend-pace');
 trendWeekday('trend-weekday');
+
+/* G. 계단 면적 — 하루의 값을 폭으로 유지하다 다음 날 꺾인다 */
+function trendStep(slot) {
+  const W = 440, H = 170, padX = 24, padTop = 16, padBottom = 22;
+  const max = Math.max(...TREND);
+  const plotH = H - padTop - padBottom;
+  const step = (W - padX * 2) / TREND.length;
+  const y = (value) => padTop + plotH - (value / max) * plotH;
+
+  let area = `M${padX} ${padTop + plotH}`;
+  TREND.forEach((value, index) => {
+    const x0 = padX + index * step;
+    area += ` L${x0} ${y(value)} L${x0 + step} ${y(value)}`;
+  });
+  area += ` L${W - padX} ${padTop + plotH} Z`;
+
+  const line = TREND.map((value, index) => {
+    const x0 = padX + index * step;
+    return `${index === 0 ? 'M' : 'L'}${x0} ${y(value)} L${x0 + step} ${y(value)}`;
+  }).join(' ');
+
+  const axis = `<line x1="${padX}" y1="${padTop + plotH}" x2="${W - padX}" y2="${padTop + plotH}"
+      stroke="var(--border)" stroke-width="1"></line>
+    <text x="${padX}" y="${padTop - 4}" font-size="10" fill="var(--content-muted)">${FMT.format(max)}원</text>
+    <text x="${padX}" y="${H - 5}" font-size="10" fill="var(--content-muted)">1일</text>
+    <text x="${W - padX}" y="${H - 5}" font-size="10" text-anchor="end" fill="var(--content-muted)">30일</text>`;
+
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`,
+      `${axis}<path d="${area}" fill="var(--chart-1)" fill-opacity="0.25"></path>
+       <path d="${line}" fill="none" stroke="var(--chart-1)" stroke-width="2"></path>`,
+      'aria-label="9월 일별 지출 계단 면적"');
+}
+
+/* H. 농도 스트립 — 높이를 버리고 한 줄에 눕힌다. 농도 5단계 */
+function trendStrip(slot) {
+  const max = Math.max(...TREND);
+  const levelOf = (value) => value === 0 ? 0 : Math.min(5, Math.ceil((value / max) * 5));
+  const cells = TREND.map((value, index) => {
+    const level = levelOf(value);
+    const day = index + 1;
+    const text = value === 0 ? '기록 없음' : `${FMT.format(value)}원`;
+    return `<button type="button" class="strip__cell" data-level="${level}"
+      title="${day}일 ${text}" aria-label="${day}일 ${text}"></button>`;
+  }).join('');
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    `<div class="strip">
+       <div class="strip__row">${cells}</div>
+       <div class="strip__axis"><span>1일</span><span>30일</span></div>
+       <div class="strip__legend">적음
+         ${[1, 2, 3, 4, 5].map((level) => `<i data-level="${level}"></i>`).join('')} 많음
+       </div>
+     </div>`;
+}
+
+/* I. 막대 + 누적선 — 왼쪽 축은 하루 금액, 오른쪽 축은 누적 */
+function trendCombo(slot) {
+  const W = 440, H = 180, padX = 34, padTop = 16, padBottom = 22;
+  const max = Math.max(...TREND);
+  const cumulative = TREND.reduce((out, value) => [...out, (out[out.length - 1] ?? 0) + value], []);
+  const totalMax = cumulative[cumulative.length - 1];
+  const plotH = H - padTop - padBottom;
+  const step = (W - padX * 2) / TREND.length;
+  const barW = Math.max(3, step - 3);
+  const baseY = padTop + plotH;
+
+  const bars = TREND.map((value, index) => value === 0 ? '' :
+    `<rect x="${padX + index * step + (step - barW) / 2}" y="${baseY - (value / max) * plotH}"
+       width="${barW}" height="${(value / max) * plotH}" fill="var(--chart-1)" fill-opacity="0.55"></rect>`).join('');
+
+  const points = cumulative.map((value, index) =>
+    `${padX + index * step + step / 2},${baseY - (value / totalMax) * plotH}`).join(' ');
+
+  const axis = `<line x1="${padX}" y1="${baseY}" x2="${W - padX}" y2="${baseY}"
+      stroke="var(--border)" stroke-width="1"></line>
+    <text x="${padX - 4}" y="${padTop + 4}" font-size="10" text-anchor="end" fill="var(--content-muted)">${FMT.format(max)}</text>
+    <text x="${padX - 4}" y="${baseY}" font-size="9" text-anchor="end" fill="var(--content-muted)">일</text>
+    <text x="${W - padX + 4}" y="${padTop + 4}" font-size="10" fill="var(--chart-4)">${FMT.format(totalMax)}</text>
+    <text x="${W - padX + 4}" y="${baseY}" font-size="9" fill="var(--chart-4)">누적</text>
+    <text x="${padX}" y="${H - 5}" font-size="10" fill="var(--content-muted)">1일</text>
+    <text x="${W - padX}" y="${H - 5}" font-size="10" text-anchor="end" fill="var(--content-muted)">30일</text>`;
+
+  document.querySelector(`[data-slot="${slot}"]`).innerHTML =
+    svg(`0 0 ${W} ${H}`,
+      `${axis}${bars}<polyline points="${points}" fill="none" stroke="var(--chart-4)" stroke-width="2.5"></polyline>`,
+      'aria-label="일별 지출 막대와 누적 지출 곡선을 겹친 차트"');
+}
+
+trendStep('trend-step');
+trendStrip('trend-strip');
+trendCombo('trend-combo');
 
 document.querySelectorAll('[data-theme-pick]').forEach((button) => {
   button.addEventListener('click', () => {

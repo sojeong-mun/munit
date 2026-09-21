@@ -18,6 +18,15 @@
   }
 }
 
+/* 분류 축과 표현 전환은 같은 줄이다 — 둘 다 그래프를 바꾸는 컨트롤이라 흩어 놓으면 못 찾는다 */
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-tight);
+}
+
 .chart {
   margin-top: var(--space-3);
 }

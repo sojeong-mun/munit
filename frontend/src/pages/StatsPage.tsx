@@ -8,6 +8,7 @@ import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { statsApi, type BreakdownGroup, type StatsPeriod, type StatsQuery } from '@/features/stats/api';
 import { formatWon, isoDate } from './home/dateUtils';
 import { BreakdownBars } from './stats/BreakdownBars';
+import { BreakdownTiles } from './stats/BreakdownTiles';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
 import { SummaryView } from './stats/SummaryView';
 import { TrendBars } from './stats/TrendBars';
@@ -25,6 +26,18 @@ const GROUP_OPTIONS: { value: BreakdownGroup; label: string }[] = [
   { value: 'RECURRING', label: '고정 거래' },
 ];
 
+/**
+ * 분류 그래프의 두 표현 (2026-09-21 시안 확정). 막대는 "누가 더 큰가"(순위·정확한 비교),
+ * 타일은 "무엇이 이 기간을 채웠나"(전체 그림)를 답한다. 같은 데이터·같은 선택을 공유하므로
+ * 전환해도 고른 항목이 유지된다.
+ */
+type BreakdownShape = 'bars' | 'tiles';
+
+const SHAPE_OPTIONS: { value: BreakdownShape; label: string }[] = [
+  { value: 'bars', label: '막대' },
+  { value: 'tiles', label: '타일' },
+];
+
 function toggleId(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((existing) => existing !== id) : [...ids, id];
 }
@@ -34,8 +47,8 @@ function toggleId(ids: number[], id: number): number[] {
  * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
- * 확정했다 — 분류는 비중 순위 막대, 데스크톱은 2열. 추이 형태는 재시안 선택 대기 중이라
- * 임시로 막대를 쓴다.
+ * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 데스크톱은 2열.
+ * 추이 형태는 재시안 선택 대기 중이라 임시로 막대를 쓴다.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -43,6 +56,7 @@ export function StatsPage() {
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [view, setView] = useState<StatsView>('summary');
   const [group, setGroup] = useState<BreakdownGroup>('CATEGORY');
+  const [shape, setShape] = useState<BreakdownShape>('bars');
   const [categoryIds, setCategoryIds] = useState<number[]>([]);
   const [paymentMethodIds, setPaymentMethodIds] = useState<number[]>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -108,7 +122,16 @@ export function StatsPage() {
       ) : (
         <div className={styles.analysis}>
           <Card>
-            <SegmentedControl label="분류 선택" options={GROUP_OPTIONS} value={group} onValueChange={setGroup} />
+            <div className={styles.chartHead}>
+              <SegmentedControl label="분류 선택" options={GROUP_OPTIONS} value={group} onValueChange={setGroup} />
+              <SegmentedControl
+                label="그래프 표현"
+                options={SHAPE_OPTIONS}
+                value={shape}
+                onValueChange={setShape}
+                dense
+              />
+            </div>
             <div className={styles.chart}>
               {breakdownQuery.isPending ? (
                 <Skeleton lines={5} label="항목 분석을 불러오는 중" />
@@ -119,11 +142,17 @@ export function StatsPage() {
                   title="이 조건에 맞는 기록이 없어요"
                   description="기간을 넓히거나 필터를 줄여 보세요"
                 />
-              ) : (
+              ) : shape === 'bars' ? (
                 <BreakdownBars
                   items={items}
                   total={breakdownQuery.data.total}
-                  type={type}
+                  selectedKey={selected?.key ?? null}
+                  onSelect={setSelectedKey}
+                />
+              ) : (
+                <BreakdownTiles
+                  items={items}
+                  total={breakdownQuery.data.total}
                   selectedKey={selected?.key ?? null}
                   onSelect={setSelectedKey}
                 />

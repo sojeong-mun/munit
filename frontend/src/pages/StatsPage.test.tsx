@@ -115,6 +115,18 @@ describe('StatsPage', () => {
     expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('표현을 타일로 바꿔도 고른 항목이 유지된다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '항목 분석' }));
+    await user.click(await screen.findByRole('button', { name: /식비/ }));
+    await user.click(screen.getByRole('button', { name: '타일' }));
+
+    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('전체의 30.4% · 37건')).toBeInTheDocument();
+  });
+
   it('분류 축을 바꾸면 그 축으로 다시 조회한다', async () => {
     const user = userEvent.setup();
     renderPage();

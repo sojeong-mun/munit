@@ -7,12 +7,12 @@
 /* 행 전체가 표적이다 — 막대만 누르게 하면 금액이 작은 항목의 표적이 1~2px 이 된다 */
 .row {
   display: grid;
-  grid-template-columns: 6.5ch minmax(0, 1fr) auto;
+  grid-template-columns: minmax(6ch, 11ch) minmax(0, 1fr) 5ch;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
-  min-height: 68px;
-  padding: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-2);
   background: transparent;
   border: 0;
   border-radius: var(--radius-sm);
@@ -25,32 +25,11 @@
 
 .row[aria-pressed='true'] {
   background: var(--surface-tint);
-  box-shadow: inset 0 0 0 2px var(--border-strong);
-}
-
-/* 비중을 픽셀 서체로 크게 — 이 숫자가 행의 그래픽이다 */
-.ratio {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.ratio small {
-  font-size: var(--text-body-xs);
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
+  outline: 1px solid var(--border-strong);
 }
 
 .label {
   font-size: var(--text-body-sm);
-  font-weight: var(--weight-semibold);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -60,12 +39,11 @@
   margin-left: var(--space-1);
   color: var(--content-muted);
   font-size: var(--text-body-xs);
-  font-weight: var(--weight-regular);
 }
 
 .track {
   display: block;
-  height: 20px;
+  height: 16px;
   background: var(--surface-sunken);
   border: 1px solid var(--border-subtle);
 }
@@ -73,41 +51,19 @@
 .bar {
   display: block;
   height: 100%;
+  /* 조각 사이 --surface 경계를 남긴다 — 5색의 상호 대비가 1.0 이라 맞붙으면 하나로 보인다 */
+  border-right: 2px solid var(--surface);
 }
 
-.amount {
-  font-family: var(--font-amount);
-  font-size: var(--text-pixel-sm);
-  white-space: nowrap;
+.ratio {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.amount[data-type='expense'] {
-  color: var(--data-expense);
-}
-
-.amount[data-type='income'] {
-  color: var(--data-income);
-}
-
-/* 좁은 화면에서는 금액을 지우지 않고 이름 아래로 접는다 — 금액이 이 화면의 본문이다 */
 @media (max-width: 520px) {
   .row {
-    grid-template-columns: 6ch minmax(0, 1fr);
-    grid-template-areas:
-      'ratio body'
-      'ratio amount';
-    row-gap: var(--space-1);
-  }
-
-  .ratio {
-    grid-area: ratio;
-  }
-
-  .body {
-    grid-area: body;
-  }
-
-  .amount {
-    grid-area: amount;
+    grid-template-columns: minmax(5ch, 8ch) minmax(0, 1fr) 4ch;
   }
 }
