@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addDays,
   addMonths,
   combineDateWithNow,
   dayAriaLabel,
@@ -12,6 +13,8 @@ import {
   netTypeOf,
   parseIsoDate,
   splitAtCommaForWrap,
+  startOfWeek,
+  weekLabel,
 } from './dateUtils';
 
 describe('isoDate / parseIsoDate', () => {
@@ -126,5 +129,29 @@ describe('dayAriaLabel', () => {
     expect(label).toBe(
       '2026년 9월 12일, 합계 마이너스 30,850원 (지출 30,850원), 이달 최다 지출일, 오늘',
     );
+  });
+});
+
+describe('startOfWeek / addDays / weekLabel', () => {
+  // 주는 일요일 시작이다(§5-7). 달력 한 줄·주간 보기·분석 [주] 가 같은 경계를 쓴다
+  it('그 날이 든 주의 일요일을 낸다', () => {
+    expect(isoDate(startOfWeek(new Date(2026, 8, 21)))).toBe('2026-09-20'); // 월 → 전날 일요일
+    expect(isoDate(startOfWeek(new Date(2026, 8, 20)))).toBe('2026-09-20'); // 일요일은 자기 자신
+    expect(isoDate(startOfWeek(new Date(2026, 8, 26)))).toBe('2026-09-20'); // 토요일은 같은 주
+  });
+
+  it('월과 해를 넘는 주도 일요일로 거슬러 간다', () => {
+    expect(isoDate(startOfWeek(new Date(2026, 8, 2)))).toBe('2026-08-30');
+    expect(isoDate(startOfWeek(new Date(2027, 0, 1)))).toBe('2026-12-27');
+  });
+
+  it('날짜를 더하고 뺀다', () => {
+    expect(isoDate(addDays(new Date(2026, 8, 27), 7))).toBe('2026-10-04');
+    expect(isoDate(addDays(new Date(2026, 8, 3), -7))).toBe('2026-08-27');
+  });
+
+  it('주 라벨은 일요일~토요일을 월.일로 낸다', () => {
+    expect(weekLabel(new Date(2026, 8, 20))).toBe('09.20–09.26');
+    expect(weekLabel(new Date(2026, 7, 30))).toBe('08.30–09.05');
   });
 });

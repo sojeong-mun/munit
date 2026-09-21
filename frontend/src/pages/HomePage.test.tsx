@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Transaction, TransactionPage } from '@/features/transaction/api';
 import { HomePage } from './HomePage';
+import { addDays, dayLabel, isoDate, monthLabel, startOfWeek, weekLabel } from './home/dateUtils';
 
 // 월간 달력(최대 42칸 우표 SVG)까지 함께 렌더하는 통합 테스트라 다른 테스트보다 무겁다.
 // 병렬 실행 중 CPU 를 나눠 쓰면 기본 타임아웃을 넘기기 쉬워 넉넉히 잡는다
@@ -117,14 +118,54 @@ describe('HomePage', () => {
   );
 
   it(
-    '주간 보기로 전환하면 안내 문구가 나온다',
+    '주간 보기로 바꾸면 선택일이 든 주(일~토)를 따로 조회하고 그 주 합계를 머리글에 낸다',
+    async () => {
+      const today = new Date();
+      vi.mocked(transactionApi.search).mockResolvedValue(page([makeTransaction({ amount: 12000 })]));
+      renderHomePage();
+
+      await screen.findByText('기록된 지출', undefined, FIND_TIMEOUT);
+      await userEvent.click(screen.getByRole('button', { name: '주간' }));
+
+      // 월을 걸친 주도 빠짐없이 받도록 주 범위로 조회한다
+      const sunday = startOfWeek(today);
+      await waitFor(() =>
+        expect(transactionApi.search).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            from: sunday.toISOString(),
+            to: addDays(sunday, 7).toISOString(),
+          }),
+        ),
+      );
+      expect(await screen.findByText('이 주 기록된 지출', undefined, FIND_TIMEOUT)).toBeInTheDocument();
+      expect(screen.getByText(weekLabel(sunday))).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: dayLabel(isoDate(today)) })).toHaveAttribute('aria-pressed', 'true');
+    },
+    TEST_TIMEOUT,
+  );
+
+  it(
+    '주간에서는 화살표가 한 주씩 옮기고, 월간으로 돌아오면 옮겨 간 날의 달이 열린다',
     async () => {
       vi.mocked(transactionApi.search).mockResolvedValue(page([]));
       renderHomePage();
 
       await screen.findByText('기록된 지출', undefined, FIND_TIMEOUT);
       await userEvent.click(screen.getByRole('button', { name: '주간' }));
-      expect(screen.getByText('주간 보기는 곧 지원돼요')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '다음 달' })).not.toBeInTheDocument();
+
+      // 다섯 주를 넘기면 어느 날에서 시작해도 반드시 다음 달이다
+      for (let i = 0; i < 5; i += 1) {
+        await userEvent.click(screen.getByRole('button', { name: '다음 주' }));
+      }
+      const moved = addDays(new Date(), 35);
+      expect(screen.getByText(weekLabel(startOfWeek(moved)))).toBeInTheDocument();
+      expect(await screen.findByText('이 주에 남긴 기록이 없어요', undefined, FIND_TIMEOUT)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: '월간' }));
+
+      expect(screen.getByText(monthLabel(moved))).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '다음 달' })).toBeInTheDocument();
     },
     TEST_TIMEOUT,
   );

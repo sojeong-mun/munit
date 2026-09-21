@@ -1,5 +1,6 @@
 import type { StatsPeriod } from '@/features/stats/api';
-import { isoDate, parseIsoDate, WEEKDAY_LABELS } from '../home/dateUtils';
+// 주 경계는 R1 과 같은 함수를 쓴다. 두 곳에 따로 두면 한쪽만 바뀌어 같은 '주'의 합계가 어긋난다
+import { isoDate, parseIsoDate, startOfWeek, WEEKDAY_LABELS } from '../home/dateUtils';
 
 /** 기간 단위별 기준일 이동. 주는 일요일 시작 — 서버 `StatsPeriod`·R1 달력과 같은 경계다 */
 export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: number): string {
@@ -18,15 +19,6 @@ export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: numbe
   return isoDate(date);
 }
 
-/**
- * 기준일이 든 주의 일요일. R1 달력·주간 보기가 일요일 시작(기록 설계서 §5-7)이라 분석도 맞춘다 —
- * 다르면 같은 '주'의 합계가 두 화면에서 6일만 겹쳐 다르게 나온다(2026-09-21 변경)
- */
-function startOfWeek(date: Date): Date {
-  const start = new Date(date);
-  start.setDate(start.getDate() - start.getDay());
-  return start;
-}
 
 /**
  * 기준일이 속한 기간에 오늘이 들어 있는가 — 진행 중인 기간인가.
