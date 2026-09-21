@@ -353,7 +353,7 @@ U+2200-22FF, U+2460-24FF, U+25A0-25FF, U+2600-26FF, U+2700-27BF
 | `Skeleton` | `variant: text/block/list` |
 | `EmptyState` | `title`, `description`, `action` |
 | `ErrorRetry` | `message`, `onRetry` |
-| `ChartTheme` | recharts 색 배열 주입 |
+| ~~`ChartTheme`~~ | 폐기(2026-09-21) — 차트는 DOM/SVG 직접 그리기, `recharts` 제거 |
 | `PixelSprite` | `rows`, `tip`, `scale`(정수), `shadow` |
 | `ThemeMascot` | `theme`, `PixelSprite` 표시 prop |
 | `ThemePicker` | `label`, `value: ThemeId`, `onChange` |
