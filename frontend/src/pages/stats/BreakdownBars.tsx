@@ -25,44 +25,47 @@ export function BreakdownBars({ items, total, selectedKey, onSelect }: Breakdown
   const headingId = useId();
   const max = items.reduce((peak, item) => Math.max(peak, item.amount), 0);
 
+  // 설명을 목록 안 <li> 로 두면 스크린리더가 항목 수를 하나 더 세고 설명을 첫 항목으로 읽는다
   return (
-    <ul className={styles.list} aria-labelledby={headingId}>
-      <li className="visually-hidden" id={headingId}>
-        분류별 합계 막대. 항목을 고르면 옆의 수치 카드가 바뀐다
-      </li>
-      {items.map((item, index) => {
-        const ratio = total > 0 ? item.amount / total : 0;
-        const width = max > 0 ? (item.amount / max) * 100 : 0;
-        return (
-          <li key={item.key}>
-            <button
-              type="button"
-              className={styles.row}
-              aria-pressed={item.key === selectedKey}
-              onClick={() => onSelect(item.key)}
-            >
-              <span className={styles.label}>
-                {item.label}
-                {item.deleted && <span className={styles.deleted}>(삭제됨)</span>}
-              </span>
-              <span className={styles.track}>
-                <span
-                  className={styles.bar}
-                  style={{
-                    width: `${width}%`,
-                    // 5색이 순환한다. 순환 구간에서 색은 구분 수단이 아니고 라벨이 맡는다 (§4-12)
-                    background: `var(--chart-${(index % MAX_BARS) + 1})`,
-                  }}
-                />
-              </span>
-              <span className={styles.ratio}>{(ratio * 100).toFixed(1)}%</span>
-              <span className="visually-hidden">
-                {formatWon(item.amount)}원, {item.count}건
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <p className="visually-hidden" id={headingId}>
+        분류별 합계 막대. 항목을 고르면 선택 항목 수치가 바뀐다
+      </p>
+      <ul className={styles.list} aria-labelledby={headingId}>
+        {items.map((item, index) => {
+          const ratio = total > 0 ? item.amount / total : 0;
+          const width = max > 0 ? (item.amount / max) * 100 : 0;
+          return (
+            <li key={item.key}>
+              <button
+                type="button"
+                className={styles.row}
+                aria-pressed={item.key === selectedKey}
+                onClick={() => onSelect(item.key)}
+              >
+                <span className={styles.label}>
+                  {item.label}
+                  {item.deleted && <span className={styles.deleted}>(삭제됨)</span>}
+                </span>
+                <span className={styles.track}>
+                  <span
+                    className={styles.bar}
+                    style={{
+                      width: `${width}%`,
+                      // 5색이 순환한다. 순환 구간에서 색은 구분 수단이 아니고 라벨이 맡는다 (§4-12)
+                      background: `var(--chart-${(index % MAX_BARS) + 1})`,
+                    }}
+                  />
+                </span>
+                <span className={styles.ratio}>{(ratio * 100).toFixed(1)}%</span>
+                <span className="visually-hidden">
+                  {formatWon(item.amount)}원, {item.count}건
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

@@ -1,7 +1,5 @@
-import { useId } from 'react';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import type { BreakdownItem } from '@/features/stats/api';
-import { formatWon } from '../home/dateUtils';
 import styles from './BreakdownTiles.module.css';
 
 const PALETTE_SIZE = 5;
@@ -31,28 +29,28 @@ export interface BreakdownTilesProps {
  *
  * <p>글자는 `--content-on-fill`(테마 배경색) 고정이다. 차트 5색 위에서 5테마 전부 AA 를
  * 넘는 것을 `tokens.test.ts` 가 지킨다 — 면 위 글자라 색을 바꾸면 그 보장이 깨진다.
+ *
+ * <p><b>보조 기술에서는 숨기고 Tab 순서에서도 뺀다.</b> 옆의 막대가 같은 항목·같은 선택을
+ * 버튼으로 이미 제공하므로, 타일까지 열어 두면 키보드 사용자는 같은 항목을 두 번 지나고
+ * 스크린리더는 같은 이름·눌림 상태를 두 번 읽는다. 타일은 마우스·터치로 고르는 그림으로만 남긴다.
  */
 export function BreakdownTiles({ items, total, selectedKey, onSelect }: BreakdownTilesProps) {
-  const headingId = useId();
   const narrow = useMediaQuery('(max-width: 520px)');
   const columns = narrow ? COLUMNS.narrow : COLUMNS.wide;
 
   return (
     <div
       className={styles.grid}
-      role="group"
-      aria-labelledby={headingId}
+      aria-hidden="true"
       style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
     >
-      <p className="visually-hidden" id={headingId}>
-        분류별 비중 타일. 넓을수록 비중이 크다. 항목을 고르면 옆의 수치 카드가 바뀐다
-      </p>
       {items.map((item, index) => {
         const ratio = total > 0 ? item.amount / total : 0;
         return (
           <button
             key={item.key}
             type="button"
+            tabIndex={-1}
             className={styles.tile}
             aria-pressed={item.key === selectedKey}
             style={{
@@ -67,9 +65,6 @@ export function BreakdownTiles({ items, total, selectedKey, onSelect }: Breakdow
               {item.deleted && <span className={styles.deleted}>(삭제됨)</span>}
             </span>
             <span className={styles.ratio}>{(ratio * 100).toFixed(1)}%</span>
-            <span className="visually-hidden">
-              {formatWon(item.amount)}원, {item.count}건
-            </span>
           </button>
         );
       })}

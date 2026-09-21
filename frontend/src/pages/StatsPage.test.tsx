@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
+import { categoryApi, type Category } from '@/features/category/api';
 import { statsApi } from '@/features/stats/api';
 import { StatsPage } from './StatsPage';
 
@@ -69,6 +70,7 @@ describe('StatsPage', () => {
   beforeEach(() => {
     // 호출 횟수를 세는 테스트가 있어 매번 비운다. 구현은 남는다
     vi.clearAllMocks();
+    vi.mocked(categoryApi.list).mockResolvedValue([]);
     vi.mocked(statsApi.summary).mockResolvedValue(SUMMARY);
     vi.mocked(statsApi.compare).mockResolvedValue(COMPARE);
     vi.mocked(statsApi.breakdown).mockResolvedValue(BREAKDOWN);
@@ -103,9 +105,10 @@ describe('StatsPage', () => {
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
 
     const bars = within(await screen.findByRole('list'));
-    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
+    // 타일은 aria-hidden 이다(막대와 같은 조작의 시각 보조). 카드 제목으로 찾고 hidden 을 켠다
+    const tiles = within(screen.getByText('비중 타일').parentElement!);
     expect(bars.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(tiles.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(tiles.getByRole('button', { name: /주거·통신/, hidden: true })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('전체의 40.6% · 4건')).toBeInTheDocument();
   });
 
@@ -127,8 +130,9 @@ describe('StatsPage', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
-    const tiles = within(screen.getByRole('group', { name: /비중 타일/ }));
-    await user.click(tiles.getByRole('button', { name: /식비/ }));
+    // 타일은 aria-hidden 이다(막대와 같은 조작의 시각 보조). 카드 제목으로 찾고 hidden 을 켠다
+    const tiles = within(screen.getByText('비중 타일').parentElement!);
+    await user.click(tiles.getByRole('button', { name: /식비/, hidden: true }));
 
     const bars = within(screen.getByRole('list'));
     expect(bars.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
@@ -214,6 +218,83 @@ describe('StatsPage', () => {
     expect(await screen.findByText('2026-07-01 ~ 2026-07-31 대비')).toBeInTheDocument();
     // 이번 기간 1,355,000 − 기준 1,000,000
     expect(screen.getByText(/355,000원.*더 썼어요/)).toBeInTheDocument();
+  });
+
+  // A1 유형에는 '전체'가 없다. 다른 유형 칩을 들고 있으면 모든 집계가 0 이 된다
+  it('카테고리 칩은 현재 유형만 보이고, 유형을 바꾸면 다른 유형 선택을 비운다', async () => {
+    const category = (id: number, type: Category['type'], name: string): Category => ({
+      id, type, name, icon: null, color: null, sortOrder: id, isDefault: true, deleted: false,
+    });
+    vi.mocked(categoryApi.list).mockResolvedValue([
+      category(1, 'EXPENSE', '식비'),
+      category(2, 'INCOME', '월급'),
+    ]);
+    const user = userEvent.setup();
+    renderPage();
+
+    const chips = () => within(screen.getByRole('group', { name: '카테고리 필터' }));
+    await user.click(await screen.findByRole('button', { name: '식비' }));
+    expect(chips().queryByRole('button', { name: '월급' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '수입' }));
+
+    expect(chips().getByRole('button', { name: '월급' })).toHaveAttribute('aria-pressed', 'false');
+    expect(chips().queryByRole('button', { name: '식비' })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(statsApi.summary).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: 'INCOME', categoryId: undefined }),
+      ),
+    );
+  });
+
+  // 실패를 따로 알리지 않으면 배지가 조용히 사라져 "변화 없음"으로 읽힌다
+  it('직전 기간 비교를 못 불러오면 재시도를 띄운다', async () => {
+    vi.mocked(statsApi.compare).mockRejectedValue(new Error('boom'));
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText('비교 기준을 불러오지 못했어요')).toBeInTheDocument();
+
+    vi.mocked(statsApi.compare).mockResolvedValue(COMPARE);
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByText('12.4%')).toBeInTheDocument();
+  });
+
+  it('직접 지정 기간을 못 불러오면 "기간을 고르라"가 아니라 재시도를 띄운다', async () => {
+    vi.mocked(statsApi.summary).mockImplementation(async (query) => {
+      if (query.from) throw new Error('boom');
+      return SUMMARY;
+    });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: '직접 지정' }));
+    await user.type(screen.getByLabelText('비교 시작'), '2026-07-01');
+    await user.type(screen.getByLabelText('비교 끝'), '2026-07-31');
+
+    expect(await screen.findByText('비교 기간을 불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.queryByText('비교할 기간을 고르면 지출 차이를 계산해요')).not.toBeInTheDocument();
+  });
+
+  // 처음 가는 기간은 스켈레톤을 거치며 스트립이 새로 마운트돼 선택이 저절로 풀린다.
+  // 이미 캐시된 기간 사이를 오가면 스트립이 그대로 남아, 선택(인덱스)이 새 기간의
+  // 같은 번째 날을 고른 적 없이 가리킨다
+  it('캐시된 기간으로 옮겨도 스트립 칸 선택이 풀린다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const cell = () => screen.findByRole('button', { name: '9/1 12,000원' });
+    await cell();
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+    await cell();
+    await user.click(screen.getByRole('button', { name: '다음 기간' }));
+    await user.click(await cell());
+    expect(screen.getByRole('status')).toHaveTextContent('−12,000원');
+
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('칸을 누르면 그 눈금의 기록이 여기 나와요');
   });
 
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {

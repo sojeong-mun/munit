@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { BreakdownItem } from '@/features/stats/api';
 import { BreakdownBars } from './BreakdownBars';
@@ -26,6 +26,14 @@ describe('BreakdownBars', () => {
     expect(row).toHaveTextContent('40.6%');
     expect(row).toHaveAccessibleName(expect.stringContaining('550,000원'));
     expect(row).toHaveAccessibleName(expect.stringContaining('4건'));
+  });
+
+  // 설명문이 목록 안 <li> 면 스크린리더가 항목 수를 하나 더 세고 설명을 첫 항목으로 읽는다
+  it('목록 항목 수가 실제 항목 수와 같고 목록에 설명 이름이 붙는다', () => {
+    renderBars();
+
+    const list = screen.getByRole('list', { name: /분류별 합계 막대/ });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(ITEMS.length);
   });
 
   // 색만으로 구분되지 않는다(차트 5색 상호 대비 1.0). 선택은 aria-pressed 가 알린다

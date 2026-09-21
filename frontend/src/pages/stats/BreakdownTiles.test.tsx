@@ -20,6 +20,11 @@ function matchMediaStub(narrow: boolean) {
     }) as unknown as MediaQueryList;
 }
 
+/** 타일은 aria-hidden 이라 역할 조회에 hidden 을 켜야 잡힌다 */
+function tile(name: RegExp) {
+  return screen.getByRole('button', { name, hidden: true });
+}
+
 function renderTiles(selectedKey: string | null = ITEMS[0].key) {
   const onSelect = vi.fn();
   render(
@@ -47,27 +52,38 @@ describe('BreakdownTiles', () => {
     vi.stubGlobal('matchMedia', matchMediaStub(false));
   });
 
-  it('타일마다 이름과 비중이 보이고 금액·건수는 낭독기에 읽힌다', () => {
+  it('타일마다 이름과 비중이 보인다', () => {
     renderTiles();
 
-    const tile = screen.getByRole('button', { name: /주거·통신/ });
-    expect(tile).toHaveTextContent('40.6%');
-    expect(tile).toHaveAccessibleName(expect.stringContaining('550,000원'));
-    expect(tile).toHaveAccessibleName(expect.stringContaining('4건'));
+    expect(tile(/주거·통신/)).toHaveTextContent('40.6%');
+  });
+
+  // 막대가 같은 항목·같은 선택을 버튼으로 이미 준다. 타일까지 열면 키보드는 같은 항목을
+  // 두 번 지나고 스크린리더는 같은 이름을 두 번 읽는다
+  it('보조 기술에서 숨고 Tab 순서에서 빠진다', () => {
+    const { container } = render(
+      <BreakdownTiles items={ITEMS} total={1355000} selectedKey={null} onSelect={vi.fn()} />,
+    );
+
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    screen.getAllByRole('button', { hidden: true }).forEach((button) => {
+      expect(button).toHaveAttribute('tabindex', '-1');
+    });
   });
 
   it('선택한 타일만 aria-pressed 가 true 다', () => {
     renderTiles(ITEMS[1].key);
 
-    expect(screen.getByRole('button', { name: /식비/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /주거·통신/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(tile(/식비/)).toHaveAttribute('aria-pressed', 'true');
+    expect(tile(/주거·통신/)).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('타일을 누르면 그 항목을 고른다', async () => {
     const user = userEvent.setup();
     const { onSelect } = renderTiles();
 
-    await user.click(screen.getByRole('button', { name: /식비/ }));
+    await user.click(tile(/식비/));
 
     expect(onSelect).toHaveBeenCalledWith('CATEGORY:2');
   });
@@ -75,8 +91,8 @@ describe('BreakdownTiles', () => {
   it('비중이 큰 항목이 더 넓은 칸을 차지한다', () => {
     renderTiles();
 
-    const big = screen.getByRole('button', { name: /주거·통신/ });
-    const small = screen.getByRole('button', { name: /옛 카테고리/ });
+    const big = tile(/주거·통신/);
+    const small = tile(/옛 카테고리/);
     expect(big.style.gridColumn).toBe('span 5');
     expect(small.style.gridColumn).toBe('span 3');
   });
@@ -84,7 +100,7 @@ describe('BreakdownTiles', () => {
   it('삭제된 항목도 빼지 않고 이름 옆에 표기한다', () => {
     renderTiles();
 
-    expect(screen.getByRole('button', { name: /옛 카테고리/ })).toHaveTextContent('(삭제됨)');
+    expect(tile(/옛 카테고리/)).toHaveTextContent('(삭제됨)');
   });
 
   // 좁은 화면에서 12칸을 유지하면 작은 타일이 한 글자도 못 담는다
@@ -94,7 +110,7 @@ describe('BreakdownTiles', () => {
       <BreakdownTiles items={ITEMS} total={1355000} selectedKey={null} onSelect={vi.fn()} />,
     );
 
-    const grid = container.querySelector<HTMLElement>('div[role="group"]');
+    const grid = container.firstElementChild as HTMLElement;
     expect(grid?.style.gridTemplateColumns).toBe('repeat(6, 1fr)');
   });
 });

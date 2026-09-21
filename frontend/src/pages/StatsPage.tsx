@@ -34,7 +34,7 @@ function toggleId(ids: number[], id: number): number[] {
 
 /**
  * A1 — 분석 (`docs/spec/spec-munit-분석-20260914.md`). 조건 줄 하나가 집계 API 네 개에
- * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
+ * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
  * 확정했다 — 분류는 <b>가로 막대와 카테고리 타일을 2열로 나란히</b> 둔다. 전환 컨트롤은 없다:
@@ -115,7 +115,7 @@ export function StatsPage() {
     enabled: view === 'breakdown',
   });
 
-  // 두 보기가 같은 누적 곡선을 쓴다. 자리도 같다 — 농도 스트립 카드 바로 위
+  // 누적 곡선은 요약 보기에서 농도 스트립 카드 바로 위에 선다
   const paceBlock = trendQuery.isPending ? (
     <Skeleton lines={3} label="누적 지출을 불러오는 중" />
   ) : trendQuery.isError ? (
@@ -130,6 +130,18 @@ export function StatsPage() {
   );
 
   const items = breakdownQuery.data?.items ?? [];
+
+  // A1 유형에는 '전체'가 없다. 다른 유형의 분류 칩을 보여 주거나 들고 있으면
+  // type=INCOME&categoryId=식비 처럼 성립하지 않는 조건이 돼 모든 집계가 0 이 된다
+  const allCategories = categoriesQuery.data ?? [];
+  const visibleCategories = allCategories.filter((category) => category.type === type);
+
+  function changeType(next: TransactionType) {
+    setType(next);
+    setCategoryIds((ids) =>
+      ids.filter((id) => allCategories.some((category) => category.id === id && category.type === next)),
+    );
+  }
 
   /**
    * 로딩·에러·빈 상태는 막대 카드 하나가 맡는다. 타일 카드는 그릴 항목이 있을 때만 서므로
@@ -158,10 +170,10 @@ export function StatsPage() {
         onPeriodChange={setPeriod}
         onShift={(delta) => setAnchorIso((iso) => shiftAnchor(iso, period, delta))}
         type={type}
-        onTypeChange={setType}
+        onTypeChange={changeType}
         view={view}
         onViewChange={setView}
-        categories={categoriesQuery.data ?? []}
+        categories={visibleCategories}
         selectedCategoryIds={categoryIds}
         onToggleCategory={(id) => setCategoryIds((ids) => toggleId(ids, id))}
         paymentMethods={paymentMethodsQuery.data ?? []}
@@ -186,7 +198,11 @@ export function StatsPage() {
               onCustomFromChange={setCustomFrom}
               onCustomToChange={setCustomTo}
               customBasis={customBasisQuery.data}
-              customBasisPending={customBasisQuery.isFetching}
+              customBasisPending={customBasisQuery.isLoading}
+              compareError={compareQuery.isError}
+              onRetryCompare={() => compareQuery.refetch()}
+              customBasisError={customBasisQuery.isError}
+              onRetryCustomBasis={() => customBasisQuery.refetch()}
             />
           )}
         </Card>
@@ -258,6 +274,8 @@ export function StatsPage() {
               <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
             ) : (
               <TrendStrip
+                // 칸 선택은 인덱스라 조건이 바뀌면 다른 날을 가리킨다. 조건마다 새로 시작한다
+                key={`${period}-${anchorIso}-${type}`}
                 trend={trendQuery.data}
                 type={type}
                 period={period}
