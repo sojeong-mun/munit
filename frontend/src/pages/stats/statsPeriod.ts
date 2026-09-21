@@ -40,3 +40,14 @@ export function bucketLabel(bucketStart: string, bucket: 'HOUR' | 'DAY'): string
   if (bucket === 'HOUR') return `${Number(timePart.slice(0, 2))}시`;
   return `${Number(month)}/${Number(day)}`;
 }
+
+/**
+ * 사용자가 고른 날짜 구간(YYYY-MM-DD, 양끝 포함)을 서버가 받는 반개구간 [from, to) 으로 바꾼다.
+ * 끝날을 그대로 보내면 그날 기록이 통째로 빠진다 — 하루를 더해 다음 날 0시로 닫는다.
+ */
+export function toInstantRange(fromIso: string, toIso: string): { from: string; to: string } {
+  const start = parseIsoDate(fromIso);
+  const end = parseIsoDate(toIso);
+  end.setDate(end.getDate() + 1);
+  return { from: start.toISOString(), to: end.toISOString() };
+}
