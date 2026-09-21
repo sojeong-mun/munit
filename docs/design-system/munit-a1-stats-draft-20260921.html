@@ -610,7 +610,7 @@ svg.picks { overflow: visible; }
   <p>
     화면 설계서 <code>spec-munit-분석-20260914.md</code> §4-12·§4-14·§5 의 차트 표현을 정하는 시안이다.
     데이터는 예시 값이고, 색·서체·컨트롤은 실제 토큰(<code>--chart-1~5</code>, <code>MonaS10x12</code>)을 그대로 쓴다.
-    <b>2026-09-21 확정</b> — 분류는 B 막대 + C 타일 전환, 추이는 E 누적 곡선 + H 농도 스트립 합본, 배치는 2열이다.
+    <b>2026-09-21 확정</b> — 분류는 B 막대 + C 타일을 2열로 나란히(전환 없음), 추이는 E 누적 곡선 + H 농도 스트립을 요약 보기에만, 비교 기준은 직전 기간 / 직접 지정이다.
   </p>
   <div class="toolbar">
     <span class="toolbar__label">테마</span>
@@ -628,8 +628,8 @@ svg.picks { overflow: visible; }
 <section class="section" id="decision-1">
   <h2>분류 그래프 (§4-12) — 확정: B 막대 + C 타일</h2>
   <p class="lede">
-    <b>두 표현을 함께 둔다.</b> 그래프 위 전환 컨트롤로 고르며, 같은 데이터·같은 선택을 공유해
-    전환해도 고른 항목이 유지된다. 막대는 "누가 더 큰가"(순위·정확한 비교), 타일은 "무엇이 이 기간을
+    <b>두 표현을 2열로 나란히 둔다.</b> 전환 컨트롤은 없다 — 같은 데이터·같은 선택을 공유하므로
+    어느 쪽에서 골라도 선택은 하나다. 막대는 "누가 더 큰가"(순위·정확한 비교), 타일은 "무엇이 이 기간을
     채웠나"(전체 그림)를 답한다. 차트 5색의 상호 대비가 1.0이라 두 안 모두 칸 사이를
     <code>--surface</code> 로 가르고 라벨을 항상 붙인다 — 6번째 항목부터는 색이 순환하므로 색은 구분 수단이 아니다.
   </p>
@@ -652,11 +652,10 @@ svg.picks { overflow: visible; }
 </section>
 
 <section class="section" id="decision-2">
-  <h2>날짜별 추이 (§4-14) — 확정: E · H 를 각자 자리에</h2>
+  <h2>날짜별 추이 (§4-14) — 확정: E · H, 요약 보기 전용</h2>
   <p class="lede">
-    <b>둘을 한 카드에 붙이지 않는다.</b> E 누적 곡선은 항목 분석 2열의 <b>오른쪽 칸</b>에서 분류 그래프와 나란히 서고,
-    H 농도 스트립은 두 보기 공통으로 화면 아래에 깔린다(§3 ⑤). 요약 보기에서는 곡선이 스트립 카드 바로 위에 붙는다.
-    선택 항목 수치는 분류 그래프와 같은 카드 안으로 내려간다.
+    <b>둘을 한 카드에 붙이지 않고, 요약 보기에만 둔다.</b> 누적 곡선이 위, 농도 스트립이 그 아래다.
+    항목 분석에서는 추이가 고른 분류와 연결되지 않아(<code>trend</code> 는 조건 줄 필터만 받는다) 같은 그림만 되풀이되므로 뺐다(§3, 2026-09-21 변경).
   </p>
 
   <div class="options options--single">
@@ -669,8 +668,7 @@ svg.picks { overflow: visible; }
       <div class="chart-slot" data-slot="trend-strip" style="min-height: 0"></div>
       <p class="option__verdict">
         <b>왜 둘 다</b> E 는 "지난달보다 빨리 쓰고 있나"만 답하고 하루 금액을 못 보여 준다. H 는 그 반대다.
-        <b>왜 안 붙이나</b> 한 카드에 세로로 이으면 카드가 300px 를 넘어 항목 분석 2열의 오른쪽 칸이 비어 보인다 —
-        곡선을 그 칸으로 보내면 분류 그래프와 나란히 읽히고 스트립은 가로 전체를 쓴다.
+        <b>왜 카드를 나누나</b> 한 카드에 세로로 이으면 300px 를 넘는 긴 카드가 되고, 곡선과 스트립이 각자 제목·상태(로딩·에러)를 가지는 편이 읽기 쉽다.
         <b>비용</b> 세로 공간이 E(약 190px) + H(약 110px) 로 늘고, 이전 기간 <code>trend</code> 호출이 하나 더 붙는다(요청 +1).
         <b>구현 주의</b> 서버는 <code>to</code> 를 현재 시각으로 자르므로(#8) 진행 중인 기간의 눈금은 오늘까지만 온다 —
         스트립의 "아직 오지 않은 날" 칸은 화면이 기간 길이로 채워 그린다.
@@ -688,7 +686,7 @@ svg.picks { overflow: visible; }
 
   <div class="table-scroll">
   <table class="compare-table">
-    <caption class="visually-hidden">합본의 두 층이 맡는 일</caption>
+    <caption class="visually-hidden">추이 두 층이 맡는 일</caption>
     <thead><tr><th>기준</th><th>위층 — E 누적 곡선</th><th>아래층 — H 농도 스트립</th></tr></thead>
     <tbody>
       <tr><th>답하는 질문</th><td>지난달보다 빨리 쓰고 있나</td><td>언제 새고 언제 안 썼나</td></tr>
@@ -704,13 +702,13 @@ svg.picks { overflow: visible; }
 <section class="section" id="decision-3">
   <h2>데스크톱 차트 배치 (§5) — 확정: 2열</h2>
   <p class="lede">확정안을 실제 화면 골격에 얹었다 — 왼쪽 칸은 <b>막대</b>, 오른쪽 칸은 <b>비중 타일 + 선택 항목 수치</b>(막대 카드가 항목 수만큼 길어지는 쪽이라 수치를 이쪽에 붙여 두 칸의 세로 길이를 맞춘다).
-    <b>추이 두 층과 비교 기준은 요약 보기에만</b> 있다 — 위 [요약] 버튼을 눌러 확인한다. 아래는 누적 곡선과 농도 스트립이다. <b>표현 전환 컨트롤은 두지 않는다</b>: 두 표현이 서로 다른 질문에 답하고 같은 선택을 공유하므로 고르게 하는 대신 둘 다 보여 준다. 모바일(760px 이하)에서는 항상 1열이다.</p>
+    <b>추이 두 층과 비교 기준은 요약 보기에만</b> 있다 — 위 [요약] 버튼을 눌러 확인한다. <b>표현 전환 컨트롤은 두지 않는다</b>: 두 표현이 서로 다른 질문에 답하고 같은 선택을 공유하므로 고르게 하는 대신 둘 다 보여 준다. 모바일(760px 이하)에서는 항상 1열이다.</p>
   <div class="toolbar">
     <div class="segmented" role="group" aria-label="데스크톱 배치">
       <button type="button" data-layout-pick="one" aria-pressed="false">1열</button>
       <button type="button" data-layout-pick="two" aria-pressed="true">2열 (확정)</button>
     </div>
-    <span class="toolbar__label">2열 = 그래프 | 선택 항목 수치. 추이는 어느 쪽이든 가로 전체를 쓴다</span>
+    <span class="toolbar__label">2열 = 막대 | 비중 타일 + 선택 항목 수치. 1열로 두면 모바일 모습이다</span>
   </div>
 
   <div class="screen">
