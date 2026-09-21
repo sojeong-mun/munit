@@ -18,19 +18,19 @@
 
 ## 자동 검증
 
-2026-09-21 `docs/a1-regression` 브랜치(코드는 main `7b6cdbe` 와 동일)에서 실제로 실행한 결과다.
+2026-09-21 main `27fc406`(PR #17 머지 후)에서 실제로 실행한 결과다. 처음 작성 시점(`7b6cdbe`)에는 515건·A1 관련 93건이었다.
 
 | 항목 | 명령/방법 | 결과 |
 |---|---|---|
 | 타입 체크 | `npm run typecheck` (`tsc --noEmit`) | ✅ Pass |
 | 빌드 | `npm run build` | ✅ Pass |
 | 린트 | — | ⬜ N/A — `package.json` 에 lint 스크립트가 없다 |
-| 단위·컴포넌트 테스트 (전체) | `npx vitest run` | ✅ Pass — 48파일 515건 |
-| 단위·컴포넌트 테스트 (A1 관련) | `npx vitest run src/pages/StatsPage.test.tsx src/pages/stats src/styles/tokens.test.ts` | ✅ Pass — 8파일 93건 |
-| CI | GitHub Actions `CI` (backend `./gradlew test` · frontend typecheck/test/build) | ✅ Pass — PR #12·#13 및 머지 후 main |
+| 단위·컴포넌트 테스트 (전체) | `npx vitest run` | ✅ Pass — 50파일 535건 |
+| 단위·컴포넌트 테스트 (A1 관련) | `npx vitest run src/pages/StatsPage.test.tsx src/pages/stats src/styles/tokens.test.ts src/routes.test.tsx src/components/layout/AppHeader.test.tsx` | ✅ Pass — 10파일 113건 |
+| CI | GitHub Actions `CI` (backend `./gradlew test` · frontend typecheck/test/build) | ✅ Pass — PR #12·#13·#15·#17 및 각 머지 후 main |
 
 자동 테스트가 이미 지키는 것(수동에서 중복 확인하지 않아도 된다):
-분위 5단계 경계와 최대값의 5단계 도달, 미래 눈금 채우기, 누적 합계, 막대·타일의 `aria-pressed`·키보드 선택, 타일 최소 칸, 차트 5색 × 5테마 위 `--content-on-fill` 글자 대비 AA, 요약 배지의 증감률 없음 처리, 직접 지정 비교 조회·차액 문구, 항목 분석 보기에 추이가 없음.
+옛 경로 `/stats`·`/home` 리다이렉트와 로그인 후 목적지, 헤더 현재 탭, 진행 중 기간 판정과 안내 문구, 유형 전환 시 다른 유형 칩 해제, 지난 기간 점선 자르기, 비교 조회 실패 재시도, 분위 5단계 경계와 최대값의 5단계 도달, 미래 눈금 채우기, 누적 합계, 막대·타일의 `aria-pressed`·키보드 선택, 타일 최소 칸, 차트 5색 × 5테마 위 `--content-on-fill` 글자 대비 AA, 요약 배지의 증감률 없음 처리, 직접 지정 비교 조회·차액 문구, 항목 분석 보기에 추이가 없음.
 
 ---
 
