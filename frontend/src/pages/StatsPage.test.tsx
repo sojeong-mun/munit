@@ -67,6 +67,8 @@ function renderPage() {
 
 describe('StatsPage', () => {
   beforeEach(() => {
+    // 호출 횟수를 세는 테스트가 있어 매번 비운다. 구현은 남는다
+    vi.clearAllMocks();
     vi.mocked(statsApi.summary).mockResolvedValue(SUMMARY);
     vi.mocked(statsApi.compare).mockResolvedValue(COMPARE);
     vi.mocked(statsApi.breakdown).mockResolvedValue(BREAKDOWN);
@@ -150,6 +152,17 @@ describe('StatsPage', () => {
       expect(statsApi.summary).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'WEEK' })),
     );
     expect(statsApi.trend).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'WEEK' }));
+  });
+
+  // 점선은 compare 로 못 그린다 — 합계만 주고 눈금이 없다
+  it('누적 곡선의 점선을 위해 이전 기간 추이도 함께 불러온다', async () => {
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+    await waitFor(() => expect(statsApi.trend).toHaveBeenCalledTimes(2));
+
+    const dates = vi.mocked(statsApi.trend).mock.calls.map(([query]) => query.date);
+    expect(new Set(dates).size).toBe(2);
   });
 
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {

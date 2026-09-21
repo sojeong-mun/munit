@@ -11,8 +11,9 @@ import { BreakdownBars } from './stats/BreakdownBars';
 import { BreakdownTiles } from './stats/BreakdownTiles';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
 import { SummaryView } from './stats/SummaryView';
-import { TrendBars } from './stats/TrendBars';
+import { TrendPanel } from './stats/TrendPanel';
 import { shiftAnchor } from './stats/statsPeriod';
+import { tickCount } from './stats/trendScale';
 import styles from './StatsPage.module.css';
 
 /**
@@ -47,8 +48,8 @@ function toggleId(ids: number[], id: number): number[] {
  * 그대로 실리고, 요약과 항목 분석이 배타로 바뀐다. 추이는 두 보기에 공통이다.
  *
  * <p>차트 형태는 2026-09-21 시안(`docs/design-system/munit-a1-stats-draft-20260921.html`)으로
- * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 데스크톱은 2열.
- * 추이 형태는 재시안 선택 대기 중이라 임시로 막대를 쓴다.
+ * 확정했다 — 분류는 가로 막대·카테고리 타일 두 표현을 전환, 추이는 누적 곡선 + 농도
+ * 스트립 합본, 데스크톱은 2열.
  */
 export function StatsPage() {
   const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
@@ -80,6 +81,11 @@ export function StatsPage() {
   const summaryQuery = useQuery({ queryKey: [...key, 'summary'], queryFn: () => statsApi.summary(query) });
   const compareQuery = useQuery({ queryKey: [...key, 'compare'], queryFn: () => statsApi.compare(query) });
   const trendQuery = useQuery({ queryKey: [...key, 'trend'], queryFn: () => statsApi.trend(query) });
+  // 누적 곡선의 점선(지난 기간 같은 시점)은 compare 로 못 그린다 — 합계만 주고 눈금이 없다
+  const previousQuery = useQuery({
+    queryKey: [...key, 'trend', 'previous'],
+    queryFn: () => statsApi.trend({ ...query, date: shiftAnchor(anchorIso, period, -1) }),
+  });
   const breakdownQuery = useQuery({
     queryKey: [...key, 'breakdown', group],
     queryFn: () => statsApi.breakdown(query, group),
@@ -189,10 +195,14 @@ export function StatsPage() {
           <Skeleton lines={3} label="추이를 불러오는 중" />
         ) : trendQuery.isError ? (
           <ErrorRetry message="추이를 불러오지 못했어요" onRetry={() => trendQuery.refetch()} />
-        ) : trendQuery.data.points.length === 0 ? (
-          <p className={styles.pickedMeta}>이 기간에는 눈금이 없어요</p>
         ) : (
-          <TrendBars trend={trendQuery.data} type={type} />
+          <TrendPanel
+            trend={trendQuery.data}
+            previous={previousQuery.data}
+            type={type}
+            period={period}
+            expectedTicks={tickCount(period, anchorIso)}
+          />
         )}
       </Card>
 
