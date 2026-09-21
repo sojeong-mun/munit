@@ -56,7 +56,8 @@ export function toCells(trend: StatsTrend, type: 'EXPENSE' | 'INCOME', expected:
  * 농도 단계의 경계. 기록이 있는 눈금만 정렬해 20·40·60·80 분위로 끊는다.
  *
  * <p>최대값을 5등분하면 큰 하루 하나가 나머지를 전부 1단계로 뭉갠다. 대신 기준이 기간마다
- * 달라져 "지난달보다 진했다"는 비교는 성립하지 않는다 — 설계서 §11 에 남겨 둔 선택이다.
+ * 달라져 <b>기간 간 농도 비교는 성립하지 않는다</b>(2026-09-21 확정, 설계서 §11 #10).
+ * 그래서 범례가 각 단계의 금액 구간을 항상 함께 내고, 기간 간 비교는 위층 누적 곡선이 맡는다.
  */
 export function quantileEdges(values: number[]): number[] {
   const spent = values.filter((value) => value > 0).sort((a, b) => a - b);
