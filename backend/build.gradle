@@ -76,3 +76,13 @@ tasks.named('test') {
     useJUnitPlatform()
     systemProperty 'file.encoding', 'UTF-8'
 }
+
+// Docker·psql 없이 실제 bootRun 을 브라우저로 검증할 수 있게 임베디드 PostgreSQL 을 독립 프로세스로 띄운다.
+// DevDatabaseLauncher 의 클래스 주석에 연결 정보·사용법이 있다
+tasks.register('startDevDb', JavaExec) {
+    group = 'application'
+    description = '개발용 임베디드 PostgreSQL을 띄우고 Ctrl+C 까지 살려 둔다 (bootRun 을 실제로 검증할 때 씀)'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.munit.support.DevDatabaseLauncher'
+    standardInput = System.in
+}

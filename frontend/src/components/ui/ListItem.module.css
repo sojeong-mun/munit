@@ -1,5 +1,7 @@
 .item {
+  container-type: inline-size;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
@@ -60,4 +62,21 @@ button.main:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+/*
+ * 후행 액션이 많으면(카테고리 순서 버튼 등) 이 줄 자체가 좁을 때 본문을 1글자 폭으로
+ * 짓누른다(2026-09-22 실브라우저에서 발견 — 카테고리 관리 360px, trailing 193px).
+ * flex-basis:0인 본문은 래핑 판정에서 크기가 0으로 취급돼 flex-wrap만으로는 줄바꿈이
+ * 일어나지 않는다 — 그래서 이 줄(.item) 자체의 폭을 컨테이너 쿼리로 재서 후행 액션을
+ * 통째로 다음 줄로 내린다. 화면 폭이 아니라 이 줄의 실제 폭을 기준으로 삼는다 — 좁은
+ * 칼럼 레이아웃 안에 있어도 같은 규칙이 적용돼야 하기 때문이다.
+ */
+@container (max-width: 400px) {
+  .trailing {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    margin-inline-start: 0;
+  }
 }
