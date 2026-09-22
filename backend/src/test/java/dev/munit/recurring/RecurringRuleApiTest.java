@@ -208,6 +208,25 @@ class RecurringRuleApiTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$[0].type").value("INCOME"));
     }
 
+    /**
+     * 결정(할 일 #7, 2026-09-22): 결제수단이 지워져도 규칙은 그대로 두고 표시만 "삭제됨"이다.
+     * 카테고리와 달리 자동 중지하지 않는다 — 결제수단은 금액·주기의 근거가 아니라 부가 정보라서다.
+     * 스케줄러도 같은 정책으로 참조를 그대로 두고 계속 생성한다(RecurringGenerationTest 참고).
+     */
+    @Test
+    @DisplayName("결제수단이 삭제돼도 규칙은 남고 결제수단은 deleted=true 로 표시된다")
+    void keepsRuleWhenPaymentMethodIsDeleted() throws Exception {
+        long ruleId = createAndGetId(daily(9_900L, foodId, cardId));
+
+        jdbcTemplate.update("UPDATE payment_methods SET deleted_at = now() WHERE id = ?", cardId);
+
+        list("")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == %d)].paymentMethod.id".formatted(ruleId)).value((int) cardId))
+                .andExpect(jsonPath("$[?(@.id == %d)].paymentMethod.deleted".formatted(ruleId)).value(true))
+                .andExpect(jsonPath("$[?(@.id == %d)].active".formatted(ruleId)).value(true));
+    }
+
     // --- 수정·중지·삭제 ----------------------------------------------------
 
     @Test
