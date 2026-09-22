@@ -40,7 +40,8 @@ public class AttachmentService {
     private final ImageDimensionReader dimensionReader;
     private final MunitProperties properties;
 
-    @Transactional(readOnly = true)
+    // PESSIMISTIC_WRITE 잠금을 걸므로 readOnly 트랜잭션이면 안 된다(PostgreSQL이 SELECT FOR UPDATE를 거부한다)
+    @Transactional
     public PresignAttachmentResponse presign(Long userId, PresignAttachmentRequest request) {
         requireOwnedActiveTransaction(userId, request.transactionId());
         requireAllowedMime(request.mime());
@@ -73,7 +74,7 @@ public class AttachmentService {
         }
 
         ImageDimensionReader.Dimension dimension = readDimension(request.storageKey());
-        int sortOrder = (int) attachmentRepository.countByTransactionIdAndDeletedAtIsNull(request.transactionId());
+        int sortOrder = (int) attachmentRepository.lockActiveByTransactionId(request.transactionId()).size();
 
         Attachment attachment = attachmentRepository.save(Attachment.create(
                 userId, request.transactionId(), request.storageKey(), request.mime(), sizeBytes,
@@ -147,7 +148,7 @@ public class AttachmentService {
     }
 
     private void requireUnderLimit(Long transactionId) {
-        long count = attachmentRepository.countByTransactionIdAndDeletedAtIsNull(transactionId);
+        long count = attachmentRepository.lockActiveByTransactionId(transactionId).size();
         if (count >= properties.limits().attachmentPerTransaction()) {
             throw new BusinessException(ErrorCode.ATTACHMENT_LIMIT_EXCEEDED);
         }

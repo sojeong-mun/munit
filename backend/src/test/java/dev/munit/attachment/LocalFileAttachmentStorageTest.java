@@ -28,7 +28,7 @@ class LocalFileAttachmentStorageTest {
     void setUp() {
         MunitProperties properties = new MunitProperties(
                 ZoneId.of("Asia/Seoul"),
-                null,
+                new MunitProperties.Limits(0, 0, 0, 10 * 1024 * 1024),
                 new MunitProperties.Auth(null, null, "test-only-secret-key-for-junit-0123456789abcdef"),
                 new MunitProperties.Storage(null, Duration.ofMinutes(5), null, tempDir.toString(), Duration.ofMinutes(15)),
                 null);

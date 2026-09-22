@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Plus, X } from 'lucide-react';
 import type { Attachment } from '@/features/attachment/api';
 import { IconButton } from '@/components/ui';
@@ -41,7 +42,7 @@ export function PhotoAttach({
   error,
 }: PhotoAttachProps) {
   const count = existing.length + staged.length;
-  const labelId = 'photo-attach-label';
+  const labelId = useId();
 
   function handlePick(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);

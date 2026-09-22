@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
@@ -148,6 +148,8 @@ export function RecordSheet({
   // 새 기록 저장 중 사진 업로드가 실패해도 거래는 이미 만들어졌다. 다시 저장을 누를 때
   // 같은 거래를 또 만들지 않고 이어서 고치도록 그 id 를 들고 있는다
   const [createdTransactionId, setCreatedTransactionId] = useState<number | null>(null);
+  // onError 는 클로저가 이전 렌더에서 잡힐 수 있어 state 대신 ref 로 "가계부는 이미 저장됐는지"를 즉시 읽는다
+  const ledgerSavedIdRef = useRef<number | null>(null);
   const queryClient = useQueryClient();
 
   // 열릴 때마다 대상에 맞춰 초기화한다. 닫힌 동안 값을 남겨 두면
@@ -171,6 +173,7 @@ export function RecordSheet({
     setPhotoError(null);
     setRemovingPhotoId(null);
     setCreatedTransactionId(null);
+    ledgerSavedIdRef.current = null;
   }, [open, transaction, rule, defaultRecurring, initialDate]);
 
   const categoriesQuery = useQuery({
@@ -214,6 +217,7 @@ export function RecordSheet({
       if (effectiveId == null) {
         setCreatedTransactionId(saved.id);
       }
+      ledgerSavedIdRef.current = saved.id;
 
       // 저장할 때 함께 올린다(주석 참고) — 하나씩 순서대로, 끝난 것부터 화면에서 지운다.
       // 도중에 실패하면 예외가 던져져 나머지는 남은 채로 저장이 끝난다(다시 저장하면 이어진다)
@@ -236,7 +240,11 @@ export function RecordSheet({
       onClose();
     },
     onError: (error) => {
-      setSubmitError(error instanceof ApiError ? error.message : '저장하지 못했어요');
+      if (ledgerSavedIdRef.current != null) {
+        setSubmitError('가계부는 저장됐지만 사진 업로드에 실패했어요. 다시 저장해서 이어서 올려주세요');
+      } else {
+        setSubmitError(error instanceof ApiError ? error.message : '저장하지 못했어요');
+      }
     },
   });
 
@@ -264,13 +272,14 @@ export function RecordSheet({
     const toStage = accepted.slice(0, remainingPhotoSlots);
     const overLimit = accepted.length > remainingPhotoSlots;
 
+    const errors: string[] = [];
     if (rejectedMime > 0) {
-      setPhotoError('jpg·png 사진만 첨부할 수 있어요');
-    } else if (overLimit) {
-      setPhotoError(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요`);
-    } else {
-      setPhotoError(null);
+      errors.push('jpg·png 사진만 첨부할 수 있어요');
     }
+    if (overLimit) {
+      errors.push(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요`);
+    }
+    setPhotoError(errors.length > 0 ? errors.join(' · ') : null);
 
     if (toStage.length === 0) {
       return;
@@ -318,6 +327,7 @@ export function RecordSheet({
 
   function submit() {
     setSubmitError(null);
+    ledgerSavedIdRef.current = null;
     const result = recurringMode
       ? recurringSchema.safeParse({
           type: form.type,
