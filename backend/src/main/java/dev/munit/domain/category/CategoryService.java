@@ -83,8 +83,8 @@ public class CategoryService {
     public void delete(Long userId, Long categoryId) {
         Category category = findActive(userId, categoryId);
 
-        long remaining = categoryRepository.countByUserIdAndTypeAndDeletedAtIsNull(
-                userId, category.getType());
+        // 카운트 전에 이 유형의 활성 행을 잠근다 — 동시에 들어온 삭제 요청은 여기서 줄을 선다(#6)
+        long remaining = categoryRepository.lockActiveByUserIdAndType(userId, category.getType()).size();
         if (remaining <= 1) {
             throw new BusinessException(ErrorCode.CATEGORY_LAST_ONE);
         }
