@@ -51,6 +51,30 @@ munit:
     temp-prefix: tmp/
     local-root: ${ATTACHMENT_LOCAL_ROOT:./data/attachments}
     view-ttl: PT15M
+  mascot:
+    # 마스코트 닉네임 금지어(할 일 #8, 2026-09-22 결정). MascotNamePolicy 가 소문자로 바꾼 뒤
+    # 부분 일치로 검사한다 — 한글은 대소문자가 없어 영향 없고, 영문 항목만 어느 표기로 써도 걸린다.
+    # 새 단어는 이 목록만 늘리면 된다(코드 배포 불필요).
+    blocked-words:
+      - 씨발
+      - 시발
+      - 씨팔
+      - 개새끼
+      - 병신
+      - 좆
+      - 존나
+      - 씹
+      - 지랄
+      - 미친놈
+      - 미친년
+      - 걸레
+      - 창녀
+      - 강간
+      - fuck
+      - shit
+      - bitch
+      - asshole
+      - nigger
 
 logging:
   level:

@@ -12,3 +12,7 @@ munit:
     jwt-secret: test-only-secret-key-for-junit-0123456789abcdef
     cookie-secure: false
     cookie-same-site: Lax
+  # 실제 금지어 목록에 테스트를 묶지 않는다 — 목록이 바뀌어도 테스트는 이 가짜 단어로만 검증한다
+  mascot:
+    blocked-words:
+      - banword

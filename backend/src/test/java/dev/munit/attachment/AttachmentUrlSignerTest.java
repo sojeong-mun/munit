@@ -16,6 +16,7 @@ class AttachmentUrlSignerTest {
             ZoneId.of("Asia/Seoul"),
             null,
             new MunitProperties.Auth(null, null, "test-only-secret-key-for-junit-0123456789abcdef"),
+            null,
             null));
 
     @Test
