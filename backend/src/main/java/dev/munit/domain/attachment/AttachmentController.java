@@ -7,9 +7,11 @@ import dev.munit.domain.attachment.dto.ConfirmAttachmentRequest;
 import dev.munit.domain.attachment.dto.PresignAttachmentRequest;
 import dev.munit.domain.attachment.dto.PresignAttachmentResponse;
 import dev.munit.security.AuthPrincipal;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
@@ -70,10 +72,16 @@ public class AttachmentController {
      */
     @PutMapping("/local-upload")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void uploadLocal(@RequestParam String token, @RequestBody byte[] body) {
+    public void uploadLocal(@RequestParam String token, HttpServletRequest request) {
         String storageKey = signer.verify(token)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ATTACHMENT_UPLOAD_LINK_INVALID));
-        localStorage.write(storageKey, new ByteArrayInputStream(body));
+        // byte[] 로 받으면 크기 제한 전에 스프링이 요청 본문 전체를 먼저 메모리에 올린다 —
+        // 요청 스트림을 그대로 넘겨 write() 가 쓰면서 바로 자르게 한다(코드 리뷰 Warning #3)
+        try (InputStream body = request.getInputStream()) {
+            localStorage.write(storageKey, body);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** 로컬 저장소 전용 조회 — 위와 같은 이유로 token 서명이 곧 인증이다 */

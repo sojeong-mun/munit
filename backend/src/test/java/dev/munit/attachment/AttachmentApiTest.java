@@ -138,23 +138,22 @@ class AttachmentApiTest extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("실제 바이트가 한도를 넘으면 confirm 이 거절하고 파일을 지운다")
+    @DisplayName("실제 바이트가 한도를 넘으면 업로드 자체가 거절하고 파일을 남기지 않는다")
     void rejectsOversizedUpload() throws Exception {
         // PNG 압축 탓에 큰 캔버스도 작게 나올 수 있어, 크기 검증은 실제 바이트 수로 직접 채운다.
-        // confirm 은 이미지로 못 읽으면 width·height 만 비울 뿐 거절하지 않으니 굳이 진짜 이미지일 필요가 없다
         byte[] big = new byte[(int) MAX_BYTES + 50];
         assertThat(big.length).isGreaterThan((int) MAX_BYTES);
 
         JsonNode presign = presign("image/png").andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString().transform(this::tree);
         String storageKey = presign.get("storageKey").asText();
-        putRawBytes(presign.get("uploadUrl").asText(), "image/png", big).andExpect(status().isNoContent());
 
-        confirm(storageKey, "image/png")
+        // 사후 검증(confirm)만으로는 그 전에 이미 디스크에 다 쓴 뒤라 늦다 — 쓰는 도중 한도를 넘으면
+        // local-upload 자체가 거절한다(코드 리뷰 Warning #3 수정, 2026-09-22)
+        putRawBytes(presign.get("uploadUrl").asText(), "image/png", big)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ATTACHMENT_TOO_LARGE"));
 
-        // 거절 뒤에는 같은 storageKey 로 다시 confirm 해도 파일이 없다 — 지워졌다는 뜻
         confirm(storageKey, "image/png")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("ATTACHMENT_UPLOAD_NOT_FOUND"));

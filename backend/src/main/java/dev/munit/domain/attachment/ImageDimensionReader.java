@@ -2,7 +2,6 @@ package dev.munit.domain.attachment;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.util.Iterator;
 import java.util.Optional;
 import javax.imageio.ImageIO;
@@ -33,11 +32,14 @@ public class ImageDimensionReader {
             try {
                 reader.setInput(iis, true);
                 return Optional.of(new Dimension(reader.getWidth(0), reader.getHeight(0)));
+            } catch (IOException e) {
+                // mime은 맞지만 헤더가 손상된 파일 — 클래스 주석대로 빈 값으로 넘어간다
+                return Optional.empty();
             } finally {
                 reader.dispose();
             }
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            return Optional.empty();
         }
     }
 }
