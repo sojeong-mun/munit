@@ -1,0 +1,60 @@
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+/* 22종까지 들어간다 — ThemePicker(4장)보다 카드를 좁고 촘촘하게 잡는다 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: var(--space-2);
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.option {
+  display: block;
+  cursor: pointer;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  background: var(--surface);
+  border: var(--bevel-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+}
+
+.input:checked + .card {
+  border-color: var(--border);
+  background: var(--surface-tint);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.input:focus-visible + .card {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.name {
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+  text-align: center;
+}
