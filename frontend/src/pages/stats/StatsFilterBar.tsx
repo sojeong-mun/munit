@@ -1,9 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ConditionBar } from '@/components/common/ConditionBar';
 import { Chip, SegmentedControl } from '@/components/ui';
 import type { Category, TransactionType } from '@/features/category/api';
 import type { PaymentMethod } from '@/features/paymentMethod/api';
 import type { StatsPeriod } from '@/features/stats/api';
-import { periodLabel } from './statsPeriod';
+import { compactPeriodLabel, periodLabel } from './statsPeriod';
 import styles from './StatsFilterBar.module.css';
 
 export type StatsView = 'summary' | 'breakdown';
@@ -51,6 +52,9 @@ export interface StatsFilterBarProps {
  *
  * <p>유형은 R1 과 달리 '전체'가 없다. 항목 분석의 비중은 축이 하나여야 성립하고
  * (`/api/stats/breakdown` 이 type 을 안 주면 지출로 본다), 추이도 한쪽만 그린다.
+ *
+ * <p>좁은 화면에서는 기간 단위·유형·카테고리·결제수단을 `필터 n` 아래로 접는다(§5). 기간 이동과 보기 전환에
+ * 둘이 더 붙으면 360px 한 줄에 들어가지 않는다. 유형은 '전체'가 없어 늘 하나가 걸려 있으므로 n 에 세지 않는다.
  */
 export function StatsFilterBar({
   anchorIso,
@@ -68,52 +72,69 @@ export function StatsFilterBar({
   selectedPaymentMethodIds,
   onTogglePaymentMethod,
 }: StatsFilterBarProps) {
+  const filterCount = selectedCategoryIds.length + selectedPaymentMethodIds.length;
+
   return (
-    <div className={styles.bar}>
-      <div className={styles.periodNav}>
-        <button type="button" className={styles.navButton} onClick={() => onShift(-1)} aria-label="이전 기간">
-          <ChevronLeft size={18} aria-hidden />
-        </button>
-        <span className={styles.periodLabel}>{periodLabel(anchorIso, period)}</span>
-        <button type="button" className={styles.navButton} onClick={() => onShift(1)} aria-label="다음 기간">
-          <ChevronRight size={18} aria-hidden />
-        </button>
-      </div>
-
-      <SegmentedControl label="기간 단위" options={PERIOD_OPTIONS} value={period} onValueChange={onPeriodChange} />
-      <SegmentedControl label="거래 유형" options={TYPE_OPTIONS} value={type} onValueChange={onTypeChange} />
-
-      {categories.length > 0 && (
-        <div className={styles.chips} role="group" aria-label="카테고리 필터">
-          {categories.map((category) => (
-            <Chip
-              key={category.id}
-              selected={selectedCategoryIds.includes(category.id)}
-              onSelectedChange={() => onToggleCategory(category.id)}
-            >
-              {category.name}
-            </Chip>
-          ))}
+    <ConditionBar
+      filterCount={filterCount}
+      period={(dense) => (
+        <div className={styles.periodNav} data-dense={dense || undefined}>
+          <button type="button" className={styles.navButton} onClick={() => onShift(-1)} aria-label="이전 기간">
+            <ChevronLeft size={18} aria-hidden />
+          </button>
+          <span className={styles.periodLabel}>
+            {dense ? compactPeriodLabel(anchorIso, period) : periodLabel(anchorIso, period)}
+          </span>
+          <button type="button" className={styles.navButton} onClick={() => onShift(1)} aria-label="다음 기간">
+            <ChevronRight size={18} aria-hidden />
+          </button>
         </div>
       )}
+      filters={(dense) => (
+        <>
+          <SegmentedControl
+            label="기간 단위"
+            options={PERIOD_OPTIONS}
+            value={period}
+            onValueChange={onPeriodChange}
+            dense={dense}
+          />
+          <SegmentedControl label="거래 유형" options={TYPE_OPTIONS} value={type} onValueChange={onTypeChange} dense={dense} />
 
-      {paymentMethods.length > 0 && (
-        <div className={styles.chips} role="group" aria-label="결제수단 필터">
-          {paymentMethods.map((method) => (
-            <Chip
-              key={method.id}
-              selected={selectedPaymentMethodIds.includes(method.id)}
-              onSelectedChange={() => onTogglePaymentMethod(method.id)}
-            >
-              {method.name}
-            </Chip>
-          ))}
-        </div>
+          {categories.length > 0 && (
+            <div className={styles.chips} role="group" aria-label="카테고리 필터">
+              {categories.map((category) => (
+                <Chip
+                  key={category.id}
+                  dense={dense}
+                  selected={selectedCategoryIds.includes(category.id)}
+                  onSelectedChange={() => onToggleCategory(category.id)}
+                >
+                  {category.name}
+                </Chip>
+              ))}
+            </div>
+          )}
+
+          {paymentMethods.length > 0 && (
+            <div className={styles.chips} role="group" aria-label="결제수단 필터">
+              {paymentMethods.map((method) => (
+                <Chip
+                  key={method.id}
+                  dense={dense}
+                  selected={selectedPaymentMethodIds.includes(method.id)}
+                  onSelectedChange={() => onTogglePaymentMethod(method.id)}
+                >
+                  {method.name}
+                </Chip>
+              ))}
+            </div>
+          )}
+        </>
       )}
-
-      <div className={styles.views}>
-        <SegmentedControl label="보기 전환" options={VIEW_OPTIONS} value={view} onValueChange={onViewChange} />
-      </div>
-    </div>
+      view={(dense) => (
+        <SegmentedControl label="보기 전환" options={VIEW_OPTIONS} value={view} onValueChange={onViewChange} dense={dense} />
+      )}
+    />
   );
 }
