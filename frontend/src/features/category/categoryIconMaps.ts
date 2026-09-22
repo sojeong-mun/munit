@@ -480,6 +480,46 @@ export type CategoryIconKey = keyof typeof ICON_MAPS;
 
 export const CATEGORY_ICON_KEYS = Object.keys(ICON_MAPS) as CategoryIconKey[];
 
+/** 슬러그별 한글 이름 — 편집 UI의 아이콘 고르기에서 쓴다. 그림은 장식이라 이 이름이 실제 접근성 이름이다 */
+export const CATEGORY_ICON_SLUG_LABELS: Record<string, string> = {
+  food: '식비',
+  transport: '교통',
+  housing: '주거',
+  medical: '의료',
+  savings: '저축',
+  insurance: '보험',
+  invest: '투자',
+  health: '건강',
+  hobby: '취미',
+  travel: '여행',
+  book: '도서',
+  music: '음악',
+  movie: '영화',
+  event: '행사',
+  fashion: '패션',
+  beauty: '미용',
+  household: '생활용품',
+  furniture: '가구',
+  kitchenbath: '주방·욕실',
+  goods: '잡화',
+  telecom: '통신',
+  salary: '급여',
+  allowance: '용돈',
+  bonus: '상여',
+  etc: '기타',
+};
+
+function slugsOf(group: 'expense' | 'income'): string[] {
+  const prefix = `${group}-`;
+  return CATEGORY_ICON_KEYS.filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length));
+}
+
+/** 아이콘 고르기 그리드에 쓸 슬러그 목록. 데이터 선언 순서를 그대로 따른다(기타가 마지막) */
+export const CATEGORY_ICON_SLUGS: Record<TransactionType, string[]> = {
+  EXPENSE: slugsOf('expense'),
+  INCOME: slugsOf('income'),
+};
+
 /** 지출 기본 카테고리(V2__seed_default_templates.sql)의 lucide 아이콘명 → 아이콘 슬러그 */
 const EXPENSE_LUCIDE_TO_SLUG: Record<string, string> = {
   utensils: 'food',
@@ -505,19 +545,29 @@ const INCOME_LUCIDE_TO_SLUG: Record<string, string> = {
 };
 
 /**
- * 카테고리의 lucide 아이콘명 + 유형(지출/수입) → 16×16 아이콘 맵 키.
- * 커스텀 카테고리가 매핑에 없는 lucide 이름을 쓰면 해당 유형의 "기타" 아이콘으로 대체한다.
- * `ellipsis`(기타)는 지출·수입 양쪽에 다 쓰이는 이름이라 유형별로 나눠 찾는다.
+ * icon 값 → 슬러그. 두 경로가 있다 — 기본 카테고리가 쓰는 lucide 이름(예: "utensils")은 표로 찾고,
+ * 아이콘 고르기(2026-09-22)가 저장하는 값은 슬러그 그 자체(예: "savings")라 표에 없으면 그대로 슬러그로 본다.
+ * 표를 거치지 않고 문자열을 그대로 받아들이므로, 이 화면 밖에서 만들어진 임의의 문자열도 우연히 슬러그와
+ * 같으면 그 그림으로 풀린다 — 아이콘은 장식이라 최악의 경우도 다른 그림이 뜨는 정도라 허용한다.
+ */
+function iconSlug(icon: string | null | undefined, type: TransactionType): string | undefined {
+  if (!icon) return undefined;
+  const table = type === 'EXPENSE' ? EXPENSE_LUCIDE_TO_SLUG : INCOME_LUCIDE_TO_SLUG;
+  if (icon in table) return table[icon];
+  return CATEGORY_ICON_SLUGS[type].includes(icon) ? icon : undefined;
+}
+
+/**
+ * 카테고리의 icon 값 + 유형(지출/수입) → 16×16 아이콘 맵 키.
+ * 슬러그를 못 찾거나 그 유형에 그림이 없으면 해당 유형의 "기타" 아이콘으로 대체한다.
  */
 export function resolveCategoryIconKey(
   icon: string | null | undefined,
   type: TransactionType,
 ): CategoryIconKey {
-  const table = type === 'EXPENSE' ? EXPENSE_LUCIDE_TO_SLUG : INCOME_LUCIDE_TO_SLUG;
   const group = type === 'EXPENSE' ? 'expense' : 'income';
   const fallbackKey = `${group}-etc` as CategoryIconKey;
-  if (!icon) return fallbackKey;
-  const slug = table[icon];
+  const slug = iconSlug(icon, type);
   if (!slug) return fallbackKey;
 
   const primary = `${group}-${slug}` as CategoryIconKey;
@@ -532,4 +582,9 @@ export function resolveCategoryIconKey(
 
 export function categoryIconRows(key: CategoryIconKey): readonly string[] {
   return ICON_MAPS[key];
+}
+
+/** icon 값 → 아이콘 고르기의 선택값(슬러그). 못 찾으면 "기타"를 고른 것으로 본다 */
+export function resolveCategoryIconSlug(icon: string | null | undefined, type: TransactionType): string {
+  return iconSlug(icon, type) ?? 'etc';
 }

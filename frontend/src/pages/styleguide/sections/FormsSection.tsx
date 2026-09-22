@@ -10,6 +10,7 @@ import {
   type RadioOption,
   type SelectOption,
 } from '@/components/ui';
+import { CategoryIconPicker } from '@/features/category/CategoryIconPicker';
 import { Section, Specimen } from '../Section';
 
 const CATEGORIES: SelectOption[] = [
@@ -30,6 +31,7 @@ export function FormsSection() {
   const [type, setType] = useState('expense');
   const [recurring, setRecurring] = useState(false);
   const [occurredAt, setOccurredAt] = useState<Date | null>(new Date('2026-09-15T09:30:00'));
+  const [iconSlug, setIconSlug] = useState('food');
 
   return (
     <Section
@@ -93,6 +95,14 @@ export function FormsSection() {
       <Specimen name="FileInput" note="파일 크기·내용 검증과 업로드는 호출부 책임이다." stack>
         <FileInput label="영수증 사진" accept="image/*" hint="10MB 이하 이미지" />
         <FileInput label="영수증 사진 (오류)" accept="image/*" error="10MB를 넘는 파일이에요" />
+      </Specimen>
+
+      <Specimen
+        name="CategoryIconPicker"
+        note="ThemePicker 와 같은 네이티브 라디오 그룹. 지출 22종 · 수입 4종. 360px 에서 그리드가 줄바꿈으로만 버틴다(2026-09-22)."
+        stack
+      >
+        <CategoryIconPicker label="아이콘 — 지출" type="EXPENSE" value={iconSlug} onChange={setIconSlug} />
       </Specimen>
     </Section>
   );

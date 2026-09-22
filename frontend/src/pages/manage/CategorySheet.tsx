@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Input, ResponsiveSheet } from '@/components/ui';
 import { DiscardConfirm } from '@/components/common/DiscardConfirm';
 import { categoryApi, type Category, type TransactionType } from '@/features/category/api';
+import { CategoryIconPicker } from '@/features/category/CategoryIconPicker';
+import { resolveCategoryIconSlug } from '@/features/category/categoryIconMaps';
 import { ApiError } from '@/lib/apiClient';
 import styles from './ManagePage.module.css';
 
@@ -17,26 +19,29 @@ interface CategorySheetProps {
 
 export function CategorySheet({ open, onClose, category, type }: CategorySheetProps) {
   const [name, setName] = useState('');
+  const [iconSlug, setIconSlug] = useState('etc');
   const [error, setError] = useState<string | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const queryClient = useQueryClient();
 
   const initialName = category?.name ?? '';
+  const initialIconSlug = category ? resolveCategoryIconSlug(category.icon, category.type) : 'etc';
 
   useEffect(() => {
     if (!open) {
       return;
     }
     setName(category?.name ?? '');
+    setIconSlug(initialIconSlug);
     setError(null);
     setConfirmClose(false);
   }, [open, category]);
 
   const save = useMutation({
-    mutationFn: (value: string) =>
+    mutationFn: (value: { name: string; icon: string }) =>
       category
-        ? categoryApi.update(category.id, { name: value })
-        : categoryApi.create({ type, name: value }),
+        ? categoryApi.update(category.id, value)
+        : categoryApi.create({ type, ...value }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       onClose();
@@ -51,7 +56,7 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
       return;
     }
     setError(null);
-    save.mutate(trimmed);
+    save.mutate({ name: trimmed, icon: iconSlug });
   }
 
   /**
@@ -61,7 +66,7 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
    * "작성 중"으로 보고 물으면 성가시기만 하다.
    */
   function requestClose() {
-    if (name !== initialName && !save.isPending) {
+    if ((name !== initialName || iconSlug !== initialIconSlug) && !save.isPending) {
       setConfirmClose(true);
       return;
     }
@@ -96,7 +101,8 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
           hint={category ? undefined : type === 'EXPENSE' ? '지출 분류로 만들어요' : '수입 분류로 만들어요'}
           onChange={(event) => setName(event.target.value)}
         />
-        {/* TODO: 아이콘·색 고르기 — 스키마에는 있으나 고르는 방법이 미결이다 (M1 설계서 §11 미결 2) */}
+        <CategoryIconPicker label="아이콘" type={type} value={iconSlug} onChange={setIconSlug} />
+        {/* TODO: 색 고르기 — color 컬럼을 실제로 쓰는 곳이 아직 없다(차트는 인덱스 순환). 쓰임이 생기면 붙인다 */}
       </div>
     </ResponsiveSheet>
 
