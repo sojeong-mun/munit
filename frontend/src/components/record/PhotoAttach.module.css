@@ -1,0 +1,73 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-body-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--content);
+}
+
+/* 설계서 §5 — 가로 3개 나열, 반응형 구분 없이 동일 */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--surface);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.addTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 84px;
+  height: 84px;
+  border: var(--bevel-width) dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--content-muted);
+  font-size: var(--text-body-xs);
+  cursor: pointer;
+}
+
+.addTile:hover {
+  border-color: var(--border-strong);
+  color: var(--content);
+}
+
+.addTile[data-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-body-sm);
+}

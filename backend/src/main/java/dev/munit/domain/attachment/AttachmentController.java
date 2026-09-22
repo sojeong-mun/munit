@@ -69,6 +69,7 @@ public class AttachmentController {
      * 없다. 인증은 JWT 가 아니라 {@code token} 서명으로 한다(presign 이 이미 소유권을 확인했다).
      */
     @PutMapping("/local-upload")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void uploadLocal(@RequestParam String token, @RequestBody byte[] body) {
         String storageKey = signer.verify(token)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ATTACHMENT_UPLOAD_LINK_INVALID));

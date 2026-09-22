@@ -103,6 +103,21 @@ describe('WeekView', () => {
     expect(screen.getByText('카테고리 없음')).toBeInTheDocument();
   });
 
+  it('사진이 붙은 기록에만 사진 칩을 단다', () => {
+    renderWeek({
+      transactions: [
+        tx(1, [9, 22, 9, 0], {
+          attachments: [{ id: 1, viewUrl: '/v/1', mime: 'image/jpeg', width: 1, height: 1, sortOrder: 0 }],
+        }),
+        tx(2, [9, 22, 10, 0], { attachments: [] }),
+      ],
+    });
+
+    expect(screen.getByText('사진')).toBeInTheDocument();
+    // 사진 없는 기록까지 칩이 하나만 있어야 한다
+    expect(screen.getAllByText('사진')).toHaveLength(1);
+  });
+
   it('기록이 없는 주는 빈 상태를 낸다', () => {
     renderWeek({ transactions: [] });
 

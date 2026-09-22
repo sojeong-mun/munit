@@ -86,7 +86,7 @@ class AttachmentApiTest extends IntegrationTestBase {
         String storageKey = presign.get("storageKey").asText();
         String uploadUrl = presign.get("uploadUrl").asText();
 
-        putRawBytes(uploadUrl, "image/png", png).andExpect(status().isOk());
+        putRawBytes(uploadUrl, "image/png", png).andExpect(status().isNoContent());
 
         JsonNode attachment = confirm(storageKey, "image/png").andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString().transform(this::tree);
@@ -148,7 +148,7 @@ class AttachmentApiTest extends IntegrationTestBase {
         JsonNode presign = presign("image/png").andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString().transform(this::tree);
         String storageKey = presign.get("storageKey").asText();
-        putRawBytes(presign.get("uploadUrl").asText(), "image/png", big).andExpect(status().isOk());
+        putRawBytes(presign.get("uploadUrl").asText(), "image/png", big).andExpect(status().isNoContent());
 
         confirm(storageKey, "image/png")
                 .andExpect(status().isBadRequest())
@@ -217,7 +217,7 @@ class AttachmentApiTest extends IntegrationTestBase {
     private JsonNode uploadAndConfirm(byte[] png) throws Exception {
         JsonNode presign = presign("image/png").andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString().transform(this::tree);
-        putRawBytes(presign.get("uploadUrl").asText(), "image/png", png).andExpect(status().isOk());
+        putRawBytes(presign.get("uploadUrl").asText(), "image/png", png).andExpect(status().isNoContent());
         return confirm(presign.get("storageKey").asText(), "image/png")
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString().transform(this::tree);
