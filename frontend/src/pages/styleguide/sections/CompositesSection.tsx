@@ -11,8 +11,33 @@ import {
   Tabs,
   type BadgeTone,
 } from '@/components/ui';
+import type { Category } from '@/features/category/api';
+import type { PaymentMethod } from '@/features/paymentMethod/api';
+import { FilterBar, type TypeFilter } from '@/pages/home/FilterBar';
+import { StatsFilterBar, type StatsView } from '@/pages/stats/StatsFilterBar';
+import type { StatsPeriod } from '@/features/stats/api';
 import { Row, Section, Specimen } from '../Section';
 import styles from './CompositesSection.module.css';
+
+const SAMPLE_CATEGORIES: Category[] = ['식비', '교통', '주거·통신', '쇼핑'].map((name, index) => ({
+  id: index + 1,
+  type: 'EXPENSE',
+  name,
+  icon: null,
+  color: null,
+  sortOrder: index,
+  isDefault: true,
+  deleted: false,
+}));
+
+const SAMPLE_METHODS: PaymentMethod[] = ['현금', '신용카드', '계좌'].map((name, index) => ({
+  id: index + 1,
+  name,
+  type: 'ETC',
+  sortOrder: index,
+  isDefault: true,
+  deleted: false,
+}));
 
 const TONES: readonly BadgeTone[] = ['neutral', 'expense', 'income', 'danger', 'warning', 'success', 'info'];
 
@@ -37,6 +62,15 @@ export function CompositesSection() {
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('month');
   const [manage, setManage] = useState<(typeof MANAGE)[number]['value']>('categories');
   const [filters, setFilters] = useState<string[]>(['식비']);
+
+  const [barView, setBarView] = useState<'month' | 'week'>('month');
+  const [barType, setBarType] = useState<TypeFilter>('ALL');
+  const [barCategories, setBarCategories] = useState<number[]>([1]);
+  const [barMethods, setBarMethods] = useState<number[]>([]);
+  const [statsPeriod, setStatsPeriod] = useState<StatsPeriod>('WEEK');
+  const [statsType, setStatsType] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
+  const [statsView, setStatsView] = useState<StatsView>('summary');
+  const flip = (id: number) => (prev: number[]) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]);
 
   const toggle = (name: string, selected: boolean) =>
     setFilters((prev) => (selected ? [...prev, name] : prev.filter((f) => f !== name)));
@@ -139,6 +173,44 @@ export function CompositesSection() {
             정체가 바뀐다 → Tabs
           </Button>
         </Row>
+      </Specimen>
+      <Specimen
+        name="조건 줄 — ConditionBar"
+        note="R1 FilterBar · A1 StatsFilterBar 실물. 760px 이하에서 기간 이동 · 필터 n · 보기 전환이 40px 한 줄이 되고, 나머지는 제자리에서 펼친다."
+        stack
+      >
+        <FilterBar
+          periodText="2026.09"
+          periodUnit="달"
+          onPrev={() => {}}
+          onNext={() => {}}
+          view={barView}
+          onViewChange={setBarView}
+          type={barType}
+          onTypeChange={setBarType}
+          categories={SAMPLE_CATEGORIES}
+          selectedCategoryIds={barCategories}
+          onToggleCategory={(id) => setBarCategories(flip(id))}
+          paymentMethods={SAMPLE_METHODS}
+          selectedPaymentMethodIds={barMethods}
+          onTogglePaymentMethod={(id) => setBarMethods(flip(id))}
+        />
+        <StatsFilterBar
+          anchorIso="2026-09-22"
+          period={statsPeriod}
+          onPeriodChange={setStatsPeriod}
+          onShift={() => {}}
+          type={statsType}
+          onTypeChange={setStatsType}
+          view={statsView}
+          onViewChange={setStatsView}
+          categories={SAMPLE_CATEGORIES}
+          selectedCategoryIds={barCategories}
+          onToggleCategory={(id) => setBarCategories(flip(id))}
+          paymentMethods={SAMPLE_METHODS}
+          selectedPaymentMethodIds={barMethods}
+          onTogglePaymentMethod={(id) => setBarMethods(flip(id))}
+        />
       </Specimen>
     </Section>
   );

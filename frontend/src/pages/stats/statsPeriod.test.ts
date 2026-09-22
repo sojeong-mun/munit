@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bucketLabel, isCurrentPeriod, periodLabel, shiftAnchor } from './statsPeriod';
+import { bucketLabel, compactPeriodLabel, isCurrentPeriod, periodLabel, shiftAnchor } from './statsPeriod';
 
 describe('shiftAnchor', () => {
   it('일 단위는 하루씩 옮긴다', () => {
@@ -70,5 +70,13 @@ describe('isCurrentPeriod', () => {
   it('일은 같은 날이어야 진행 중이다', () => {
     expect(isCurrentPeriod('2026-09-21', 'DAY', today)).toBe(true);
     expect(isCurrentPeriod('2026-09-20', 'DAY', today)).toBe(false);
+  });
+});
+
+describe('compactPeriodLabel', () => {
+  it('R1 과 같은 점 표기를 쓴다', () => {
+    expect(compactPeriodLabel('2026-09-22', 'DAY')).toBe('09.22 (화)');
+    expect(compactPeriodLabel('2026-09-22', 'WEEK')).toBe('09.20–09.26');
+    expect(compactPeriodLabel('2026-09-22', 'MONTH')).toBe('2026.09');
   });
 });

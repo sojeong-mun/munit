@@ -1,6 +1,6 @@
 import type { StatsPeriod } from '@/features/stats/api';
 // 주 경계는 R1 과 같은 함수를 쓴다. 두 곳에 따로 두면 한쪽만 바뀌어 같은 '주'의 합계가 어긋난다
-import { isoDate, parseIsoDate, startOfWeek, WEEKDAY_LABELS } from '../home/dateUtils';
+import { isoDate, monthLabel, parseIsoDate, startOfWeek, WEEKDAY_LABELS, weekLabel } from '../home/dateUtils';
 
 /** 기간 단위별 기준일 이동. 주는 일요일 시작 — 서버 `StatsPeriod`·R1 달력과 같은 경계다 */
 export function shiftAnchor(anchorIso: string, period: StatsPeriod, delta: number): string {
@@ -50,6 +50,17 @@ export function periodLabel(anchorIso: string, period: StatsPeriod): string {
     return `${start.getMonth() + 1}월 ${start.getDate()}일 ~ ${end.getMonth() + 1}월 ${end.getDate()}일`;
   }
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월`;
+}
+
+/**
+ * 좁은 화면 조건 줄의 기간 이름. 기간 이동 · `필터 n` · 보기 전환이 360px 한 줄에 들어가야 해서
+ * R1 과 같은 점 표기를 쓴다 — 주 "9월 20일 ~ 9월 26일" 은 그 폭을 넘는다
+ */
+export function compactPeriodLabel(anchorIso: string, period: StatsPeriod): string {
+  const date = parseIsoDate(anchorIso);
+  if (period === 'DAY') return `${anchorIso.slice(5).replace('-', '.')} (${WEEKDAY_LABELS[date.getDay()]})`;
+  if (period === 'WEEK') return weekLabel(startOfWeek(date));
+  return monthLabel(date);
 }
 
 /** 추이 눈금 라벨. 시간 단위(하루 보기)는 시각을, 일 단위는 날짜를 쓴다 */

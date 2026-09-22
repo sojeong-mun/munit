@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { Category } from '@/features/category/api';
+import type { PaymentMethod } from '@/features/paymentMethod/api';
+import { StatsFilterBar } from './StatsFilterBar';
+
+const CATEGORY: Category = {
+  id: 1,
+  type: 'EXPENSE',
+  name: '식비',
+  icon: null,
+  color: null,
+  sortOrder: 1,
+  isDefault: true,
+  deleted: false,
+};
+const METHOD: PaymentMethod = { id: 2, name: '현금', type: 'CASH', sortOrder: 1, isDefault: true, deleted: false };
+
+function narrowScreen() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+function renderBar(categoryIds: number[], methodIds: number[]) {
+  return render(
+    <StatsFilterBar
+      anchorIso="2026-09-22"
+      period="MONTH"
+      onPeriodChange={vi.fn()}
+      onShift={vi.fn()}
+      type="EXPENSE"
+      onTypeChange={vi.fn()}
+      view="summary"
+      onViewChange={vi.fn()}
+      categories={[CATEGORY]}
+      selectedCategoryIds={categoryIds}
+      onToggleCategory={vi.fn()}
+      paymentMethods={[METHOD]}
+      selectedPaymentMethodIds={methodIds}
+      onTogglePaymentMethod={vi.fn()}
+    />,
+  );
+}
+
+describe('StatsFilterBar — 좁은 화면', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // A1 유형에는 '전체'가 없어 늘 하나가 걸려 있다 — 세면 n 이 0 이 되는 일이 없다
+  it('n 은 카테고리 수 + 결제수단 수이고 유형은 세지 않는다', () => {
+    narrowScreen();
+    renderBar([1], [2]);
+
+    expect(screen.getByRole('button', { name: '필터 2' })).toBeInTheDocument();
+  });
+
+  it('기간 단위·유형·칩은 펼쳤을 때만 보인다', async () => {
+    narrowScreen();
+    const user = userEvent.setup();
+    renderBar([], []);
+
+    expect(screen.queryByRole('group', { name: '기간 단위' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '필터 0' }));
+
+    expect(screen.getByRole('group', { name: '기간 단위' })).toHaveAttribute('data-dense', 'true');
+    expect(screen.getByRole('group', { name: '거래 유형' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '식비' })).toBeInTheDocument();
+  });
+});
