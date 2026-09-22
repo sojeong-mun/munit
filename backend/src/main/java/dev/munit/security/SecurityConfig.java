@@ -53,6 +53,9 @@ public class SecurityConfig {
                                 // 로그아웃을 인증 뒤에 두면 그 상태에서 리프레시 토큰을 폐기할 수 없다.
                                 "/api/auth/logout").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
+                        // 로컬 저장소 업로드·조회는 JWT 가 아니라 서명 토큰으로 인증한다(AttachmentController 참고)
+                        .requestMatchers(HttpMethod.PUT, "/api/attachments/local-upload").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/attachments/local-file").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(this::writeUnauthenticated))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

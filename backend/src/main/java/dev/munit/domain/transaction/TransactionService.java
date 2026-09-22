@@ -2,6 +2,8 @@ package dev.munit.domain.transaction;
 
 import dev.munit.common.TransactionType;
 import dev.munit.common.error.BusinessException;
+import dev.munit.domain.attachment.AttachmentService;
+import dev.munit.domain.attachment.dto.AttachmentResponse;
 import dev.munit.common.error.ErrorCode;
 import dev.munit.domain.category.Category;
 import dev.munit.domain.category.CategoryRepository;
@@ -34,6 +36,7 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
     private final PaymentMethodRepository paymentMethodRepository;
+    private final AttachmentService attachmentService;
 
     @Transactional(readOnly = true)
     public TransactionPageResponse search(Long userId, TransactionSearchCondition condition) {
@@ -92,7 +95,9 @@ public class TransactionService {
      */
     @Transactional
     public void delete(Long userId, Long transactionId) {
-        findActive(userId, transactionId).softDelete(Instant.now());
+        Transaction transaction = findActive(userId, transactionId);
+        transaction.softDelete(Instant.now());
+        attachmentService.deleteAllForTransaction(transactionId);
     }
 
     private Transaction findActive(Long userId, Long transactionId) {
@@ -141,6 +146,8 @@ public class TransactionService {
                 Transaction::getCategoryId));
         Map<Long, PaymentMethodResponse> paymentMethods = loadPaymentMethods(userId, collectIds(transactions,
                 Transaction::getPaymentMethodId));
+        Map<Long, List<AttachmentResponse>> attachments = attachmentService.loadByTransactionIds(
+                transactions.stream().map(Transaction::getId).collect(Collectors.toCollection(HashSet::new)));
 
         List<TransactionResponse> responses = new ArrayList<>(transactions.size());
         for (Transaction transaction : transactions) {
@@ -149,7 +156,8 @@ public class TransactionService {
                     categories.get(transaction.getCategoryId()),
                     transaction.getPaymentMethodId() == null
                             ? null
-                            : paymentMethods.get(transaction.getPaymentMethodId())));
+                            : paymentMethods.get(transaction.getPaymentMethodId()),
+                    attachments.getOrDefault(transaction.getId(), List.of())));
         }
         return responses;
     }
