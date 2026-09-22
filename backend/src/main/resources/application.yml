@@ -49,6 +49,8 @@ munit:
     bucket: ${S3_BUCKET:munit-local}
     presign-ttl: PT5M
     temp-prefix: tmp/
+    local-root: ${ATTACHMENT_LOCAL_ROOT:./data/attachments}
+    view-ttl: PT15M
 
 logging:
   level:

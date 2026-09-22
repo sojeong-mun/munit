@@ -33,6 +33,13 @@ public enum ErrorCode {
 
     STATS_RANGE_TOO_LONG(HttpStatus.BAD_REQUEST, "조회 기간이 너무 길어요"),
 
+    ATTACHMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "사진을 찾을 수 없어요"),
+    ATTACHMENT_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "사진은 최대 3장까지 붙일 수 있어요"),
+    ATTACHMENT_INVALID_MIME(HttpStatus.BAD_REQUEST, "jpg·png 사진만 올릴 수 있어요"),
+    ATTACHMENT_TOO_LARGE(HttpStatus.BAD_REQUEST, "사진은 10MB를 넘을 수 없어요"),
+    ATTACHMENT_UPLOAD_LINK_INVALID(HttpStatus.BAD_REQUEST, "업로드 주소가 올바르지 않거나 시간이 지났어요. 다시 시도해주세요"),
+    ATTACHMENT_UPLOAD_NOT_FOUND(HttpStatus.BAD_REQUEST, "사진이 아직 올라오지 않았어요. 다시 시도해주세요"),
+
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "잠시 후 다시 시도해주세요");
 
     private final HttpStatus status;

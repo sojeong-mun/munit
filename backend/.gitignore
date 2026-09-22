@@ -10,3 +10,6 @@ out/
 .env
 .env.local
 src/main/generated/
+
+# 로컬 파일시스템 첨부 저장소(개발용, munit.storage.local-root)
+data/
