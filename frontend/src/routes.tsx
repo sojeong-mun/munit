@@ -3,9 +3,11 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { LoginPage } from '@/pages/LoginPage';
 import { HomePage } from '@/pages/HomePage';
-import { StatsPage } from '@/pages/StatsPage';
-import { SettingsPage } from '@/pages/SettingsPage';
-import { ManagePage } from '@/pages/manage/ManagePage';
+
+/** 라우트를 오갈 때만 보이는 얇은 전환 문구. 페이지 자체의 Skeleton 과 겹치지 않게 짧게 둔다 */
+function RouteLoading() {
+  return <p className="visually-hidden">화면을 불러오는 중</p>;
+}
 
 /**
  * 디자인 시스템 쇼케이스는 개발 빌드에만 둔다.
@@ -47,11 +49,26 @@ export const appRoutes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: '/analysis', element: <StatsPage /> },
-          { path: '/settings', element: <SettingsPage /> },
+
+          // 첫 진입 화면(R1)만 즉시 받는 번들에 남긴다. 나머지는 그 화면으로 갈 때만 받는다
+          // — 번들 500kB 경고 해소(할 일 #11). styleguide 와 같은 router lazy 패턴을 쓴다
+          {
+            path: '/analysis',
+            lazy: async () => ({ Component: (await import('@/pages/StatsPage')).StatsPage }),
+            HydrateFallback: RouteLoading,
+          },
+          {
+            path: '/settings',
+            lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }),
+            HydrateFallback: RouteLoading,
+          },
 
           // M1 기록 관리 — 세 대상이 한 화면의 보기 전환이라 경로도 하나다
-          { path: '/manage', element: <ManagePage /> },
+          {
+            path: '/manage',
+            lazy: async () => ({ Component: (await import('@/pages/manage/ManagePage')).ManagePage }),
+            HydrateFallback: RouteLoading,
+          },
 
           // 옛 경로. 온보딩·도움말이 아직 가리킬 수 있어 남긴다.
           // 참조가 없다고 확인되면 제거한다 (M1 설계서 §2-1)
