@@ -9,12 +9,15 @@ import {
   Switch,
 } from '@/components/ui';
 import { DiscardConfirm } from '@/components/common/DiscardConfirm';
+import { attachmentApi, uploadAttachment, type Attachment } from '@/features/attachment/api';
+import { resizeImage, RESIZED_MIME } from '@/features/attachment/resizeImage';
 import { categoryApi, type TransactionType } from '@/features/category/api';
 import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { recurringApi, type RecurringFrequency, type RecurringRule } from '@/features/recurring/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
 import { ApiError } from '@/lib/apiClient';
 import { LedgerFields, type LedgerValues } from './LedgerFields';
+import { MAX_PHOTOS, PhotoAttach, type StagedPhoto } from './PhotoAttach';
 import {
   optionalId,
   optionalText,
@@ -117,7 +120,11 @@ export interface RecordSheetProps {
  * <p>세 모드가 <b>유형·금액·분류·수단·메모</b>를 공유하고 "언제"만 다르다.
  * 거래는 시각 한 점, 규칙은 주기와 기간이다.
  *
- * <p>사진 첨부(설계서 §4 9)는 넣지 않았다. 사전 서명 URL 발급 API 가 아직 없다.
+ * <p>사진 첨부(설계서 §4-1)는 반복 규칙에는 없다 — 규칙은 거래 id 가 없다. 새 기록은 거래 id 가
+ * 저장 전에는 없어, 고른 사진을 바로 올리지 않고 저장할 때 함께 올린다(수정 모드도 같은 방식으로
+ * 통일했다 — 옛 설계서의 "선택 즉시 업로드"보다 단순하고, RecordSheet 의 다른 필드들과도 같은
+ * 모델이다). 저장 도중 사진 하나가 실패해도 거래 자체는 이미 저장돼 있으므로, 이미 올라간 사진은
+ * 목록에서 지우고 남은 사진만 남겨 다시 저장을 누르면 이어서 시도된다.
  */
 export function RecordSheet({
   open,
@@ -134,6 +141,13 @@ export function RecordSheet({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  const [existingPhotos, setExistingPhotos] = useState<Attachment[]>([]);
+  const [stagedPhotos, setStagedPhotos] = useState<StagedPhoto[]>([]);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [removingPhotoId, setRemovingPhotoId] = useState<number | null>(null);
+  // 새 기록 저장 중 사진 업로드가 실패해도 거래는 이미 만들어졌다. 다시 저장을 누를 때
+  // 같은 거래를 또 만들지 않고 이어서 고치도록 그 id 를 들고 있는다
+  const [createdTransactionId, setCreatedTransactionId] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
   // 열릴 때마다 대상에 맞춰 초기화한다. 닫힌 동안 값을 남겨 두면
@@ -148,6 +162,15 @@ export function RecordSheet({
     setSubmitError(null);
     setDirty(false);
     setConfirmClose(false);
+    setExistingPhotos(transaction?.attachments ?? []);
+    // 이전에 열었을 때 고르고 저장하지 않은 사진의 미리보기 URL을 정리한다 — 안 지우면 새다
+    setStagedPhotos((previous) => {
+      previous.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+      return [];
+    });
+    setPhotoError(null);
+    setRemovingPhotoId(null);
+    setCreatedTransactionId(null);
   }, [open, transaction, rule, defaultRecurring, initialDate]);
 
   const categoriesQuery = useQuery({
@@ -184,9 +207,24 @@ export function RecordSheet({
       }
 
       const input = { ...ledger, occurredAt: state.occurredAt!.toISOString() };
-      return transaction
-        ? transactionApi.update(transaction.id, input)
-        : transactionApi.create(input);
+      const effectiveId = transaction?.id ?? createdTransactionId;
+      const saved = effectiveId != null
+        ? await transactionApi.update(effectiveId, input)
+        : await transactionApi.create(input);
+      if (effectiveId == null) {
+        setCreatedTransactionId(saved.id);
+      }
+
+      // 저장할 때 함께 올린다(주석 참고) — 하나씩 순서대로, 끝난 것부터 화면에서 지운다.
+      // 도중에 실패하면 예외가 던져져 나머지는 남은 채로 저장이 끝난다(다시 저장하면 이어진다)
+      for (const photo of stagedPhotos) {
+        const blob = await resizeImage(photo.file);
+        await uploadAttachment(saved.id, blob, RESIZED_MIME);
+        URL.revokeObjectURL(photo.previewUrl);
+        setStagedPhotos((previous) => previous.filter((p) => p.localId !== photo.localId));
+      }
+
+      return saved;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recurringRules'] });
@@ -201,6 +239,57 @@ export function RecordSheet({
       setSubmitError(error instanceof ApiError ? error.message : '저장하지 못했어요');
     },
   });
+
+  const removeExisting = useMutation({
+    mutationFn: (id: number) => attachmentApi.remove(id),
+    onMutate: (id: number) => setRemovingPhotoId(id),
+    onSuccess: (_data, id) => {
+      setExistingPhotos((previous) => previous.filter((a) => a.id !== id));
+      setDirty(true);
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+    onError: (error) => {
+      setPhotoError(error instanceof ApiError ? error.message : '사진을 지우지 못했어요');
+    },
+    onSettled: () => setRemovingPhotoId(null),
+  });
+
+  const remainingPhotoSlots = MAX_PHOTOS - existingPhotos.length - stagedPhotos.length;
+
+  const ALLOWED_PHOTO_MIME = new Set(['image/jpeg', 'image/png']);
+
+  function addPhotoFiles(files: File[]) {
+    const accepted = files.filter((file) => ALLOWED_PHOTO_MIME.has(file.type));
+    const rejectedMime = files.length - accepted.length;
+    const toStage = accepted.slice(0, remainingPhotoSlots);
+    const overLimit = accepted.length > remainingPhotoSlots;
+
+    if (rejectedMime > 0) {
+      setPhotoError('jpg·png 사진만 첨부할 수 있어요');
+    } else if (overLimit) {
+      setPhotoError(`사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있어요`);
+    } else {
+      setPhotoError(null);
+    }
+
+    if (toStage.length === 0) {
+      return;
+    }
+    setDirty(true);
+    setStagedPhotos((previous) => [
+      ...previous,
+      ...toStage.map((file) => ({ localId: crypto.randomUUID(), file, previewUrl: URL.createObjectURL(file) })),
+    ]);
+  }
+
+  function removeStagedPhoto(localId: string) {
+    setDirty(true);
+    setStagedPhotos((previous) => {
+      const target = previous.find((p) => p.localId === localId);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return previous.filter((p) => p.localId !== localId);
+    });
+  }
 
   function change<K extends keyof FormState>(key: K, value: FormState[K]) {
     setDirty(true);
@@ -322,6 +411,20 @@ export function RecordSheet({
             categoriesUnavailable={categoriesQuery.isError}
           />
 
+          {/* 반복 규칙에는 거래 id 가 없어 사진을 붙일 수 없다 */}
+          {!recurringMode && (
+            <PhotoAttach
+              existing={existingPhotos}
+              onRemoveExisting={(id) => removeExisting.mutate(id)}
+              removingId={removingPhotoId}
+              staged={stagedPhotos}
+              onAddFiles={addPhotoFiles}
+              onRemoveStaged={removeStagedPhoto}
+              disabled={save.isPending}
+              error={photoError ?? undefined}
+            />
+          )}
+
           {recurringMode ? (
             <>
               <Select
@@ -392,8 +495,6 @@ export function RecordSheet({
               }}
             />
           )}
-
-          {/* TODO: 사진 첨부 — S3 사전 서명 URL 발급 API 가 들어오면 붙인다 (설계서 §4 9) */}
         </div>
       </ResponsiveSheet>
 

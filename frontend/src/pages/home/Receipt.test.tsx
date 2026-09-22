@@ -127,6 +127,42 @@ describe('Receipt', () => {
     expect(screen.getByText('결제수단 없음')).toBeInTheDocument();
   });
 
+  it('사진이 있으면 펼쳤을 때 절취선 바로 아래에 보인다', () => {
+    // 장식 사진이라 alt="" 다 — role="img" 로는 안 잡히니(빈 alt는 presentation 역할) DOM 으로 확인한다
+    const { container } = render(
+      <Receipt
+        transaction={makeTransaction({
+          attachments: [
+            { id: 1, viewUrl: '/view/1', mime: 'image/jpeg', width: 100, height: 100, sortOrder: 0 },
+            { id: 2, viewUrl: '/view/2', mime: 'image/jpeg', width: 100, height: 100, sortOrder: 1 },
+          ],
+        })}
+        expanded
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    const images = container.querySelectorAll('img');
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute('src', '/view/1');
+  });
+
+  it('사진이 없으면 자리를 만들지 않는다', () => {
+    const { container } = render(
+      <Receipt
+        transaction={makeTransaction({ attachments: [] })}
+        expanded
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+  });
+
   it('접근성 위반이 없다', async () => {
     const { container } = render(
       <Receipt

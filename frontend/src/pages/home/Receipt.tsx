@@ -21,8 +21,8 @@ export interface ReceiptProps {
  * 뜯긴 결이다. `clip-path` 는 `filter` 보다 뒤에 적용되어 함께 걸면 윤곽선이 잘려 사라지므로,
  * 종이(`.paper`)가 잘리고 바깥 껍데기(`.tx`)가 4방향 `drop-shadow` 로 윤곽선을 그린다.
  *
- * 사진 첨부 API 가 아직 없어(F1 RecordSheet 참고) 사진 자리는 렌더하지 않는다 — "사진이
- * 없으면 자리도 만들지 않는다"(§7)는 규칙과도 맞는다.
+ * 사진은 절취선 바로 아래, 거래 날짜보다 앞에 둔다(§4 레이아웃). "사진이 없으면 자리도
+ * 만들지 않는다"(§7)는 규칙대로 사진이 없는 거래는 이 자리가 통째로 사라진다.
  */
 export function Receipt({
   transaction,
@@ -59,6 +59,16 @@ export function Receipt({
         </button>
 
         <div id={panelId} className={styles.detail} hidden={!expanded}>
+          {transaction.attachments && transaction.attachments.length > 0 && (
+            <ul className={styles.photos}>
+              {transaction.attachments.map((attachment) => (
+                <li key={attachment.id}>
+                  <img src={attachment.viewUrl} alt="" className={styles.photo} />
+                </li>
+              ))}
+            </ul>
+          )}
+
           <dl className={styles.fields}>
             <dt>거래 날짜</dt>
             <dd>{dateTimeLabel(transaction.occurredAt)}</dd>

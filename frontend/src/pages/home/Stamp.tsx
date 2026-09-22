@@ -18,8 +18,9 @@ export interface StampProps {
  * `clip-path`는 `filter`보다 뒤에 적용되어 함께 걸면 윤곽선이 잘려 사라지므로(설계서 §5-2),
  * CSS 클리핑 대신 좌표를 직접 계산해 아웃라인·톱니를 한 SVG 안에 그린다.
  *
- * 사진 첨부 API 가 아직 없어(F1 RecordSheet 참고) 이번 구현은 항상 마스코트를 그린다 —
- * 사진이 붙으면 geometry 계산에 photo 그림 소스만 추가하면 된다.
+ * 사진 첨부 API 는 붙었지만(2026-09-22) 이 컴포넌트는 아직 항상 마스코트를 그린다 — 픽셀 아트
+ * SVG 를 래스터 사진으로 바꿔 달력 우표 윤곽에 맞춰 클립하는 작업은 범위 밖으로 미뤘다(별도 작업,
+ * R1 설계서 §8 참고). geometry 계산에 photo 그림 소스만 추가하면 이어 붙일 수 있는 구조다.
  */
 export function Stamp({ geometry, net, empty }: StampProps) {
   const netType = netTypeOf(net);

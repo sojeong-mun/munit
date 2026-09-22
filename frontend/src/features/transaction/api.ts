@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/apiClient';
+import type { Attachment } from '@/features/attachment/api';
 import type { Category, TransactionType } from '@/features/category/api';
 import type { PaymentMethod } from '@/features/paymentMethod/api';
 
@@ -13,6 +14,8 @@ export interface Transaction {
   memo?: string;
   recurring: boolean;
   recurringRuleId?: number;
+  /** 응답에는 항상 실린다(빈 배열 포함). 목록 응답이 아닌 손으로 만든 테스트 객체를 위해 선택으로 둔다 */
+  attachments?: Attachment[];
 }
 
 export interface TransactionPage {

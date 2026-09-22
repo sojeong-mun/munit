@@ -1,3 +1,4 @@
+import { Image } from 'lucide-react';
 import { Amount, EmptyState, ErrorRetry, Skeleton } from '@/components/ui';
 import { ThemeMascot } from '@/components/brand/ThemeMascot';
 import type { ThemeId } from '@/components/brand/mascots';
@@ -52,7 +53,9 @@ export function groupByDate(transactions: Transaction[]): DayGroup[] {
  * <p>영수증 카드로 그리지 않는다. 여러 날을 훑는 보기라 한 줄이 짧아야 하고, 영수증은 옆에서 이미 쓴다.
  * 아이콘 상자만 영수증과 같은 것을 써 같은 기록임을 알아보게 한다.
  *
- * <p>설계서의 `사진` 표기 칩은 사진 첨부가 아직 없어 두지 않았다 — 첨부 작업 때 보조 줄 끝에 붙인다.
+ * <p>`사진` 표기 칩은 보조 줄 끝에 붙인다(§6) — 사진 자체는 여기 두지 않고 있다는 사실만 알린다.
+ * 실제로 보는 곳은 옆의 일간 기록. 픽셀 아이콘 대신 lucide `Image` 를 쓴다 — 이 칩은 카테고리
+ * 아이콘 체계와 무관한 범용 표기라 새 픽셀 그림을 만들 이유가 없다.
  */
 export function WeekView({
   transactions,
@@ -106,8 +109,16 @@ export function WeekView({
                 </span>
                 <span className={styles.main}>
                   <b className={styles.name}>{tx.category?.name ?? '카테고리 없음'}</b>
-                  {/* 보조 줄은 언제나 결제수단이다. 메모로 바꿔 끼우면 같은 자리에 성격이 다른 값이 섞인다 */}
-                  <span className={styles.sub}>{tx.paymentMethod?.name ?? '결제수단 없음'}</span>
+                  <span className={styles.subRow}>
+                    {/* 보조 줄은 언제나 결제수단이다. 메모로 바꿔 끼우면 같은 자리에 성격이 다른 값이 섞인다 */}
+                    <span className={styles.sub}>{tx.paymentMethod?.name ?? '결제수단 없음'}</span>
+                    {tx.attachments && tx.attachments.length > 0 && (
+                      <span className={styles.photoChip}>
+                        <Image size={12} aria-hidden />
+                        사진
+                      </span>
+                    )}
+                  </span>
                 </span>
                 <span className={styles.amount}>
                   <Amount value={tx.amount} type={tx.type === 'EXPENSE' ? 'expense' : 'income'} size="md" />
