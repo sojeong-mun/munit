@@ -48,7 +48,10 @@ export function SettingsPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>설정</h1>
+      <header className={styles.head}>
+        <h1 className={styles.title}>나의 연구소</h1>
+        <p className={styles.description}>기록하는 방식도, 연구소의 모습도 나답게.</p>
+      </header>
 
       {/* 내 정보는 자기 자리에서만 로딩·에러가 된다. 아래 메뉴와 테마는 그와 무관하게 쓸 수 있다 */}
       <Card>
@@ -59,25 +62,29 @@ export function SettingsPage() {
         {me && <MascotNameEditor me={me} />}
       </Card>
 
-      <nav aria-label="관리 메뉴">
-        <ul className={styles.menu}>
-          {MENU.map(({ to, label }) => (
-            <ListItem
-              key={to}
-              title={label}
-              trailing={<ChevronRight size={20} aria-hidden />}
-              onClick={() => navigate(to)}
-            />
-          ))}
-        </ul>
-      </nav>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>기록 관리</h2>
+        <nav aria-label="관리 메뉴">
+          <ul className={styles.menu}>
+            {MENU.map(({ to, label }) => (
+              <ListItem
+                key={to}
+                title={label}
+                trailing={<ChevronRight size={20} aria-hidden />}
+                onClick={() => navigate(to)}
+              />
+            ))}
+          </ul>
+        </nav>
+      </section>
 
-      <section>
-        <h2 className={styles.sectionTitle}>테마</h2>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Theme Lab</h2>
+        <p className={styles.description}>마음에 드는 색과 함께 기록해요. 선택하면 바로 적용돼요.</p>
         <ThemePicker label="테마 선택" value={theme} onChange={setTheme} />
       </section>
 
-      <section>
+      <section className={styles.account}>
         <h2 className={styles.sectionTitle}>계정</h2>
         <Button variant="outline" onClick={() => setConfirmingLogout(true)}>
           로그아웃

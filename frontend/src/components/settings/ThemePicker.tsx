@@ -36,6 +36,7 @@ export function ThemePicker({ label, value, onChange, className }: ThemePickerPr
               <ThemeMascot theme={mode.theme} scale={3} />
               <span className={styles.name}>{MASCOTS[mode.mascot].name}</span>
               <span className={styles.theme}>{mode.label}</span>
+              <span className={styles.selection} aria-hidden>{value === mode.theme ? "✓ 사용 중" : "선택하기"}</span>
             </span>
           </label>
         ))}

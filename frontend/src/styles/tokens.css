@@ -2,6 +2,7 @@
    테마 의존값은 palette.css 의 변수를 가리키고, 테마 무관 고정색은 리터럴로 적는다.
    다크 팔레트를 넣을 때도 이 파일은 고치지 않는다 */
 
+[data-theme],
 :root {
   /* 표면 */
   --surface: var(--base);
@@ -28,6 +29,10 @@
   --interactive-hover: var(--hover);
   --interactive-press: var(--press);
   --focus-ring: var(--brand-1-strong);
+  --seal-1: var(--brand-1);
+  --seal-1-hl: var(--brand-1-hl);
+  --seal-1-shade: var(--brand-1-shade);
+  --seal-line: var(--line);
 
   /* 데이터 — 테마 무관 고정.
      테마를 바꿨더니 지출 색이 수입 색으로 보이는 사고를 구조로 막는다.
@@ -121,6 +126,9 @@
   --space-12: 3rem;
   /* 그리드 예외. 보더·섀도 오프셋과 정렬해야 하는 여백에만 쓴다 */
   --space-bevel: 2px;
+  --gap-stack: var(--space-3);
+  --gap-tight: var(--space-2);
+  --hairline: 1px;
 
   --radius-none: 0;
   --radius-sm: 4px;
@@ -147,5 +155,13 @@
   --z-sheet: 110;
 
   /* 레이아웃 */
-  --content-max-width: 720px;
+  --content-max-width: 1200px;
+}
+
+@media (min-width: 761px) {
+  [data-theme],
+  :root {
+    --text-body-xs: 0.875rem;
+    --text-pixel-sm: 14px;
+  }
 }

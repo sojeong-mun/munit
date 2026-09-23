@@ -6,8 +6,8 @@
   min-height: 52px;
   padding: var(--space-bevel) var(--space-3);
   background: var(--surface-sunken);
-  border: var(--bevel-width) solid var(--border);
-  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .control:focus-within {
@@ -16,7 +16,9 @@
 }
 
 .control[data-invalid='true'] {
+  border-width: var(--bevel-width);
   border-color: var(--danger);
+  background: var(--danger-surface);
 }
 
 .input {

@@ -1,7 +1,9 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  max-width: 880px;
+  margin-inline: auto;
+  gap: var(--space-5);
 }
 
 .title {
@@ -28,4 +30,23 @@
 .error {
   margin: var(--space-3) 0 0;
   color: var(--danger);
+}
+
+.head {
+  padding-block: var(--space-2);
+}
+.description {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+}
+.section {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.account {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
 }

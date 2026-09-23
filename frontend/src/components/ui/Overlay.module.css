@@ -19,7 +19,7 @@
   min-width: 0;
   background: var(--surface-raised);
   /* 블러 없이 하드 섀도만 (기록 설계서 §8) */
-  border: var(--bevel-width) solid var(--border-strong);
+  border: var(--hairline) solid var(--border);
   box-shadow: var(--shadow-hard-lg);
 }
 
