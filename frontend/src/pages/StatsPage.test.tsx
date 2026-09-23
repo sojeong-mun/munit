@@ -81,7 +81,7 @@ describe('StatsPage', () => {
     renderPage();
 
     expect(await screen.findByText('기록된 지출')).toBeInTheDocument();
-    expect(screen.getByText('12.4%')).toBeInTheDocument();
+    expect(screen.getByText('12.4%')).toHaveAttribute('data-tone', 'neutral');
     expect(screen.getAllByText('지난달 같은 기간 대비')).toHaveLength(1);
   });
 

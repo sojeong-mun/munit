@@ -111,7 +111,7 @@
 | 6 | **비교 기준** | segmented + date ×2 | `SegmentedControl` + `Input[type=date]` | `GET /api/stats/compare`, `GET /api/stats/summary` | **직전 기간 / 직접 지정**(2026-09-21 확정). 요약 카드 안, 배지 바로 아래. **A1에만 있다** |
 | 7 | 보기 전환 | segmented | `SegmentedControl` | - | 요약 / 항목 분석. `role="group"` + `aria-pressed` |
 | 8 | 요약 금액 | text | `Amount` | `GET /api/stats/summary` | 지출·수입 각각. 픽셀 서체, 부호 병기 |
-| 9 | 기간 대비 배지 | badge | `Badge` | `GET /api/stats/compare` | ▲▼ + % + "증가"/"감소" 자동 병기 |
+| 9 | 기간 대비 배지 | badge | `Badge` | `GET /api/stats/compare` | ▲▼ + % + "증가"/"감소" 자동 병기. 색은 **중립**(`tone="neutral"`) — 증가의 좋고 나쁨이 지출·수입에서 반대라 색으로 판단을 싣지 않는다(2026-09-23) |
 | 10 | 비교 기준 보조 문구 | text | `<p>` | - | **"지난달 같은 기간 대비" 등. 생략 불가** — §7-2 |
 | 11 | 분류 선택 | segmented | `SegmentedControl` | - | 카테고리 / 수입·지출 / 결제수단 / 고정 거래 |
 | 12 | 분류 그래프 | chart ×2 | **가로 막대**(2열 왼쪽) · **카테고리 타일**(2열 오른쪽) | `GET /api/stats/breakdown` | 2026-09-21 확정. 전환하지 않고 나란히 둔다. 같은 데이터·같은 선택을 공유한다 |

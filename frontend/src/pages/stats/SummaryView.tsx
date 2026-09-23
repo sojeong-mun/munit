@@ -44,9 +44,10 @@ function changeRate(current: number, basis: number): number | null {
   return basis === 0 ? null : (current - basis) / basis;
 }
 
+// 증가가 좋은지는 유형마다 반대라(지출 ▲ 경고, 수입 ▲ 반가움) 색으로 판단을 싣지 않는다(2026-09-23 결정)
 function ChangeBadge({ rate }: { rate: number }) {
   return (
-    <Badge tone={rate >= 0 ? 'expense' : 'income'} direction={rate >= 0 ? 'up' : 'down'}>
+    <Badge tone="neutral" direction={rate >= 0 ? 'up' : 'down'}>
       {Math.abs(rate * 100).toFixed(1)}%
     </Badge>
   );
