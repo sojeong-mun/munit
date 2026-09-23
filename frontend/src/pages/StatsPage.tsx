@@ -290,23 +290,31 @@ export function StatsPage() {
 
       {/* 같은 조건을 기록 화면에 넘긴다. 기간 단위 [주] 는 R1 주간, [월]·[일] 은 R1 월간으로 연다 —
           R1 에는 일 보기가 없어, 그날을 고른 월간(옆 일간 기록이 그날)이 가장 가깝다.
-          주 경계는 두 화면 모두 일요일 시작이라 같은 '주'가 열린다 */}
-      <Link
-        className={styles.related}
-        to={{
-          pathname: '/',
-          search: toRecordSearch({
-            view: period === 'WEEK' ? 'week' : 'month',
-            date: anchorIso,
-            type,
-            categoryIds,
-            paymentMethodIds,
-          }),
-        }}
-      >
-        같은 조건의 기록 보기
-        <ArrowRight size={16} aria-hidden />
-      </Link>
+          주 경계는 두 화면 모두 일요일 시작이라 같은 '주'가 열린다.
+          결과 0건이면 넘어가 봐야 빈 화면이라 끈다(§9). 로딩·에러 중에는 켜 둔다 */}
+      {summaryQuery.data?.count === 0 ? (
+        <span className={`${styles.related} ${styles.relatedDisabled}`} aria-disabled="true">
+          같은 조건의 기록 보기
+          <ArrowRight size={16} aria-hidden />
+        </span>
+      ) : (
+        <Link
+          className={styles.related}
+          to={{
+            pathname: '/',
+            search: toRecordSearch({
+              view: period === 'WEEK' ? 'week' : 'month',
+              date: anchorIso,
+              type,
+              categoryIds,
+              paymentMethodIds,
+            }),
+          }}
+        >
+          같은 조건의 기록 보기
+          <ArrowRight size={16} aria-hidden />
+        </Link>
+      )}
     </div>
   );
 }

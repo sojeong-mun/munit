@@ -78,3 +78,8 @@
   color: var(--content-link);
   font-weight: var(--weight-semibold);
 }
+
+.relatedDisabled {
+  color: var(--content-muted);
+  cursor: default;
+}
