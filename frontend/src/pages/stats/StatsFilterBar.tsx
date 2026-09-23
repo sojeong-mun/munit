@@ -88,7 +88,14 @@ export function StatsFilterBar({
           <span className={styles.periodLabel}>
             {dense ? compactPeriodLabel(anchorIso, period) : periodLabel(anchorIso, period)}
           </span>
-          <button type="button" className={styles.navButton} onClick={() => onShift(1)} aria-label="다음 기간" disabled={!canGoNext}>
+          {/* disabled 로 끄면 방금 누른 버튼에서 포커스가 body 로 떨어진다. aria-disabled 로 자리를 지킨다 */}
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={() => canGoNext && onShift(1)}
+            aria-label="다음 기간"
+            aria-disabled={!canGoNext || undefined}
+          >
             <ChevronRight size={18} aria-hidden />
           </button>
         </div>

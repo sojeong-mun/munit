@@ -105,13 +105,21 @@ describe('StatsPage', () => {
     renderPage();
 
     await screen.findByText('기록된 지출');
-    expect(screen.getByRole('button', { name: '다음 기간' })).toBeDisabled();
+    const next = () => screen.getByRole('button', { name: '다음 기간' });
+    const label = () => screen.getByText(/^\d{4}년 \d{1,2}월$/).textContent;
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    const current = label();
+    await user.click(next());
+    expect(label()).toBe(current);
 
     await user.click(screen.getByRole('button', { name: '이전 기간' }));
-    expect(screen.getByRole('button', { name: '다음 기간' })).toBeEnabled();
+    expect(next()).not.toHaveAttribute('aria-disabled');
 
-    await user.click(screen.getByRole('button', { name: '다음 기간' }));
-    expect(screen.getByRole('button', { name: '다음 기간' })).toBeDisabled();
+    // 비활성으로 바뀌어도 disabled 가 아니라 포커스가 버튼에 남는다(키보드 사용자가 자리를 잃지 않는다)
+    next().focus();
+    await user.keyboard('{Enter}');
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveFocus();
   });
 
   // 기준 기간 합계가 0 이면 서버가 증감률 키를 빼고 보낸다. 그때 배지를 그리지 않는 건 화면 몫이다
@@ -360,10 +368,10 @@ describe('StatsPage', () => {
     vi.mocked(statsApi.summary).mockResolvedValue({ ...SUMMARY, expense: 0, income: 0, net: 0, count: 0 });
     renderPage();
 
-    await waitFor(() =>
-      expect(screen.getByText('같은 조건의 기록 보기').closest('[aria-disabled="true"]')).not.toBeNull(),
-    );
-    expect(screen.queryByRole('link', { name: /같은 조건의 기록 보기/ })).not.toBeInTheDocument();
+    // role 없는 span 의 aria-disabled 는 보조기기가 무시한다. 링크 역할에 비활성과 이유를 싣는다
+    const link = await screen.findByRole('link', { name: /같은 조건의 기록 보기.*기록이 없어요/ });
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).not.toHaveAttribute('href');
   });
 
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
