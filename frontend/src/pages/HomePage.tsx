@@ -262,7 +262,8 @@ export function HomePage() {
         {pendingDelete && (
           <p>
             {pendingDelete.category ? `${pendingDelete.category.name} ` : ''}
-            {formatWon(pendingDelete.amount)}원 기록과 첨부한 사진이 함께 사라져요.
+            {formatWon(pendingDelete.amount)}원 기록이 사라져요
+            {pendingDelete.attachments?.length ? `. 첨부한 사진 ${pendingDelete.attachments.length}장도 함께 지워져요` : ''}.
           </p>
         )}
       </Modal>

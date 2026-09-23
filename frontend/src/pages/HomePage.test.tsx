@@ -211,6 +211,8 @@ describe('HomePage', () => {
       await user.click(screen.getByRole('button', { name: '삭제' }));
 
       const dialog = await screen.findByRole('dialog');
+      expect(dialog).toHaveTextContent('식비 24,500원 기록이 사라져요.');
+      expect(dialog).not.toHaveTextContent('사진');
       expect(transactionApi.remove).not.toHaveBeenCalled();
       await user.click(within(dialog).getByRole('button', { name: '취소' }));
       expect(transactionApi.remove).not.toHaveBeenCalled();
