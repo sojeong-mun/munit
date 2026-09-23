@@ -223,12 +223,14 @@ describe('HomePage', () => {
     TEST_TIMEOUT,
   );
 
+  // 지운 카드와 그 안의 [삭제] 가 사라지면 포커스가 body 로 떨어진다. 같은 패널의 제목으로 옮긴다
   it(
-    '확인 창에서 삭제를 누르면 지운다',
+    '확인 창에서 삭제를 누르면 지우고 포커스를 일간 기록 제목으로 옮긴다',
     async () => {
       const { user, dialog } = await openDeleteConfirm();
       await user.click(within(dialog).getByRole('button', { name: '삭제' }));
       await waitFor(() => expect(transactionApi.remove).toHaveBeenCalledWith(7));
+      await waitFor(() => expect(document.getElementById('dayHeading')).toHaveFocus());
     },
     TEST_TIMEOUT,
   );

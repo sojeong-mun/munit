@@ -31,13 +31,13 @@ export function SettingsPage() {
   const signOut = useAuthStore((s) => s.signOut);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   // 서버가 리프레시 토큰을 폐기하지 못하면 새로고침 때 다시 로그인된다 — 실패하면 나가지 않고 알린다.
-  // 캐시는 다음 계정이 이전 계정의 데이터를 잠깐이라도 보지 않도록 통째로 비운다
+  // 캐시는 다음 계정이 이전 계정의 데이터를 잠깐이라도 보지 않도록 통째로 비운다.
+  // 로그인 화면 이동은 ProtectedRoute 한 곳에서만 한다. 여기서도 navigate 하면 두 이동 중 늦은 쪽이 이긴다
   const logout = useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {
       queryClient.clear();
-      signOut();
-      navigate('/login', { replace: true });
+      signOut({ byUser: true });
     },
   });
 

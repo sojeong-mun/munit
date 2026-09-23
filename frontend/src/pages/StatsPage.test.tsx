@@ -122,6 +122,30 @@ describe('StatsPage', () => {
     expect(next()).toHaveFocus();
   });
 
+  // 날짜를 지키며 달을 옮기면 9/1 에 8/31 에서 ▶ 를 눌렀을 때 아직 오지 않은 9/30 이 된다. 오늘로 맞춘다
+  it('다음 기간으로 옮긴 날짜가 오늘을 넘으면 오늘로 맞춘다', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 8, 1, 12));
+    try {
+      const user = userEvent.setup();
+      renderPage();
+      await screen.findByText('기록된 지출');
+
+      await user.click(screen.getByRole('button', { name: '일' }));
+      await user.click(screen.getByRole('button', { name: '이전 기간' }));
+      expect(screen.getByText('2026년 8월 31일 (월)')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '월' }));
+      await user.click(screen.getByRole('button', { name: '다음 기간' }));
+      expect(screen.getByRole('button', { name: '다음 기간' })).toHaveAttribute('aria-disabled', 'true');
+
+      await user.click(screen.getByRole('button', { name: '일' }));
+      expect(screen.getByText('2026년 9월 1일 (화)')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // 기준 기간 합계가 0 이면 서버가 증감률 키를 빼고 보낸다. 그때 배지를 그리지 않는 건 화면 몫이다
   it('증감률이 없으면 배지를 렌더하지 않는다', async () => {
     vi.mocked(statsApi.compare).mockResolvedValue({
