@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, ErrorRetry } from '@/components/ui';
+import { Button, Card, ErrorRetry, Modal } from '@/components/ui';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useThemeStore } from '@/stores/themeStore';
 import { useRecordSheetStore } from '@/stores/recordSheetStore';
@@ -20,6 +20,7 @@ import {
   addDays,
   addMonths,
   combineDateWithNow,
+  formatWon,
   isoDate,
   monthLabel,
   parseIsoDate,
@@ -148,14 +149,17 @@ export function HomePage() {
     () => openCreate(combineDateWithNow(selectedDate)),
     [openCreate, selectedDate],
   );
-  const handleDelete = useCallback(
-    (tx: Transaction) => {
-      deleteMutation.mutate(tx.id, {
-        onSuccess: () => setExpandedId((current) => (current === tx.id ? null : current)),
-      });
-    },
-    [deleteMutation],
-  );
+  // 되돌릴 수 없어 관리 화면들과 같이 한 번 더 묻는다(2026-09-23 결정)
+  const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
+  const handleDelete = useCallback((tx: Transaction) => setPendingDelete(tx), []);
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    const id = pendingDelete.id;
+    setPendingDelete(null);
+    deleteMutation.mutate(id, {
+      onSuccess: () => setExpandedId((current) => (current === id ? null : current)),
+    });
+  };
 
   return (
     <div className={styles.page}>
@@ -239,6 +243,30 @@ export function HomePage() {
           deletingId={deleteMutation.isPending ? (deleteMutation.variables ?? null) : null}
         />
       </div>
+
+      <Modal
+        open={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        title="이 기록을 삭제할까요?"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPendingDelete(null)}>
+              취소
+            </Button>
+            <Button variant="danger" onClick={confirmDelete}>
+              삭제
+            </Button>
+          </>
+        }
+      >
+        {pendingDelete && (
+          <p>
+            {pendingDelete.category ? `${pendingDelete.category.name} ` : ''}
+            {formatWon(pendingDelete.amount)}원 기록이 사라져요
+            {pendingDelete.attachments?.length ? `. 첨부한 사진 ${pendingDelete.attachments.length}장도 함께 지워져요` : ''}.
+          </p>
+        )}
+      </Modal>
     </div>
   );
 }

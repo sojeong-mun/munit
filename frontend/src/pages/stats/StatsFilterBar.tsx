@@ -30,6 +30,8 @@ export interface StatsFilterBarProps {
   period: StatsPeriod;
   onPeriodChange: (period: StatsPeriod) => void;
   onShift: (delta: number) => void;
+  /** 진행 중인 기간이면 끈다 — 오지 않은 기간은 집계가 0이라 볼 것이 없다 */
+  canGoNext?: boolean;
   type: TransactionType;
   onTypeChange: (type: TransactionType) => void;
   view: StatsView;
@@ -61,6 +63,7 @@ export function StatsFilterBar({
   period,
   onPeriodChange,
   onShift,
+  canGoNext = true,
   type,
   onTypeChange,
   view,
@@ -85,7 +88,7 @@ export function StatsFilterBar({
           <span className={styles.periodLabel}>
             {dense ? compactPeriodLabel(anchorIso, period) : periodLabel(anchorIso, period)}
           </span>
-          <button type="button" className={styles.navButton} onClick={() => onShift(1)} aria-label="다음 기간">
+          <button type="button" className={styles.navButton} onClick={() => onShift(1)} aria-label="다음 기간" disabled={!canGoNext}>
             <ChevronRight size={18} aria-hidden />
           </button>
         </div>
