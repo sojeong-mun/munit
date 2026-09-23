@@ -22,6 +22,7 @@ export type SegmentedControlProps<T extends string> = Omit<
     onValueChange: (value: NoInfer<T>) => void;
     /** 좁은 화면 필터 줄 40px (기록 설계서 §5-7) */
     dense?: boolean;
+    disabled?: boolean;
   };
 
 /**
@@ -29,7 +30,7 @@ export type SegmentedControlProps<T extends string> = Omit<
  * (기록 설계서 §12). 같은 자리의 패널을 바꾸는 것은 Tabs 다.
  */
 function SegmentedControlInner<T extends string>(
-  { label, options, value, onValueChange, dense, className, ...rest }: SegmentedControlProps<T>,
+  { label, options, value, onValueChange, dense, disabled, className, ...rest }: SegmentedControlProps<T>,
   ref: Ref<HTMLDivElement>,
 ) {
   return (
@@ -47,6 +48,7 @@ function SegmentedControlInner<T extends string>(
           type="button"
           className={styles.segment}
           aria-pressed={option.value === value}
+          disabled={disabled}
           onClick={() => onValueChange(option.value)}
         >
           {option.label}

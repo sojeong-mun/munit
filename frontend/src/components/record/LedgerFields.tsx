@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { AmountInput, RadioGroup, Select, Textarea } from '@/components/ui';
 import type { Category, TransactionType } from '@/features/category/api';
 import type { PaymentMethod } from '@/features/paymentMethod/api';
@@ -32,6 +33,7 @@ interface LedgerFieldsProps {
   categories: Category[] | undefined;
   paymentMethods: PaymentMethod[] | undefined;
   disabled?: boolean;
+  dateField?: ReactNode;
   /** 분류 목록을 읽지 못했을 때 고를 수 없게 막고 사유를 자리표시자로 밝힌다 */
   categoriesUnavailable?: boolean;
 }
@@ -50,6 +52,7 @@ export function LedgerFields({
   categories,
   paymentMethods,
   disabled,
+  dateField,
   categoriesUnavailable,
 }: LedgerFieldsProps) {
   const categoryOptions = (categories ?? []).map((category) => ({
@@ -90,6 +93,8 @@ export function LedgerFields({
         error={errors.categoryId}
         onChange={(event) => onChange('categoryId', event.target.value)}
       />
+
+      {dateField}
 
       <Select
         label="결제수단"

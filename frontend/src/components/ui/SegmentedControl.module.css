@@ -53,3 +53,8 @@
   outline: var(--bevel-width) solid var(--focus-ring);
   outline-offset: calc(var(--space-bevel) * -1);
 }
+
+.segment:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}

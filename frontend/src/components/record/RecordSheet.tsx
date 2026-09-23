@@ -419,6 +419,15 @@ export function RecordSheet({
             paymentMethods={paymentMethodsQuery.data}
             disabled={save.isPending}
             categoriesUnavailable={categoriesQuery.isError}
+            dateField={!recurringMode ? (
+              <DateTimeField
+                label="날짜와 시간"
+                value={form.occurredAt}
+                disabled={save.isPending}
+                error={errors.occurredAt}
+                onValueChange={(next) => change('occurredAt', next)}
+              />
+            ) : undefined}
           />
 
           {/* 반복 규칙에는 거래 id 가 없어 사진을 붙일 수 없다 */}
@@ -435,7 +444,7 @@ export function RecordSheet({
             />
           )}
 
-          {recurringMode ? (
+          {recurringMode && (
             <>
               <Select
                 label="반복 주기"
@@ -477,14 +486,6 @@ export function RecordSheet({
                 onChange={(event) => change('endDate', event.target.value)}
               />
             </>
-          ) : (
-            <DateTimeField
-              label="날짜와 시간"
-              value={form.occurredAt}
-              disabled={save.isPending}
-              error={errors.occurredAt}
-              onValueChange={(next) => change('occurredAt', next)}
-            />
           )}
 
           {/* 수정 중에는 거래와 규칙을 맞바꿀 수 없다. 서로 다른 자원이다 */}

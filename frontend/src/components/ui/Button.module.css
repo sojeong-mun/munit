@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-2);
   border: var(--bevel-width) solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: var(--text-body-md);
   font-weight: var(--weight-semibold);

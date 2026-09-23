@@ -15,7 +15,7 @@
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: var(--space-3);
 }
 
@@ -33,7 +33,7 @@
   background: var(--surface);
   color: var(--content);
   border: var(--bevel-width) solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 /* 선택 표시는 색만이 아니라 보더 + 하드 섀도 형태 변화로 */
@@ -58,4 +58,14 @@
   font-size: var(--text-pixel-sm);
   color: var(--content-muted);
   text-align: center;
+}
+
+.selection {
+  min-height: 20px;
+  font-size: var(--text-body-xs);
+  color: var(--content-muted);
+}
+.input:checked + .card .selection {
+  color: var(--content-link);
+  font-weight: var(--weight-semibold);
 }

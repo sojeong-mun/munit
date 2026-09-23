@@ -1,42 +1,134 @@
 .page {
-  max-width: 360px;
-  margin-inline: auto;
-  padding: var(--space-8) var(--space-4);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-4);
 }
 
 .brand {
-  margin-block-end: var(--space-6);
+  margin-block-end: var(--space-8);
   text-align: center;
 }
 
 .title {
   margin: 0;
-  letter-spacing: 0.08em;
-  font-weight: var(--weight-bold);
-  font-size: var(--text-body-xl);
-  line-height: var(--leading-tight);
-  color: var(--content);
+}
+.wordmark {
+  display: block;
+  width: 278px;
+  height: 80px;
 }
 
 .tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--content-muted);
+}
+.tagline b {
+  color: var(--content);
+}
+.tagline span {
+  border-inline-start: 1px solid var(--border-subtle);
+  padding-inline-start: var(--space-3);
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface-raised);
+  border: var(--bevel-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hard-md);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: var(--text-pixel-sm);
+  color: var(--content-link);
+}
+
+.dots {
+  flex: 1;
+  min-width: 8px;
+  height: 8px;
+  border-block: 2px dotted var(--border-subtle);
+}
+
+.status {
+  color: var(--content-muted);
+}
+.status[data-error='true'] {
+  color: var(--danger);
+}
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.welcome > svg {
+  flex-shrink: 0;
+}
+.welcome h2 {
+  margin: 0;
+  font-size: var(--text-body-lg);
+}
+.welcome p {
   margin: var(--space-1) 0 0;
   font-size: var(--text-body-sm);
   color: var(--content-muted);
 }
-
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
-
 .error {
   margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--danger);
+  background: var(--danger-surface);
   font-size: var(--text-body-sm);
   color: var(--danger);
 }
+.footnote {
+  margin: var(--space-6) 0 0;
+  color: var(--content-muted);
+  font-size: var(--text-body-sm);
+}
 
-.switchMode {
-  margin-block-start: var(--space-4);
-  inline-size: 100%;
+@media (max-width: 380px) {
+  .wordmark {
+    width: 139px;
+    height: 40px;
+    margin-inline: auto;
+  }
+
+  .cardBody {
+    padding: var(--space-4);
+  }
+}
+
+.cardBody > [role="group"] {
+  display: flex;
+  width: 100%;
+}
+.cardBody > [role="group"] > button {
+  flex: 1;
 }

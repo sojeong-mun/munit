@@ -22,12 +22,13 @@
 }
 
 .heading {
+  margin: var(--space-2) 0;
   line-height: 1.5;
   font-size: var(--text-body-lg);
   font-weight: var(--weight-bold);
 }
 
-/* 합계 블록 위를 2px 선으로 끊는다 — 날짜 제목까지가 '언제', 선 아래부터가 '얼마' (§7) */
+/* 합계 블록 위를 2px 선으로 끊어 날짜와 수치를 구분한다. */
 .sum {
   display: flex;
   align-items: center;
@@ -38,12 +39,10 @@
   margin: var(--space-2) 0 var(--space-1);
   border-top: 2px solid var(--border);
 }
-/* 지출·수입이 모두 있는 날엔 줄이 둘이 된다. 선은 블록 위에 한 번만 긋는다 */
-.sum:not(:first-child) {
+/* 지출·수입이 모두 있는 날엔 선을 한 번만 긋는다. */
+.sum[data-size='sm'] {
   border-top: 0;
   margin-top: 0;
-}
-.sum[data-size='sm'] {
   padding-top: var(--space-1);
 }
 .sumLabel {

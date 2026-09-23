@@ -48,6 +48,7 @@ export function ManagePage() {
           설정
         </Link>
         <h1 className={styles.title}>기록 관리</h1>
+        <p className={styles.description}>자주 쓰는 분류와 결제수단, 반복되는 기록을 한곳에서 정리해요.</p>
       </div>
 
       {/* 관리 대상 전환만 tablist 다 — 목록의 열·액션·API 가 통째로 바뀐다.
