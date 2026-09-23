@@ -16,11 +16,6 @@
   line-height: var(--leading-tight);
 }
 
-.greeting {
-  margin: 0;
-  color: var(--content);
-}
-
 .menu {
   display: flex;
   flex-direction: column;

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import { Button, Card, ErrorRetry, ListItem, Modal, Skeleton } from '@/components/ui';
+import { MascotNameEditor } from '@/components/settings/MascotNameEditor';
 import { ThemePicker } from '@/components/settings/ThemePicker';
 import { authApi } from '@/features/auth/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -55,7 +56,7 @@ export function SettingsPage() {
         {isError && (
           <ErrorRetry message="내 정보를 불러오지 못했어요" onRetry={() => refetch()} />
         )}
-        {me && <p className={styles.greeting}>{`${me.mascotName}와 함께하는 중`}</p>}
+        {me && <MascotNameEditor me={me} />}
       </Card>
 
       <nav aria-label="관리 메뉴">
