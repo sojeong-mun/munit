@@ -61,6 +61,12 @@
   background: var(--surface-tint);
 }
 
+/* 공용 비활성 면(움푹한 배경+보더)을 ghost 에 입히면 활성인 옆 버튼보다 도드라진다. 글자색만 낮춘다 */
+.ghost:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+
 .danger {
   background: var(--danger);
   color: var(--content-on-fill);

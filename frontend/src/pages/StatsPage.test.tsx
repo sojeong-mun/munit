@@ -82,7 +82,36 @@ describe('StatsPage', () => {
 
     expect(await screen.findByText('기록된 지출')).toBeInTheDocument();
     expect(screen.getByText('12.4%')).toBeInTheDocument();
-    expect(screen.getAllByText('지난달 같은 기간 대비')).toHaveLength(2);
+    expect(screen.getAllByText('지난달 같은 기간 대비')).toHaveLength(1);
+  });
+
+  // 유형 필터가 서버 집계에 걸려 다른 유형은 늘 0원이다. 고른 유형만 보여 준다(2026-09-23 결정)
+  it('요약 카드는 고른 유형 한 줄만 낸다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(await screen.findByText('기록된 지출')).toBeInTheDocument();
+    expect(screen.queryByText('기록된 수입')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '수입' }));
+
+    expect(await screen.findByText('기록된 수입')).toBeInTheDocument();
+    expect(screen.queryByText('기록된 지출')).not.toBeInTheDocument();
+  });
+
+  // 아직 오지 않은 기간은 집계가 0이라 "▼100%" 같은 배지만 남는다(2026-09-23 결정)
+  it('진행 중인 기간에서는 다음 기간으로 넘어갈 수 없다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText('기록된 지출');
+    expect(screen.getByRole('button', { name: '다음 기간' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: '이전 기간' }));
+    expect(screen.getByRole('button', { name: '다음 기간' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: '다음 기간' }));
+    expect(screen.getByRole('button', { name: '다음 기간' })).toBeDisabled();
   });
 
   // 기준 기간 합계가 0 이면 서버가 증감률 키를 빼고 보낸다. 그때 배지를 그리지 않는 건 화면 몫이다

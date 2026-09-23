@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -193,6 +193,31 @@ describe('HomePage', () => {
           }),
         ),
       );
+    },
+    TEST_TIMEOUT,
+  );
+
+  // 되돌릴 수 없는 작업이다. 관리 화면(카테고리·결제수단·고정 거래)과 같은 확인을 거친다(2026-09-23 결정)
+  it(
+    '거래 삭제는 확인 창을 거친다',
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(transactionApi.remove).mockReset().mockResolvedValue(undefined);
+      vi.mocked(transactionApi.search).mockResolvedValue(page([makeTransaction({ id: 7 })]));
+      renderHomePage();
+
+      const card = await screen.findByRole('button', { name: /식비/, expanded: false }, FIND_TIMEOUT);
+      await user.click(card);
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+
+      const dialog = await screen.findByRole('dialog');
+      expect(transactionApi.remove).not.toHaveBeenCalled();
+      await user.click(within(dialog).getByRole('button', { name: '취소' }));
+      expect(transactionApi.remove).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '삭제' }));
+      await waitFor(() => expect(transactionApi.remove).toHaveBeenCalledWith(7));
     },
     TEST_TIMEOUT,
   );

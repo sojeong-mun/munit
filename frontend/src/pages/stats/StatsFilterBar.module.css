@@ -19,6 +19,12 @@
   border: 0;
 }
 
+.navButton:disabled {
+  color: var(--content-muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* 기간 이름은 단위마다 길이가 다르다(하루·주 범위·달) — R1 의 7ch 고정으로는 주 범위가 잘린다 */
 .periodLabel {
   min-width: 9ch;

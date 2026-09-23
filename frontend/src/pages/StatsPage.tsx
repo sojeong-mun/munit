@@ -29,6 +29,10 @@ const GROUP_OPTIONS: { value: BreakdownGroup; label: string }[] = [
   { value: 'RECURRING', label: '고정 거래' },
 ];
 
+function minIso(a: string, b: string): string {
+  return a < b ? a : b;
+}
+
 function toggleId(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((existing) => existing !== id) : [...ids, id];
 }
@@ -53,7 +57,8 @@ function toggleId(ids: number[], id: number): number[] {
  * 기간은 같은 조건으로 부른 `summary` 가 기준값을 준다.
  */
 export function StatsPage() {
-  const [anchorIso, setAnchorIso] = useState(() => isoDate(new Date()));
+  const todayIso = isoDate(new Date());
+  const [anchorIso, setAnchorIso] = useState(todayIso);
   const [period, setPeriod] = useState<StatsPeriod>('MONTH');
   const [type, setType] = useState<TransactionType>('EXPENSE');
   const [view, setView] = useState<StatsView>('summary');
@@ -160,7 +165,7 @@ export function StatsPage() {
     }
     return chart;
   };
-  // 선택은 조건이 바뀌면 사라진다. 지난 조건의 키를 붙들고 있으면 빈 카드가 남는다
+  // 새 조건에도 같은 항목이 있으면 선택을 유지하고(달마다 같은 분류를 견준다), 없으면 1위로 돌아간다 — 빈 카드가 남지 않는다
   const selected = items.find((item) => item.key === selectedKey) ?? items[0];
 
   return (
@@ -169,7 +174,9 @@ export function StatsPage() {
         anchorIso={anchorIso}
         period={period}
         onPeriodChange={setPeriod}
-        onShift={(delta) => setAnchorIso((iso) => shiftAnchor(iso, period, delta))}
+        // 월 이동은 말일로 맞춰져 오늘을 넘을 수 있다(8/31 → 9/30). 넘으면 [일] 로 바꿨을 때 미래 날이 열린다
+        onShift={(delta) => setAnchorIso((iso) => minIso(shiftAnchor(iso, period, delta), todayIso))}
+        canGoNext={!isCurrentPeriod(anchorIso, period, todayIso)}
         type={type}
         onTypeChange={changeType}
         view={view}
@@ -191,6 +198,7 @@ export function StatsPage() {
           ) : (
             <SummaryView
               summary={summaryQuery.data}
+              type={type}
               compare={compareQuery.data}
               basisMode={basisMode}
               onBasisModeChange={setBasisMode}
@@ -200,7 +208,7 @@ export function StatsPage() {
               onCustomToChange={setCustomTo}
               customBasis={customBasisQuery.data}
               customBasisPending={customBasisQuery.isLoading}
-              inProgress={isCurrentPeriod(anchorIso, period, isoDate(new Date()))}
+              inProgress={isCurrentPeriod(anchorIso, period, todayIso)}
               compareError={compareQuery.isError}
               onRetryCompare={() => compareQuery.refetch()}
               customBasisError={customBasisQuery.isError}

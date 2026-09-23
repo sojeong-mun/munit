@@ -1,4 +1,5 @@
 import { Amount, Badge, ErrorRetry, Input, SegmentedControl } from '@/components/ui';
+import type { TransactionType } from '@/features/category/api';
 import type { StatsCompare, StatsSummary } from '@/features/stats/api';
 import { formatWon } from '../home/dateUtils';
 import styles from './SummaryView.module.css';
@@ -12,6 +13,8 @@ const BASIS_OPTIONS: { value: BasisMode; label: string }[] = [
 ];
 
 export interface SummaryViewProps {
+  /** 서버 집계에 유형 필터가 걸려 다른 유형은 늘 0원이다 — 고른 유형 한 줄만 낸다 */
+  type: TransactionType;
   summary: StatsSummary;
   compare?: StatsCompare;
   basisMode: BasisMode;
@@ -50,7 +53,7 @@ function ChangeBadge({ rate }: { rate: number }) {
 }
 
 /**
- * 요약 보기 (분석 설계서 §3 ③) — 기록된 지출·수입과 기간 대비를 낸다.
+ * 요약 보기 (분석 설계서 §3 ③) — 고른 유형(지출 또는 수입)의 합계와 기간 대비를 낸다.
  *
  * <p>비교 기준(§4-6)을 이 카드가 함께 맡는다. 기준을 고르는 컨트롤을 따로 떼면 배지와
  * 멀어져 "무엇 대비인지"를 두 번 읽어야 한다. 기준이 바뀌면 배지·차액이 같이 바뀐다.
@@ -60,6 +63,7 @@ function ChangeBadge({ rate }: { rate: number }) {
  */
 export function SummaryView({
   summary,
+  type,
   compare,
   basisMode,
   onBasisModeChange,
@@ -75,28 +79,18 @@ export function SummaryView({
   customBasisError,
   onRetryCustomBasis,
 }: SummaryViewProps) {
-  const customRate = customBasis ? changeRate(summary.expense, customBasis.expense) : null;
-  const customDiff = customBasis ? summary.expense - customBasis.expense : 0;
-
-  const rows = [
-    {
-      key: 'expense',
-      label: '기록된 지출',
-      value: summary.expense,
-      type: 'expense' as const,
-      rate: basisMode === 'previous' ? compare?.expenseChangeRate : (customRate ?? undefined),
-      hideBasis: false,
-    },
-    {
-      key: 'income',
-      label: '기록된 수입',
-      value: summary.income,
-      type: 'income' as const,
-      // 직접 지정은 지출 비교만 낸다. 수입까지 얹으면 "무엇을 비교 중인지"가 흐려진다
-      rate: basisMode === 'previous' ? compare?.incomeChangeRate : undefined,
-      hideBasis: basisMode === 'custom',
-    },
-  ];
+  const isExpense = type === 'EXPENSE';
+  const pick = (totals: StatsSummary) => (isExpense ? totals.expense : totals.income);
+  const noun = isExpense ? '지출' : '수입';
+  const customRate = customBasis ? changeRate(pick(summary), pick(customBasis)) : null;
+  const customDiff = customBasis ? pick(summary) - pick(customBasis) : 0;
+  const rate =
+    basisMode === 'previous'
+      ? isExpense
+        ? compare?.expenseChangeRate
+        : compare?.incomeChangeRate
+      : (customRate ?? undefined);
+  const amountType = isExpense ? ('expense' as const) : ('income' as const);
 
   const basisLabel =
     basisMode === 'previous'
@@ -108,16 +102,14 @@ export function SummaryView({
   return (
     <div className={styles.root}>
       <div className={styles.grid}>
-        {rows.map((row) => (
-          <div key={row.key} className={styles.item}>
-            <p className={styles.label}>{row.label}</p>
-            <p className={styles.value}>
-              <Amount value={row.value} type={row.type} size="md" />
-              {row.rate !== undefined && <ChangeBadge rate={row.rate} />}
-            </p>
-            {basisLabel && !row.hideBasis && <p className={styles.hint}>{basisLabel}</p>}
-          </div>
-        ))}
+        <div className={styles.item}>
+          <p className={styles.label}>기록된 {noun}</p>
+          <p className={styles.value}>
+            <Amount value={pick(summary)} type={amountType} size="md" />
+            {rate !== undefined && <ChangeBadge rate={rate} />}
+          </p>
+          {basisLabel && <p className={styles.hint}>{basisLabel}</p>}
+        </div>
         <p className={styles.count}>기간 내 기록 {summary.count}건</p>
         {/* 미래 거래가 있든 없든 같은 문구를 단다. 건수를 세려면 요청이 하나 더 필요하다(§11 #7) */}
         {inProgress && (
@@ -170,17 +162,17 @@ export function SummaryView({
             {customBasisPending ? (
               <span className={styles.hint}>비교 기간을 불러오는 중</span>
             ) : !customBasis ? (
-              <span className={styles.hint}>비교할 기간을 고르면 지출 차이를 계산해요</span>
+              <span className={styles.hint}>비교할 기간을 고르면 {noun} 차이를 계산해요</span>
             ) : (
               <>
-                <span className={styles.hint}>그 기간 지출</span>
-                <Amount value={customBasis.expense} type="expense" size="sm" />
+                <span className={styles.hint}>그 기간 {noun}</span>
+                <Amount value={pick(customBasis)} type={amountType} size="sm" />
                 <span className={styles.hint}>
                   이번 기간이 {formatWon(Math.abs(customDiff))}원 {customDiff >= 0 ? '더' : '덜'}{' '}
-                  썼어요
+                  {isExpense ? '썼어요' : '벌었어요'}
                 </span>
                 {customRate === null && (
-                  <span className={styles.hint}>기준 기간 지출이 0 이라 증감률은 없어요</span>
+                  <span className={styles.hint}>기준 기간 {noun}이 0 이라 증감률은 없어요</span>
                 )}
               </>
             )}
