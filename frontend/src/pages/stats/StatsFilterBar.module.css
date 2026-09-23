@@ -19,7 +19,7 @@
   border: 0;
 }
 
-.navButton:disabled {
+.navButton[aria-disabled='true'] {
   color: var(--content-muted);
   opacity: 0.4;
   cursor: default;

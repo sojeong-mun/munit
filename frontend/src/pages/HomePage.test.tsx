@@ -197,28 +197,37 @@ describe('HomePage', () => {
     TEST_TIMEOUT,
   );
 
-  // 되돌릴 수 없는 작업이다. 관리 화면(카테고리·결제수단·고정 거래)과 같은 확인을 거친다(2026-09-23 결정)
+  // 되돌릴 수 없는 작업이다. 관리 화면(카테고리·결제수단·고정 거래)과 같은 확인을 거친다(2026-09-23 결정).
+  // 부하가 걸리면 한 테스트에 취소·확정을 다 넣었을 때 제한 시간에 닿아 둘로 나눴다
+  async function openDeleteConfirm() {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.remove).mockReset().mockResolvedValue(undefined);
+    vi.mocked(transactionApi.search).mockResolvedValue(page([makeTransaction({ id: 7 })]));
+    renderHomePage();
+
+    await user.click(await screen.findByRole('button', { name: /식비/, expanded: false }, FIND_TIMEOUT));
+    await user.click(screen.getByRole('button', { name: '삭제' }));
+    return { user, dialog: await screen.findByRole('dialog') };
+  }
+
   it(
-    '거래 삭제는 확인 창을 거친다',
+    '거래 삭제는 확인 창을 거치고, 취소하면 지우지 않는다',
     async () => {
-      const user = userEvent.setup();
-      vi.mocked(transactionApi.remove).mockReset().mockResolvedValue(undefined);
-      vi.mocked(transactionApi.search).mockResolvedValue(page([makeTransaction({ id: 7 })]));
-      renderHomePage();
-
-      const card = await screen.findByRole('button', { name: /식비/, expanded: false }, FIND_TIMEOUT);
-      await user.click(card);
-      await user.click(screen.getByRole('button', { name: '삭제' }));
-
-      const dialog = await screen.findByRole('dialog');
+      const { user, dialog } = await openDeleteConfirm();
       expect(dialog).toHaveTextContent('식비 24,500원 기록이 사라져요.');
       expect(dialog).not.toHaveTextContent('사진');
-      expect(transactionApi.remove).not.toHaveBeenCalled();
+
       await user.click(within(dialog).getByRole('button', { name: '취소' }));
       expect(transactionApi.remove).not.toHaveBeenCalled();
+    },
+    TEST_TIMEOUT,
+  );
 
-      await user.click(screen.getByRole('button', { name: '삭제' }));
-      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '삭제' }));
+  it(
+    '확인 창에서 삭제를 누르면 지운다',
+    async () => {
+      const { user, dialog } = await openDeleteConfirm();
+      await user.click(within(dialog).getByRole('button', { name: '삭제' }));
       await waitFor(() => expect(transactionApi.remove).toHaveBeenCalledWith(7));
     },
     TEST_TIMEOUT,

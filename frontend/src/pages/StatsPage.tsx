@@ -301,8 +301,10 @@ export function StatsPage() {
           주 경계는 두 화면 모두 일요일 시작이라 같은 '주'가 열린다.
           결과 0건이면 넘어가 봐야 빈 화면이라 끈다(§9). 로딩·에러 중에는 켜 둔다 */}
       {summaryQuery.data?.count === 0 ? (
-        <span className={`${styles.related} ${styles.relatedDisabled}`} aria-disabled="true">
+        // role 없는 span 의 aria-disabled 는 보조기기가 무시한다 — 링크 역할에 비활성과 이유를 싣는다
+        <span role="link" aria-disabled="true" className={`${styles.related} ${styles.relatedDisabled}`}>
           같은 조건의 기록 보기
+          <span className="visually-hidden"> (이 조건에 맞는 기록이 없어요)</span>
           <ArrowRight size={16} aria-hidden />
         </span>
       ) : (
