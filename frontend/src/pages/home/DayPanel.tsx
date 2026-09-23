@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { Plus } from 'lucide-react';
 import { Amount, EmptyState, ErrorRetry, Skeleton } from '@/components/ui';
 import { ThemeMascot } from '@/components/brand/ThemeMascot';
@@ -20,6 +21,8 @@ export interface DayPanelProps {
   onEdit: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
   deletingId: number | null;
+  /** 삭제로 포커스가 있던 카드가 사라질 때 돌아올 자리 */
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /**
@@ -40,6 +43,7 @@ export function DayPanel({
   onEdit,
   onDelete,
   deletingId,
+  headingRef,
 }: DayPanelProps) {
   const expense = transactions.filter((t) => t.type === 'EXPENSE');
   const income = transactions.filter((t) => t.type === 'INCOME');
@@ -54,7 +58,7 @@ export function DayPanel({
         <span className={styles.tag}>{date.replace(/-/g, '.')}</span>
       </div>
 
-      <h2 id="dayHeading" className={styles.heading}>
+      <h2 id="dayHeading" ref={headingRef} tabIndex={-1} className={styles.heading}>
         {dayLabel(date)}
       </h2>
 

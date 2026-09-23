@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, ErrorRetry, Modal } from '@/components/ui';
@@ -151,13 +151,20 @@ export function HomePage() {
   );
   // 되돌릴 수 없어 관리 화면들과 같이 한 번 더 묻는다(2026-09-23 결정)
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null);
+  const dayHeadingRef = useRef<HTMLHeadingElement>(null);
   const handleDelete = useCallback((tx: Transaction) => setPendingDelete(tx), []);
   const confirmDelete = () => {
     if (!pendingDelete) return;
     const id = pendingDelete.id;
     setPendingDelete(null);
     deleteMutation.mutate(id, {
-      onSuccess: () => setExpandedId((current) => (current === id ? null : current)),
+      onSuccess: () => {
+        setExpandedId((current) => (current === id ? null : current));
+        // 좁은 화면에서는 [이날 기록 추가] 가 숨겨져 있어 제목으로 보낸다. 사용자가 다른 곳으로 옮긴 포커스는 건드리지 않는다
+        const heading = dayHeadingRef.current;
+        const active = document.activeElement;
+        if (heading && (active === document.body || heading.parentElement?.contains(active))) heading.focus();
+      },
     });
   };
 
@@ -241,6 +248,7 @@ export function HomePage() {
           onEdit={openEdit}
           onDelete={handleDelete}
           deletingId={deleteMutation.isPending ? (deleteMutation.variables ?? null) : null}
+          headingRef={dayHeadingRef}
         />
       </div>
 

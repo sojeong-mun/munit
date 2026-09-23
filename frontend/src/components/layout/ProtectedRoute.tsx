@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 export function ProtectedRoute() {
   const status = useAuthStore((s) => s.status);
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
+  const signedOutByUser = useAuthStore((s) => s.signedOutByUser);
   const location = useLocation();
   const attempted = useRef(false);
 
@@ -28,7 +29,7 @@ export function ProtectedRoute() {
     return <p role="status">불러오는 중…</p>;
   }
   if (status === 'anonymous') {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={signedOutByUser ? null : { from: location.pathname }} />;
   }
   return <Outlet />;
 }
