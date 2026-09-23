@@ -9,6 +9,9 @@
   border-inline: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
+  /* flex 세로 부모에서 늘어나면 위아래 선(세그먼트 몫)은 그대로인데 좌우 선만 멀어져 틀이 끊긴다 */
+  width: fit-content;
+  max-width: 100%;
 }
 
 .segment {

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
-import { Card, ErrorRetry, ListItem, Skeleton } from '@/components/ui';
+import { Button, Card, ErrorRetry, ListItem, Modal, Skeleton } from '@/components/ui';
 import { ThemePicker } from '@/components/settings/ThemePicker';
 import { authApi } from '@/features/auth/api';
+import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
 import styles from './SettingsPage.module.css';
 
@@ -23,6 +25,25 @@ export function SettingsPage() {
     queryKey: ['me'],
     queryFn: authApi.me,
   });
+
+  const queryClient = useQueryClient();
+  const signOut = useAuthStore((s) => s.signOut);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  // 서버가 리프레시 토큰을 폐기하지 못하면 새로고침 때 다시 로그인된다 — 실패하면 나가지 않고 알린다.
+  // 캐시는 다음 계정이 이전 계정의 데이터를 잠깐이라도 보지 않도록 통째로 비운다
+  const logout = useMutation({
+    mutationFn: authApi.logout,
+    onSuccess: () => {
+      queryClient.clear();
+      signOut();
+      navigate('/login', { replace: true });
+    },
+  });
+
+  function closeLogout() {
+    setConfirmingLogout(false);
+    logout.reset();
+  }
 
   return (
     <div className={styles.page}>
@@ -54,6 +75,36 @@ export function SettingsPage() {
         <h2 className={styles.sectionTitle}>테마</h2>
         <ThemePicker label="테마 선택" value={theme} onChange={setTheme} />
       </section>
+
+      <section>
+        <h2 className={styles.sectionTitle}>계정</h2>
+        <Button variant="outline" onClick={() => setConfirmingLogout(true)}>
+          로그아웃
+        </Button>
+      </section>
+
+      <Modal
+        open={confirmingLogout}
+        onClose={closeLogout}
+        title="로그아웃할까요?"
+        footer={
+          <>
+            <Button variant="outline" onClick={closeLogout}>
+              취소
+            </Button>
+            <Button variant="danger" loading={logout.isPending} onClick={() => logout.mutate()}>
+              로그아웃
+            </Button>
+          </>
+        }
+      >
+        <p>다시 쓰려면 이메일과 비밀번호로 로그인해야 해요.</p>
+        {logout.isError && (
+          <p role="alert" className={styles.error}>
+            로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+      </Modal>
     </div>
   );
 }

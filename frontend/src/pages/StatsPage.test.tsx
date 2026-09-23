@@ -326,6 +326,17 @@ describe('StatsPage', () => {
     expect(link().getAttribute('href')).toMatch(/^\/\?view=week&date=\d{4}-\d{2}-\d{2}&type=INCOME$/);
   });
 
+  // 설계서 §9 — 결과 0건이면 넘어가 봐야 빈 기록 화면이라 링크를 끈다
+  it('결과가 0건이면 "같은 조건의 기록 보기"를 비활성으로 둔다', async () => {
+    vi.mocked(statsApi.summary).mockResolvedValue({ ...SUMMARY, expense: 0, income: 0, net: 0, count: 0 });
+    renderPage();
+
+    await waitFor(() =>
+      expect(screen.getByText('같은 조건의 기록 보기').closest('[aria-disabled="true"]')).not.toBeNull(),
+    );
+    expect(screen.queryByRole('link', { name: /같은 조건의 기록 보기/ })).not.toBeInTheDocument();
+  });
+
   it('요약을 못 불러오면 그 영역만 재시도를 띄운다', async () => {
     vi.mocked(statsApi.summary).mockRejectedValue(new Error('boom'));
     renderPage();
