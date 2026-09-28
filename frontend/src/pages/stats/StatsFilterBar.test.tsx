@@ -75,6 +75,8 @@ describe('StatsFilterBar — 좁은 화면', () => {
 });
 
 describe('StatsFilterBar — dataFiltersHidden', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   // 예산 보기는 예산마다 대상이 정해져 있어 유형·카테고리·결제수단 필터가 의미 없다
   it('true 면 유형·카테고리·결제수단 필터를 숨기고 필터 수를 0으로 본다', () => {
     renderBar([1], [2], true);
@@ -83,5 +85,12 @@ describe('StatsFilterBar — dataFiltersHidden', () => {
     expect(screen.queryByRole('group', { name: '카테고리 필터' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: '결제수단 필터' })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: '기간 단위' })).toBeInTheDocument();
+  });
+
+  it('좁은 화면에서는 카테고리·결제수단이 선택돼 있어도 필터 0 토글로 접힌다', () => {
+    narrowScreen();
+    renderBar([1], [2], true);
+
+    expect(screen.getByRole('button', { name: '필터 0' })).toBeInTheDocument();
   });
 });

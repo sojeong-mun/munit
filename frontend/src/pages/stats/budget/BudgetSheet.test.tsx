@@ -52,6 +52,16 @@ describe('BudgetSheet', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('대상을 안 고르면 대상 선택에 오류를 붙인다(금액 칸이 아니라)', async () => {
+    renderSheet();
+    await userEvent.click(screen.getByRole('button', { name: '카테고리' }));
+    await userEvent.type(screen.getByLabelText('금액'), '400000');
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    const select = screen.getByLabelText('대상');
+    expect(select).toHaveAccessibleDescription(/대상을 골라 주세요/);
+    expect(screen.getByLabelText('금액')).not.toHaveAccessibleDescription(/대상을 골라 주세요/);
+  });
+
   it('같은 단위에 이미 있는 대상은 고를 수 없고 이유를 적는다', async () => {
     renderSheet({ takenKeys: new Set(['CATEGORY:3']) });
     await userEvent.click(screen.getByRole('button', { name: '카테고리' }));

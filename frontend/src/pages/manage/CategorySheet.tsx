@@ -44,6 +44,7 @@ export function CategorySheet({ open, onClose, category, type }: CategorySheetPr
         : categoryApi.create({ type, ...value }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
       onClose();
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : '저장하지 못했어요'),

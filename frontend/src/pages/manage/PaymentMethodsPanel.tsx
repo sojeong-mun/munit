@@ -39,6 +39,7 @@ export function PaymentMethodsPanel() {
     onSuccess: () => {
       setError(null);
       queryClient.invalidateQueries({ queryKey: ['paymentMethods'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : '삭제하지 못했어요'),
   });

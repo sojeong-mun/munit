@@ -56,6 +56,7 @@ export function CategoriesPanel() {
     onSuccess: () => {
       setError(null);
       queryClient.invalidateQueries({ queryKey: ['categories', type] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : '삭제하지 못했어요'),
   });

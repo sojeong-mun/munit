@@ -51,6 +51,7 @@ export function PaymentMethodSheet({ open, onClose, paymentMethod }: PaymentMeth
         : paymentMethodApi.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['paymentMethods'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
       onClose();
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : '저장하지 못했어요'),

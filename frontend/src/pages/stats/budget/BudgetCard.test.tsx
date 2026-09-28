@@ -64,6 +64,21 @@ describe('BudgetCard', () => {
     expect(screen.getByText('5만 원 절약')).toBeInTheDocument();
   });
 
+  it('지난 기간은 판정 금액·판정 시점 사용액 기준으로 막대와 초과를 그린다', () => {
+    renderCard({
+      ...base,
+      amount: 400000,
+      spent: 380000,
+      scheduled: 0,
+      result: { outcome: 'OVER', confirmed: true, judgedAmount: 350000, spent: 380000, savedAmount: 0 },
+    });
+    expect(screen.getByText('초과')).toBeInTheDocument();
+    expect(screen.getByText(/3만 원 초과/)).toBeInTheDocument();
+    expect(screen.queryByText(/남음/)).not.toBeInTheDocument();
+    const meter = screen.getByRole('meter');
+    expect(meter).toHaveAttribute('aria-valuetext', '35만 원 중 38만 원 사용, 3만 원 초과');
+  });
+
   it('만들기 전 기간은 기록 대상 아님', () => {
     renderCard({ ...base, applicable: false, judgedAmount: undefined });
     expect(screen.getByText('기록 대상 아님')).toBeInTheDocument();

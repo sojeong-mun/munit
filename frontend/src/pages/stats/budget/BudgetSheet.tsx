@@ -31,6 +31,7 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
   const [targetId, setTargetId] = useState('');
   const [amount, setAmount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [targetError, setTargetError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     setTargetId(existing?.target ? String(existing.target.id) : '');
     setAmount(existing?.amount ?? 0);
     setError(null);
+    setTargetError(null);
     setConfirmingDelete(false);
   }, [open, existing]);
 
@@ -88,9 +90,10 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
 
   const submit = () => {
     if (!existing && scope !== 'TOTAL' && targetId === '') {
-      setError('대상을 골라 주세요');
+      setTargetError('대상을 골라 주세요');
       return;
     }
+    setTargetError(null);
     if (amount < 1) {
       setError('금액을 입력해 주세요');
       return;
@@ -142,7 +145,11 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
               options={targetOptions}
               placeholder="고르기"
               value={targetId}
-              onChange={(event) => setTargetId(event.target.value)}
+              onChange={(event) => {
+                setTargetId(event.target.value);
+                setTargetError(null);
+              }}
+              error={targetError ?? undefined}
               hint="이미 같은 단위 예산이 있는 대상은 고를 수 없어요"
             />
           )}

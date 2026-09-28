@@ -52,8 +52,11 @@ export function BudgetCard({ status, anchorIso, onEdit, onShowResults }: BudgetC
     );
   }
 
-  const over = status.spent - status.amount;
   const badge = badgeOf(status);
+  const displayAmount = status.result ? status.result.judgedAmount : status.amount;
+  const displaySpent = status.result ? status.result.spent : status.spent;
+  const displayScheduled = status.result ? 0 : status.scheduled;
+  const over = displaySpent - displayAmount;
 
   return (
     <Card className={styles.card}>
@@ -67,12 +70,12 @@ export function BudgetCard({ status, anchorIso, onEdit, onShowResults }: BudgetC
         {badge && <Badge tone={badge.tone}>{badge.text}</Badge>}
       </div>
 
-      <BudgetMeter amount={status.amount} spent={status.spent} scheduled={status.scheduled} />
+      <BudgetMeter amount={displayAmount} spent={displaySpent} scheduled={displayScheduled} />
 
       <p className={styles.numbers}>
-        <span>{shortWon(status.spent)} 사용</span>
-        {status.scheduled > 0 && <span>예정 {shortWon(status.scheduled)}</span>}
-        {over > 0 ? <span>{shortWon(over)} 초과</span> : <span>남음 {shortWon(status.amount - status.spent)}</span>}
+        <span>{shortWon(displaySpent)} 사용</span>
+        {displayScheduled > 0 && <span>예정 {shortWon(displayScheduled)}</span>}
+        {over > 0 ? <span>{shortWon(over)} 초과</span> : <span>남음 {shortWon(displayAmount - displaySpent)}</span>}
       </p>
 
       {status.result ? (
