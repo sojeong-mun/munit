@@ -249,12 +249,12 @@ describe('RecordSheet 저장 후 예산 경고 토스트', () => {
   it('경고가 없으면 토스트를 띄우지 않는다', async () => {
     const user = userEvent.setup();
     vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });
-    renderSheet({});
+    const { onClose } = renderSheet({});
 
     await fillNewExpense(user);
     await user.click(screen.getByRole('button', { name: '저장' }));
 
-    await waitFor(() => expect(transactionApi.create).toHaveBeenCalled());
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(useToastStore.getState().message).toBeNull();
   });
 });
