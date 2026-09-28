@@ -58,7 +58,7 @@
 
 | 메서드·경로 | 요청 | 응답 | 오류 |
 |---|---|---|---|
-| `GET /api/budgets?periodUnit=MONTH&date=2026-09-28` | 기간 단위 + 기준일 | 그 단위 예산 목록 + 각 현황 | — |
+| `GET /api/budgets?periodUnit=MONTH&date=2026-09-28` | 기간 단위 + 기준일 | `{ budgets: [현황…], totalCount, limit }` — `totalCount` 는 모든 기간 단위 합계(상한 판단용) *(구현 반영 2026-09-28)* | — |
 | `POST /api/budgets` | `scope`, `targetId`, `periodUnit`, `amount` | 생성된 예산 현황 | `BUDGET_DUPLICATE`, `BUDGET_LIMIT_EXCEEDED`, `BUDGET_TARGET_INVALID` |
 | `PATCH /api/budgets/{id}` | `amount` 만 | 갱신된 현황 | `BUDGET_NOT_FOUND` |
 | `DELETE /api/budgets/{id}` | — | 204 | `BUDGET_NOT_FOUND` |
@@ -70,14 +70,16 @@
 
 ### 5-1. 현황 응답 (예산 1개)
 ```
-{ id, scope, target: {id, name, icon} | null, periodUnit,
-  period: {start, end}, amount, judgedAmount | null,
+{ id, scope, target?: {id, name, icon, deleted}, periodUnit,
+  period: {start, endExclusive}, amount, judgedAmount?,
   spent, scheduled, usageRate, level: "NORMAL" | "WARN" | "OVER",
-  firstPeriod: boolean }
+  firstPeriod: boolean, applicable: boolean,
+  result?: {outcome, confirmed, judgedAmount, spent, savedAmount} }
 ```
+*(구현 반영 2026-09-28)* 값이 없는 필드는 `null` 대신 **키를 생략**한다(`@JsonInclude(NON_NULL)`). `applicable=false` 는 예산을 만들기 전 기간이다.
 - `level`: 사용률(현재 `amount` 기준) 80% 미만 `NORMAL`, 80% 이상 100% 이하 `WARN`, 100% 초과 `OVER`.
 - `judgedAmount` 는 만든 기간이면 `null`, `firstPeriod: true`.
-- 지난 기간(`date` 가 지난 기간을 가리킴)이면 현황 대신 그 기간 결과(`outcome`, `confirmed`)를 담는다. 만든 기간과 그 이전은 `outcome: null`(판정 대상 아님).
+- 지난 기간(`date` 가 지난 기간을 가리킴)이면 `result` 에 그 기간 결과를 담는다 — 확정 행이 있으면 그 값(`confirmed: true`), 없으면 같은 규칙으로 즉시 계산한 값(`confirmed: false`). 만든 기간과 그 이전은 `result` 가 없다(판정 대상 아님). 카드는 `result` 가 있으면 막대·숫자도 `result.judgedAmount`·`result.spent` 기준으로 그린다.
 
 ### 5-2. 기록 저장 직후 경고 (D6)
 - `POST /api/transactions`·`PATCH /api/transactions/{id}` 응답을 `TransactionSaveResponse` 로 바꾼다 — 기존 `TransactionResponse` 필드 + `budgetAlerts: [{budgetId, label, threshold: 80 | 100, usageRate}]`. 목록·단건 조회 응답은 그대로.
@@ -116,7 +118,7 @@
 | 1 | 보기 전환 | `SegmentedControl` | `StatsView` 에 `'budget'` 추가 |
 | 2 | 조건 줄 | 기존 `ConditionBar` | 기간 단위 + 날짜 이동만. 다른 보기로 돌아가면 숨긴 필터 값은 그대로 |
 | 3 | 예산 추가 | `Button` | 상한 30 도달 시 비활성 + 사유 보조 문구(기록 관리 설계서 §11 #4 방식에 맞춘다) |
-| 4 | 예산 카드 | `Card` | 순서: 전체 → 카테고리(정렬 순) → 결제수단(정렬 순) |
+| 4 | 예산 카드 | `Card` | 순서: 전체 → 카테고리 → 결제수단. 같은 범위 안에서는 **만든 순서**(구현 반영 2026-09-28 — 목록 쿼리에서 카테고리 정렬값을 함께 읽지 않으려고) |
 | 5 | 진행 막대 | `role="meter"` | 사용 채움 + 예정 빗금. 100% 초과 시 가득 차고 "8만 원 초과" 글자 |
 | 6 | 상태 배지 | `Badge` | `WARN` → `warning` "주의", `OVER` → `danger` "초과". 증감 배지(중립색)와 달리 초과는 좋고 나쁨이 분명해 경고색 |
 | 7 | 판정 기준 문구 | 보조 문구 | 판정 금액 ≠ 현재 금액: "이번 기간 판정 기준 35만 원". 만든 기간: "이번 기간은 판정하지 않아요" |
@@ -190,5 +192,16 @@
 - 구현 후 `fo-regression-checklist` 로 회귀 체크리스트 작성, 실브라우저 360·600·1200px · 5테마 확인.
 
 ## 15. 참고·미결정
+- **구현 단계에서 달라진 점(2026-09-28, `docs/integrated/plan-munit-phase2-budget-20260928.md`)**:
+  1. 앱에 공용 토스트가 없어 `Toaster`(`components/ui`) + `toastStore` 를 새로 두었다. 저장 성공 토스트는 만들지 않고 **예산 경고만** 띄운다(§11 #5 의 "저장 토스트 뒤" 는 해당 없음).
+  2. 대상 선택은 기록 작성의 선택 패널 대신 `Select` 를 쓴다(§9). 이미 있는 대상은 비활성 옵션 + "(이미 있음)".
+  3. 목록 응답을 `{budgets, totalCount, limit}` 로 감쌌다(§5).
+  4. 기간 단위는 기존 `StatsPeriod`(DAY·WEEK·MONTH)를 재사용한다.
+  5. "예산을 만든 기간" 은 `created_at` 대신 첫 금액 이력의 `effective_at` 으로 판단한다.
+  6. 같은 범위 안 카드 순서는 만든 순서(§7 #4).
+  7. "34만 원" 축약 표기 `shortWon` 을 새로 두었다.
+  8. 진행 막대는 초과 시 `aria-valuenow` 를 100 으로 고정하고 초과액을 `aria-valuetext` 로 알린다(§12).
+  9. 확정 스케줄러 이름은 `PeriodConfirmScheduler`(소비 실험 설계서와 공유).
+- **남은 후속(구현 리뷰에서 미룬 항목)**: 확정 배치를 예산 단위 트랜잭션으로 나눌지(뱃지 구현 전 결정), 예산 상한 동시 생성 경합, 사진 업로드 실패 시 경고 토스트 누락, 대상 미선택 뒤 남는 금액 오류 문구, 서버 저장 오류 표시 위치.
 - **미결정**: 경고 토스트 문구의 최종 톤, 결과 카드의 시각 표현(시안 필요 여부) — 구현 착수 전 시안 단계에서 정한다.
 - **다음 설계서**: 2 소비 실험 — 예산 연결 실험은 실험 시작 시 `judged` 와 같은 방식으로 금액을 실험 쪽에 저장한다(PRD §5-1 (7), 2026-09-28).
