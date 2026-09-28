@@ -23,6 +23,11 @@ public enum ErrorCode {
     PAYMENT_METHOD_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 결제수단이에요"),
     PAYMENT_METHOD_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "결제수단을 더 만들 수 없어요"),
 
+    BUDGET_NOT_FOUND(HttpStatus.NOT_FOUND, "예산을 찾을 수 없어요"),
+    BUDGET_DUPLICATE(HttpStatus.CONFLICT, "같은 대상·기간 단위의 예산이 이미 있어요"),
+    BUDGET_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "예산을 더 만들 수 없어요"),
+    BUDGET_TARGET_INVALID(HttpStatus.BAD_REQUEST, "예산 대상을 확인해 주세요"),
+
     TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "기록을 찾을 수 없어요"),
     TRANSACTION_CATEGORY_TYPE_MISMATCH(HttpStatus.BAD_REQUEST, "카테고리 유형이 거래 유형과 달라요"),
     INVALID_CURSOR(HttpStatus.BAD_REQUEST, "목록 위치 정보가 올바르지 않아요. 새로고침 후 다시 시도해주세요"),
