@@ -1,0 +1,32 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-body-sm);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.period {
+  flex: 1 1 10rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.amounts {
+  color: var(--content-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

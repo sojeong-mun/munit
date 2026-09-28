@@ -9,6 +9,14 @@
   z-index: calc(var(--z-sheet) + 10);
 }
 
+/* 토스트(최대 480px, 가운데)가 오른쪽 아래 FAB 과 가로로 겹치는 폭(약 616px 미만)에서는
+   FAB 위로 올린다 — 겹치면 저장 직후 다음 기록 추가 탭을 토스트가 막는다 */
+@media (max-width: 640px) {
+  .region {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-4) + var(--fab-size) + var(--space-3));
+  }
+}
+
 .toast {
   display: flex;
   align-items: center;

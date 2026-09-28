@@ -30,7 +30,9 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
   const [scope, setScope] = useState<BudgetScope>('TOTAL');
   const [targetId, setTargetId] = useState('');
   const [amount, setAmount] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [amountError, setAmountError] = useState<string | null>(null);
+  // 중복 대상·상한 같은 서버 거절은 금액과 무관하다 — 금액 칸에 붙이면 금액이 틀린 줄 안다
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [targetError, setTargetError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -39,7 +41,8 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     setScope(existing?.scope ?? 'TOTAL');
     setTargetId(existing?.target ? String(existing.target.id) : '');
     setAmount(existing?.amount ?? 0);
-    setError(null);
+    setAmountError(null);
+    setSubmitError(null);
     setTargetError(null);
     setConfirmingDelete(false);
   }, [open, existing]);
@@ -59,7 +62,7 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     queryClient.invalidateQueries({ queryKey: ['budgets'] });
     onClose();
   };
-  const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : '저장하지 못했어요');
+  const fail = (e: unknown) => setSubmitError(e instanceof ApiError ? e.message : '저장하지 못했어요');
 
   const save = useMutation({
     mutationFn: () =>
@@ -88,16 +91,14 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     remove.reset();
   };
 
+  // 두 칸을 함께 검사한다 — 하나씩 끊어 검사하면 고친 칸의 이전 오류가 남거나 다음 오류가 한 번 더 눌러야 보인다
   const submit = () => {
-    if (!existing && scope !== 'TOTAL' && targetId === '') {
-      setTargetError('대상을 골라 주세요');
-      return;
-    }
-    setTargetError(null);
-    if (amount < 1) {
-      setError('금액을 입력해 주세요');
-      return;
-    }
+    const nextTargetError = !existing && scope !== 'TOTAL' && targetId === '' ? '대상을 골라 주세요' : null;
+    const nextAmountError = amount < 1 ? '금액을 입력해 주세요' : null;
+    setTargetError(nextTargetError);
+    setAmountError(nextAmountError);
+    setSubmitError(null);
+    if (nextTargetError || nextAmountError) return;
     save.mutate();
   };
 
@@ -154,9 +155,14 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
             />
           )}
           {totalTaken && <p className={styles.note}>이 단위의 전체 예산이 이미 있어요</p>}
-          <AmountInput label="금액" value={amount} onValueChange={setAmount} error={error ?? undefined} />
+          <AmountInput label="금액" value={amount} onValueChange={setAmount} error={amountError ?? undefined} />
           {existing && (
             <p className={styles.note}>바꾼 금액은 진행률에 바로 반영되고, 이번 기간 판정은 기간 시작 금액으로 해요</p>
+          )}
+          {submitError && (
+            <p role="alert" className={styles.submitError}>
+              {submitError}
+            </p>
           )}
         </div>
       </ResponsiveSheet>

@@ -122,6 +122,7 @@ const REQUIRED_ROLE_TOKENS = [
   '--z-overlay',
   '--z-sheet',
   '--content-max-width',
+  '--fab-size',
 ];
 
 describe('tokens.css 구조', () => {

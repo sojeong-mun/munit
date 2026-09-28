@@ -246,6 +246,26 @@ describe('RecordSheet 저장 후 예산 경고 토스트', () => {
     await waitFor(() => expect(useToastStore.getState().message).toBe('식비 · 주 예산 82% 썼어요'));
   });
 
+  it('거래 저장 뒤 사진 업로드가 실패해도 경고를 알리고 예산을 다시 불러온다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.create).mockResolvedValue({
+      ...TRANSACTION,
+      id: 99,
+      budgetAlerts: [{ budgetId: 1, label: '식비 · 주 예산', threshold: 100, usageRate: 1.1 }],
+    });
+    vi.mocked(uploadAttachment).mockRejectedValueOnce(new Error('network'));
+    const { onClose, invalidatedKeys } = renderSheet({});
+
+    await fillNewExpense(user);
+    await user.upload(screen.getByLabelText('사진 첨부하기'), pickPhoto());
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await screen.findByRole('alert');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(useToastStore.getState().message).toBe('식비 · 주 예산을 넘었어요');
+    expect(invalidatedKeys()).toEqual(expect.arrayContaining(['transactions', 'stats', 'budgets']));
+  });
+
   it('경고가 없으면 토스트를 띄우지 않는다', async () => {
     const user = userEvent.setup();
     vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });

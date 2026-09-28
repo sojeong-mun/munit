@@ -29,7 +29,14 @@ export function BudgetView({ periodUnit, anchorIso }: BudgetViewProps) {
   return (
     <section className={styles.view} aria-label="예산">
       <div className={styles.toolbar}>
-        <Button onClick={() => setCreating(true)} disabled={atLimit} aria-describedby={atLimit ? 'budget-limit' : undefined}>
+        {/* 목록이 없으면 중복 대상·상한을 미리 막을 근거가 없어 로딩·에러 중에는 막는다.
+            상한은 aria-disabled 로 포커스를 남겨 이유(aria-describedby)가 읽히게 한다 */}
+        <Button
+          onClick={() => !atLimit && setCreating(true)}
+          disabled={!data}
+          aria-disabled={atLimit || undefined}
+          aria-describedby={atLimit ? 'budget-limit' : undefined}
+        >
           예산 추가
         </Button>
         {atLimit && data && (

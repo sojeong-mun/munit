@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Badge, Card } from '@/components/ui';
 import type { BadgeTone } from '@/components/ui/Badge';
@@ -6,6 +6,7 @@ import type { BudgetStatus } from '@/features/budget/api';
 import { budgetTitle, outcomeLabel, shortWon } from '@/features/budget/budgetText';
 import { toRecordSearch } from '../../home/recordConditions';
 import { BudgetMeter } from './BudgetMeter';
+import { outcomeTone } from './outcomeTone';
 import styles from './BudgetCard.module.css';
 
 export interface BudgetCardProps {
@@ -15,18 +16,14 @@ export interface BudgetCardProps {
   onShowResults: () => void;
 }
 
-/** 지난 기간은 결과, 진행 중은 사용 단계. 초과는 좋고 나쁨이 분명해 경고색을 쓴다(설계서 §7 #6) */
+/** 지난 기간은 결과, 진행 중은 사용 단계 */
 function badgeOf(status: BudgetStatus): { tone: BadgeTone; text: string } | null {
   const { result } = status;
   if (result) {
-    const tone: BadgeTone = !result.confirmed
-      ? 'neutral'
-      : result.outcome === 'SUCCESS'
-        ? 'success'
-        : result.outcome === 'OVER'
-          ? 'danger'
-          : 'neutral';
-    return { tone, text: outcomeLabel(result.outcome, result.confirmed) };
+    return {
+      tone: outcomeTone(result.outcome, result.confirmed),
+      text: outcomeLabel(result.outcome, result.confirmed),
+    };
   }
   if (status.level === 'WARN') return { tone: 'warning', text: '주의' };
   if (status.level === 'OVER') return { tone: 'danger', text: '초과' };

@@ -15,6 +15,7 @@ import { categoryApi, type TransactionType } from '@/features/category/api';
 import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { recurringApi, type RecurringFrequency, type RecurringRule } from '@/features/recurring/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
+import type { BudgetAlert } from '@/features/budget/api';
 import { alertToastMessage } from '@/features/budget/budgetText';
 import { ApiError } from '@/lib/apiClient';
 import { useToastStore } from '@/stores/toastStore';
@@ -152,8 +153,20 @@ export function RecordSheet({
   const [createdTransactionId, setCreatedTransactionId] = useState<number | null>(null);
   // onError 는 클로저가 이전 렌더에서 잡힐 수 있어 state 대신 ref 로 "가계부는 이미 저장됐는지"를 즉시 읽는다
   const ledgerSavedIdRef = useRef<number | null>(null);
+  // 예산 경고는 저장 전후 사용액 차이로 한 번만 온다. 뒤이은 사진 업로드가 실패해도 버리지 않도록
+  // 거래 저장 직후 담아 두고 성공·실패 어느 쪽이든 알린다 — 같은 값으로 다시 저장하면 다시 오지 않는다
+  const pendingAlertsRef = useRef<BudgetAlert[]>([]);
   const queryClient = useQueryClient();
   const showToast = useToastStore((s) => s.show);
+
+  const applyLedgerSaved = () => {
+    queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    queryClient.invalidateQueries({ queryKey: ['stats'] });
+    queryClient.invalidateQueries({ queryKey: ['budgets'] });
+    const message = alertToastMessage(pendingAlertsRef.current);
+    pendingAlertsRef.current = [];
+    if (message) showToast(message);
+  };
 
   // 열릴 때마다 대상에 맞춰 초기화한다. 닫힌 동안 값을 남겨 두면
   // 다음에 다른 기록을 열었을 때 이전 입력이 비쳐 보인다
@@ -177,6 +190,7 @@ export function RecordSheet({
     setRemovingPhotoId(null);
     setCreatedTransactionId(null);
     ledgerSavedIdRef.current = null;
+    pendingAlertsRef.current = [];
   }, [open, transaction, rule, defaultRecurring, initialDate]);
 
   const categoriesQuery = useQuery({
@@ -221,6 +235,7 @@ export function RecordSheet({
         setCreatedTransactionId(saved.id);
       }
       ledgerSavedIdRef.current = saved.id;
+      pendingAlertsRef.current = [...pendingAlertsRef.current, ...saved.budgetAlerts];
 
       // 저장할 때 함께 올린다(주석 참고) — 하나씩 순서대로, 끝난 것부터 화면에서 지운다.
       // 도중에 실패하면 예외가 던져져 나머지는 남은 채로 저장이 끝난다(다시 저장하면 이어진다)
@@ -233,20 +248,17 @@ export function RecordSheet({
 
       return saved;
     },
-    onSuccess: (saved) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recurringRules'] });
       // 규칙 생성·수정은 recurring_rules 만 바꾼다. 거래는 자정 스케줄러가 만든다
       if (!recurringMode) {
-        queryClient.invalidateQueries({ queryKey: ['transactions'] });
-        queryClient.invalidateQueries({ queryKey: ['stats'] });
-        queryClient.invalidateQueries({ queryKey: ['budgets'] });
-        const message = 'budgetAlerts' in saved ? alertToastMessage(saved.budgetAlerts) : null;
-        if (message) showToast(message);
+        applyLedgerSaved();
       }
       onClose();
     },
     onError: (error) => {
       if (ledgerSavedIdRef.current != null) {
+        applyLedgerSaved();
         setSubmitError('가계부는 저장됐지만 사진 업로드에 실패했어요. 다시 저장해서 이어서 올려주세요');
       } else {
         setSubmitError(error instanceof ApiError ? error.message : '저장하지 못했어요');
