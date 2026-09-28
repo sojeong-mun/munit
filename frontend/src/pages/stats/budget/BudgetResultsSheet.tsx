@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Badge, EmptyState, ErrorRetry, ResponsiveSheet, Skeleton } from '@/components/ui';
 import { budgetApi, type BudgetStatus } from '@/features/budget/api';
 import { budgetTitle, outcomeLabel, shortWon } from '@/features/budget/budgetText';
+import { outcomeTone } from './outcomeTone';
+import styles from './BudgetResultsSheet.module.css';
 
 export interface BudgetResultsSheetProps {
   open: boolean;
@@ -25,16 +27,14 @@ export function BudgetResultsSheet({ open, onClose, status }: BudgetResultsSheet
       ) : query.data.length === 0 ? (
         <EmptyState title="아직 확정된 결과가 없어요" />
       ) : (
-        <ul>
+        <ul className={styles.list}>
           {query.data.map((row) => (
-            <li key={row.periodStart}>
-              <span>
-                {row.periodStart} ~ {row.periodEnd}
-              </span>{' '}
-              <Badge tone={row.confirmed && row.outcome === 'SUCCESS' ? 'success' : row.confirmed && row.outcome === 'OVER' ? 'danger' : 'neutral'}>
-                {outcomeLabel(row.outcome, row.confirmed)}
-              </Badge>{' '}
-              <span>
+            <li key={row.periodStart} className={styles.row}>
+              <span className={styles.period}>
+                {row.periodStart === row.periodEnd ? row.periodStart : `${row.periodStart} ~ ${row.periodEnd}`}
+              </span>
+              <Badge tone={outcomeTone(row.outcome, row.confirmed)}>{outcomeLabel(row.outcome, row.confirmed)}</Badge>
+              <span className={styles.amounts}>
                 {shortWon(row.spent)} / {shortWon(row.judgedAmount)}
                 {row.savedAmount > 0 && ` · ${shortWon(row.savedAmount)} 절약`}
               </span>

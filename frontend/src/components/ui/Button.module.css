@@ -17,12 +17,14 @@
 }
 
 /* 눌림은 섀도 오프셋만큼 면을 내려앉힌다. 로고의 (+2,+2) 드롭섀도를 모션으로 재사용한다 */
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled='true']) {
   transform: translate(var(--space-bevel), var(--space-bevel));
   box-shadow: none;
 }
 
-.button:disabled {
+/* aria-disabled 는 포커스를 남겨 둔 채 끈 상태다 — 이유를 aria-describedby 로 읽히게 할 때 쓴다 */
+.button:disabled,
+.button[aria-disabled='true'] {
   background: var(--surface-sunken);
   color: var(--content-muted);
   border-color: var(--border-subtle);
@@ -36,7 +38,7 @@
   box-shadow: var(--shadow-hard-sm);
 }
 
-.fill:hover:not(:disabled) {
+.fill:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--interactive-hover);
 }
 
@@ -46,7 +48,7 @@
   box-shadow: var(--shadow-hard-sm);
 }
 
-.outline:hover:not(:disabled) {
+.outline:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--surface-tint);
 }
 
@@ -57,12 +59,13 @@
   border-color: transparent;
 }
 
-.ghost:hover:not(:disabled) {
+.ghost:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--surface-tint);
 }
 
 /* 공용 비활성 면(움푹한 배경+보더)을 ghost 에 입히면 활성인 옆 버튼보다 도드라진다. 글자색만 낮춘다 */
-.ghost:disabled {
+.ghost:disabled,
+.ghost[aria-disabled='true'] {
   background: transparent;
   border-color: transparent;
 }

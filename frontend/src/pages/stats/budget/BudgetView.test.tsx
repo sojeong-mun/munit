@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter } from 'react-router-dom';
 import { budgetApi, type BudgetList } from '@/features/budget/api';
 import { BudgetView } from './BudgetView';
 
@@ -36,6 +37,20 @@ describe('BudgetView', () => {
     vi.mocked(budgetApi.list).mockRejectedValue(new Error('x'));
     renderView();
     expect(await screen.findByText('예산을 불러오지 못했어요')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '예산 추가' })).toBeDisabled();
+  });
+
+  it('목록을 불러오는 동안은 추가를 막는다', () => {
+    vi.mocked(budgetApi.list).mockReturnValue(new Promise(() => {}));
+    renderView();
+    expect(screen.getByRole('button', { name: '예산 추가' })).toBeDisabled();
+  });
+
+  it('목록을 받으면 추가할 수 있다', async () => {
+    vi.mocked(budgetApi.list).mockResolvedValue(EMPTY);
+    renderView();
+    await screen.findByText('이 단위의 예산이 없어요');
+    expect(screen.getByRole('button', { name: '예산 추가' })).toBeEnabled();
   });
 
   it('상한에 닿으면 추가를 막고 이유를 보인다', async () => {
@@ -44,7 +59,12 @@ describe('BudgetView', () => {
     // 버튼은 로딩 중에도 그려져 있어(findByRole 이 disabled 로 바뀌기 전에 잡을 수 있다)
     // 상한 문구가 뜨는 걸 먼저 기다린 뒤 버튼 상태를 본다
     expect(await screen.findByText('예산은 최대 30개까지 만들 수 있어요')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '예산 추가' })).toBeDisabled();
+    const button = screen.getByRole('button', { name: '예산 추가' });
+    // disabled 가 아니라 aria-disabled — 포커스를 받아 이유가 읽혀야 한다
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAccessibleDescription('예산은 최대 30개까지 만들 수 있어요');
+    await userEvent.click(button);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('카드를 순서대로 그린다', async () => {
