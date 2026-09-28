@@ -39,6 +39,10 @@ public enum StatsPeriod {
         };
     }
 
+    public PeriodRange nextOf(PeriodRange range) {
+        return rangeOf(range.endExclusive());
+    }
+
     /**
      * 추이 차트의 가로축 단위. 하루를 일 단위로 쪼개면 점이 하나뿐이라 시간대로 내린다.
      */
