@@ -18,7 +18,8 @@ public record MunitProperties(
             int categoryPerType,
             int paymentMethod,
             int attachmentPerTransaction,
-            long attachmentMaxBytes
+            long attachmentMaxBytes,
+            int budget
     ) {}
 
     public record Auth(

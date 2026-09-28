@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 class MunitApplicationTests extends IntegrationTestBase {
 
 	@Test
-	@DisplayName("컨텍스트가 뜨고 Flyway V1~V4 가 적용된다")
+	@DisplayName("컨텍스트가 뜨고 Flyway V1~V5 가 적용된다")
 	void contextLoadsWithMigrations() {
 		Integer applied = jdbcTemplate.queryForObject(
 				"SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class);
-		assertThat(applied).isEqualTo(4);
+		assertThat(applied).isEqualTo(5);
 	}
 
 	@Test

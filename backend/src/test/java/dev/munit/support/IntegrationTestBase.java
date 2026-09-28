@@ -15,6 +15,7 @@ public abstract class IntegrationTestBase {
 
     // 테스트 클래스 간 DB 를 공유하므로 매 테스트 전에 초기화한다. 템플릿·flyway 이력은 남긴다.
     private static final String[] TABLES_TO_CLEAR = {
+            "budget_period_results", "budget_amount_history", "budgets",
             "attachments", "transactions", "recurring_rules",
             "refresh_tokens", "categories", "payment_methods", "users"
     };

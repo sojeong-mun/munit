@@ -27,6 +27,11 @@ spring:
   servlet:
     multipart:
       enabled: false
+  task:
+    scheduling:
+      pool:
+        # 자정 고정 거래 · 00:10 확정 · 03:00 첨부 정리 — 스레드 1개면 앞 작업이 길 때 뒤가 밀린다
+        size: 2
 
 server:
   port: 8080
@@ -41,6 +46,7 @@ munit:
     payment-method: 20
     attachment-per-transaction: 3
     attachment-max-bytes: 10485760
+    budget: 30
   auth:
     access-token-ttl: PT30M
     refresh-token-ttl: P14D
