@@ -11,14 +11,18 @@ export interface BudgetMeterProps {
 export function BudgetMeter({ amount, spent, scheduled }: BudgetMeterProps) {
   const usedPct = Math.min(100, (spent / amount) * 100);
   const scheduledPct = Math.max(0, Math.min(100 - usedPct, (scheduled / amount) * 100));
-  const valueText = `${shortWon(amount)} 중 ${shortWon(spent)} 사용${scheduled > 0 ? `, 예정 ${shortWon(scheduled)}` : ''}`;
+  const over = spent - amount;
+  const valueText =
+    over > 0
+      ? `${shortWon(amount)} 중 ${shortWon(spent)} 사용, ${shortWon(over)} 초과`
+      : `${shortWon(amount)} 중 ${shortWon(spent)} 사용${scheduled > 0 ? `, 예정 ${shortWon(scheduled)}` : ''}`;
 
   return (
     <div
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round((spent / amount) * 100)}
+      aria-valuenow={Math.min(100, Math.round((spent / amount) * 100))}
       aria-valuetext={valueText}
       className={styles.track}
     >

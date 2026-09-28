@@ -48,6 +48,9 @@ describe('BudgetCard', () => {
     renderCard({ ...base, spent: 480000, usageRate: 1.2, level: 'OVER', judgedAmount: 400000 });
     expect(screen.getByText('초과')).toBeInTheDocument();
     expect(screen.getByText(/8만 원 초과/)).toBeInTheDocument();
+    const meter = screen.getByRole('meter');
+    expect(meter).toHaveAttribute('aria-valuenow', '100');
+    expect(meter).toHaveAttribute('aria-valuetext', '40만 원 중 48만 원 사용, 8만 원 초과');
   });
 
   it('만든 기간은 판정하지 않는다고 알린다', () => {
