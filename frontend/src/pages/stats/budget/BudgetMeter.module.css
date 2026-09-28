@@ -1,0 +1,20 @@
+.track {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.used {
+  background: var(--chart-1);
+}
+
+.scheduled {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--chart-1) 55%, var(--surface)) 0 3px,
+    var(--surface-sunken) 3px 6px
+  );
+}

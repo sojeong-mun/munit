@@ -8,6 +8,7 @@ import { resizeImage } from '@/features/attachment/resizeImage';
 import type { Category } from '@/features/category/api';
 import { recurringApi, type RecurringRule } from '@/features/recurring/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
+import { useToastStore } from '@/stores/toastStore';
 import { RecordSheet } from './RecordSheet';
 
 const CATEGORY: Category = {
@@ -80,7 +81,7 @@ function renderSheet(props: Partial<Parameters<typeof RecordSheet>[0]>) {
 describe('RecordSheet 저장 후 쿼리 무효화', () => {
   beforeEach(() => {
     vi.mocked(recurringApi.update).mockResolvedValue(RULE);
-    vi.mocked(transactionApi.update).mockResolvedValue(TRANSACTION);
+    vi.mocked(transactionApi.update).mockResolvedValue({ ...TRANSACTION, budgetAlerts: [] });
   });
 
   it('반복 규칙 저장은 규칙 목록만 다시 불러온다', async () => {
@@ -127,8 +128,8 @@ describe('RecordSheet 사진 첨부', () => {
     // 이 블록의 여러 테스트가 같은 목(transactionApi.create 등)의 호출 횟수를 확인한다 —
     // restoreMocks 가 구현은 되돌려도 호출 기록까지 지운다는 보장이 없어 직접 비운다
     vi.clearAllMocks();
-    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99 });
-    vi.mocked(transactionApi.update).mockResolvedValue(TRANSACTION);
+    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });
+    vi.mocked(transactionApi.update).mockResolvedValue({ ...TRANSACTION, budgetAlerts: [] });
     vi.mocked(uploadAttachment).mockResolvedValue(attachment(1));
     vi.mocked(attachmentApi.remove).mockResolvedValue(undefined);
   });
@@ -220,5 +221,40 @@ describe('RecordSheet 사진 첨부', () => {
 
     await waitFor(() => expect(attachmentApi.remove).toHaveBeenCalledWith(5));
     await waitFor(() => expect(screen.getByText('사진 첨부 (0/3)')).toBeInTheDocument());
+  });
+});
+
+describe('RecordSheet 저장 후 예산 경고 토스트', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useToastStore.getState().dismiss();
+  });
+
+  it('저장 응답에 예산 경고가 있으면 토스트로 알린다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.create).mockResolvedValue({
+      ...TRANSACTION,
+      id: 99,
+      budgetAlerts: [{ budgetId: 1, label: '식비 · 주 예산', threshold: 80, usageRate: 0.826 }],
+    });
+    const { onClose } = renderSheet({});
+
+    await fillNewExpense(user);
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(useToastStore.getState().message).toBe('식비 · 주 예산 82% 썼어요'));
+  });
+
+  it('경고가 없으면 토스트를 띄우지 않는다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });
+    const { onClose } = renderSheet({});
+
+    await fillNewExpense(user);
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(useToastStore.getState().message).toBeNull();
   });
 });

@@ -15,7 +15,9 @@ import { categoryApi, type TransactionType } from '@/features/category/api';
 import { paymentMethodApi } from '@/features/paymentMethod/api';
 import { recurringApi, type RecurringFrequency, type RecurringRule } from '@/features/recurring/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
+import { alertToastMessage } from '@/features/budget/budgetText';
 import { ApiError } from '@/lib/apiClient';
+import { useToastStore } from '@/stores/toastStore';
 import { LedgerFields, type LedgerValues } from './LedgerFields';
 import { MAX_PHOTOS, PhotoAttach, type StagedPhoto } from './PhotoAttach';
 import {
@@ -151,6 +153,7 @@ export function RecordSheet({
   // onError 는 클로저가 이전 렌더에서 잡힐 수 있어 state 대신 ref 로 "가계부는 이미 저장됐는지"를 즉시 읽는다
   const ledgerSavedIdRef = useRef<number | null>(null);
   const queryClient = useQueryClient();
+  const showToast = useToastStore((s) => s.show);
 
   // 열릴 때마다 대상에 맞춰 초기화한다. 닫힌 동안 값을 남겨 두면
   // 다음에 다른 기록을 열었을 때 이전 입력이 비쳐 보인다
@@ -230,12 +233,15 @@ export function RecordSheet({
 
       return saved;
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['recurringRules'] });
       // 규칙 생성·수정은 recurring_rules 만 바꾼다. 거래는 자정 스케줄러가 만든다
       if (!recurringMode) {
         queryClient.invalidateQueries({ queryKey: ['transactions'] });
         queryClient.invalidateQueries({ queryKey: ['stats'] });
+        queryClient.invalidateQueries({ queryKey: ['budgets'] });
+        const message = 'budgetAlerts' in saved ? alertToastMessage(saved.budgetAlerts) : null;
+        if (message) showToast(message);
       }
       onClose();
     },

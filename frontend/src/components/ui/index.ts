@@ -48,6 +48,7 @@ export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 export { ResponsiveSheet } from './ResponsiveSheet';
 export type { ResponsiveSheetProps } from './ResponsiveSheet';
+export { Toaster } from './Toaster';
 
 export { Skeleton } from './Skeleton';
 export type { SkeletonProps } from './Skeleton';

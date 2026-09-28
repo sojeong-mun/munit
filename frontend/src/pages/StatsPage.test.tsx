@@ -12,6 +12,9 @@ vi.mock('@/features/paymentMethod/api', () => ({ paymentMethodApi: { list: vi.fn
 vi.mock('@/features/stats/api', () => ({
   statsApi: { summary: vi.fn(), compare: vi.fn(), breakdown: vi.fn(), trend: vi.fn() },
 }));
+vi.mock('@/features/budget/api', () => ({
+  budgetApi: { list: vi.fn(async () => ({ budgets: [], totalCount: 0, limit: 30 })), results: vi.fn() },
+}));
 
 const SUMMARY = {
   period: 'MONTH' as const,
@@ -414,5 +417,15 @@ describe('StatsPage', () => {
     await user.click(await screen.findByRole('button', { name: '항목 분석' }));
 
     expect(await screen.findByText('이 조건에 맞는 기록이 없어요')).toBeInTheDocument();
+  });
+
+  it('예산 보기는 유형·카테고리 필터를 숨기고, 돌아오면 필터가 다시 보인다', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: '예산' }));
+    expect(await screen.findByText('이 단위의 예산이 없어요')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '거래 유형' })).not.toBeInTheDocument();
+    expect(screen.queryByText('같은 조건의 기록 보기')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '요약' }));
+    expect(await screen.findByRole('group', { name: '거래 유형' })).toBeInTheDocument();
   });
 });

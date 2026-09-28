@@ -45,4 +45,15 @@ class StatsPeriodTest {
         assertThat(previous.start()).isEqualTo(LocalDate.of(2026, 9, 13));
         assertThat(previous.endExclusive()).isEqualTo(LocalDate.of(2026, 9, 20));
     }
+
+    @Test
+    @DisplayName("nextOf 는 바로 다음 기간이다 — 월은 달력 월 경계를 따른다")
+    void nextOf() {
+        assertThat(StatsPeriod.MONTH.nextOf(StatsPeriod.MONTH.rangeOf(LocalDate.parse("2026-01-31"))))
+                .isEqualTo(new PeriodRange(LocalDate.parse("2026-02-01"), LocalDate.parse("2026-03-01")));
+        assertThat(StatsPeriod.WEEK.nextOf(StatsPeriod.WEEK.rangeOf(LocalDate.parse("2026-09-28"))).start())
+                .isEqualTo(LocalDate.parse("2026-10-04"));
+        assertThat(StatsPeriod.DAY.nextOf(StatsPeriod.DAY.rangeOf(LocalDate.parse("2026-09-30"))).start())
+                .isEqualTo(LocalDate.parse("2026-10-01"));
+    }
 }

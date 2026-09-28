@@ -7,7 +7,7 @@ import type { StatsPeriod } from '@/features/stats/api';
 import { compactPeriodLabel, periodLabel } from './statsPeriod';
 import styles from './StatsFilterBar.module.css';
 
-export type StatsView = 'summary' | 'breakdown';
+export type StatsView = 'summary' | 'breakdown' | 'budget';
 
 const PERIOD_OPTIONS: { value: StatsPeriod; label: string }[] = [
   { value: 'DAY', label: '일' },
@@ -23,6 +23,7 @@ const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
 const VIEW_OPTIONS: { value: StatsView; label: string }[] = [
   { value: 'summary', label: '요약' },
   { value: 'breakdown', label: '항목 분석' },
+  { value: 'budget', label: '예산' },
 ];
 
 export interface StatsFilterBarProps {
@@ -42,6 +43,8 @@ export interface StatsFilterBarProps {
   paymentMethods: PaymentMethod[];
   selectedPaymentMethodIds: number[];
   onTogglePaymentMethod: (id: number) => void;
+  /** 예산 보기 — 예산마다 대상이 정해져 있어 유형·카테고리·결제수단 필터가 의미 없다 */
+  dataFiltersHidden?: boolean;
 }
 
 /**
@@ -74,8 +77,9 @@ export function StatsFilterBar({
   paymentMethods,
   selectedPaymentMethodIds,
   onTogglePaymentMethod,
+  dataFiltersHidden = false,
 }: StatsFilterBarProps) {
-  const filterCount = selectedCategoryIds.length + selectedPaymentMethodIds.length;
+  const filterCount = dataFiltersHidden ? 0 : selectedCategoryIds.length + selectedPaymentMethodIds.length;
 
   return (
     <ConditionBar
@@ -109,36 +113,46 @@ export function StatsFilterBar({
             onValueChange={onPeriodChange}
             dense={dense}
           />
-          <SegmentedControl label="거래 유형" options={TYPE_OPTIONS} value={type} onValueChange={onTypeChange} dense={dense} />
+          {!dataFiltersHidden && (
+            <>
+              <SegmentedControl
+                label="거래 유형"
+                options={TYPE_OPTIONS}
+                value={type}
+                onValueChange={onTypeChange}
+                dense={dense}
+              />
 
-          {categories.length > 0 && (
-            <div className={styles.chips} role="group" aria-label="카테고리 필터">
-              {categories.map((category) => (
-                <Chip
-                  key={category.id}
-                  dense={dense}
-                  selected={selectedCategoryIds.includes(category.id)}
-                  onSelectedChange={() => onToggleCategory(category.id)}
-                >
-                  {category.name}
-                </Chip>
-              ))}
-            </div>
-          )}
+              {categories.length > 0 && (
+                <div className={styles.chips} role="group" aria-label="카테고리 필터">
+                  {categories.map((category) => (
+                    <Chip
+                      key={category.id}
+                      dense={dense}
+                      selected={selectedCategoryIds.includes(category.id)}
+                      onSelectedChange={() => onToggleCategory(category.id)}
+                    >
+                      {category.name}
+                    </Chip>
+                  ))}
+                </div>
+              )}
 
-          {paymentMethods.length > 0 && (
-            <div className={styles.chips} role="group" aria-label="결제수단 필터">
-              {paymentMethods.map((method) => (
-                <Chip
-                  key={method.id}
-                  dense={dense}
-                  selected={selectedPaymentMethodIds.includes(method.id)}
-                  onSelectedChange={() => onTogglePaymentMethod(method.id)}
-                >
-                  {method.name}
-                </Chip>
-              ))}
-            </div>
+              {paymentMethods.length > 0 && (
+                <div className={styles.chips} role="group" aria-label="결제수단 필터">
+                  {paymentMethods.map((method) => (
+                    <Chip
+                      key={method.id}
+                      dense={dense}
+                      selected={selectedPaymentMethodIds.includes(method.id)}
+                      onSelectedChange={() => onTogglePaymentMethod(method.id)}
+                    >
+                      {method.name}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </>
       )}

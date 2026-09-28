@@ -4,6 +4,7 @@ import dev.munit.common.TransactionType;
 import dev.munit.domain.transaction.dto.TransactionCreateRequest;
 import dev.munit.domain.transaction.dto.TransactionPageResponse;
 import dev.munit.domain.transaction.dto.TransactionResponse;
+import dev.munit.domain.transaction.dto.TransactionSaveResponse;
 import dev.munit.domain.transaction.dto.TransactionUpdateRequest;
 import dev.munit.security.AuthPrincipal;
 import jakarta.validation.Valid;
@@ -66,13 +67,13 @@ public class TransactionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransactionResponse create(@AuthenticationPrincipal AuthPrincipal principal,
+    public TransactionSaveResponse create(@AuthenticationPrincipal AuthPrincipal principal,
                                       @Valid @RequestBody TransactionCreateRequest request) {
         return transactionService.create(principal.userId(), request);
     }
 
     @PatchMapping("/{id}")
-    public TransactionResponse update(@AuthenticationPrincipal AuthPrincipal principal,
+    public TransactionSaveResponse update(@AuthenticationPrincipal AuthPrincipal principal,
                                       @PathVariable Long id,
                                       @Valid @RequestBody TransactionUpdateRequest request) {
         return transactionService.update(principal.userId(), id, request);

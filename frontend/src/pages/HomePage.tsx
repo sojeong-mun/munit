@@ -119,6 +119,7 @@ export function HomePage() {
       setDeleteError(null);
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
     },
     onError: (error) => setDeleteError(error instanceof ApiError ? error.message : '삭제하지 못했어요'),
   });

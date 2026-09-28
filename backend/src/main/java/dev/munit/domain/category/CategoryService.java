@@ -4,6 +4,8 @@ import dev.munit.common.TransactionType;
 import dev.munit.common.error.BusinessException;
 import dev.munit.common.error.ErrorCode;
 import dev.munit.config.MunitProperties;
+import dev.munit.domain.budget.BudgetRepository;
+import dev.munit.domain.budget.BudgetScope;
 import dev.munit.domain.category.dto.CategoryCreateRequest;
 import dev.munit.domain.category.dto.CategoryReorderRequest;
 import dev.munit.domain.category.dto.CategoryResponse;
@@ -26,6 +28,7 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final RecurringRuleRepository recurringRuleRepository;
+    private final BudgetRepository budgetRepository;
     private final MunitProperties properties;
 
     @Transactional(readOnly = true)
@@ -98,6 +101,8 @@ public class CategoryService {
         }
 
         category.softDelete(now);
+        // 대상이 사라진 예산은 판정할 수 없다. 확정 결과는 남긴다(예산 설계서 D9)
+        budgetRepository.softDeleteByTarget(userId, BudgetScope.CATEGORY, categoryId, now);
     }
 
     @Transactional

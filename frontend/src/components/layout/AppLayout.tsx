@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { Fab } from '@/components/ui';
+import { Fab, Toaster } from '@/components/ui';
 import { RecordSheet } from '@/components/record/RecordSheet';
 import { useRecordSheetStore } from '@/stores/recordSheetStore';
 import { AppHeader } from './AppHeader';
@@ -28,6 +28,7 @@ export function AppLayout() {
       </Fab>
 
       <RecordSheet open={open} onClose={close} transaction={transaction} initialDate={initialDate} />
+      <Toaster />
     </div>
   );
 }
