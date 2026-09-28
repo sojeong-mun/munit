@@ -8,6 +8,7 @@ import { resizeImage } from '@/features/attachment/resizeImage';
 import type { Category } from '@/features/category/api';
 import { recurringApi, type RecurringRule } from '@/features/recurring/api';
 import { transactionApi, type Transaction } from '@/features/transaction/api';
+import { useToastStore } from '@/stores/toastStore';
 import { RecordSheet } from './RecordSheet';
 
 const CATEGORY: Category = {
@@ -220,5 +221,40 @@ describe('RecordSheet 사진 첨부', () => {
 
     await waitFor(() => expect(attachmentApi.remove).toHaveBeenCalledWith(5));
     await waitFor(() => expect(screen.getByText('사진 첨부 (0/3)')).toBeInTheDocument());
+  });
+});
+
+describe('RecordSheet 저장 후 예산 경고 토스트', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useToastStore.getState().dismiss();
+  });
+
+  it('저장 응답에 예산 경고가 있으면 토스트로 알린다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.create).mockResolvedValue({
+      ...TRANSACTION,
+      id: 99,
+      budgetAlerts: [{ budgetId: 1, label: '식비 · 주 예산', threshold: 80, usageRate: 0.826 }],
+    });
+    const { onClose } = renderSheet({});
+
+    await fillNewExpense(user);
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(useToastStore.getState().message).toBe('식비 · 주 예산 82% 썼어요'));
+  });
+
+  it('경고가 없으면 토스트를 띄우지 않는다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });
+    renderSheet({});
+
+    await fillNewExpense(user);
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(transactionApi.create).toHaveBeenCalled());
+    expect(useToastStore.getState().message).toBeNull();
   });
 });
