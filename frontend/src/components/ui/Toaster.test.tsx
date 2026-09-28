@@ -6,6 +6,8 @@ import { Toaster } from './Toaster';
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  act(() => useToastStore.getState().dismiss());
 });
 
 describe('Toaster', () => {
