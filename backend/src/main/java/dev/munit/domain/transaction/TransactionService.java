@@ -5,6 +5,7 @@ import dev.munit.common.error.BusinessException;
 import dev.munit.domain.attachment.AttachmentService;
 import dev.munit.domain.attachment.dto.AttachmentResponse;
 import dev.munit.common.error.ErrorCode;
+import dev.munit.domain.budget.BudgetAlertService;
 import dev.munit.domain.category.Category;
 import dev.munit.domain.category.CategoryRepository;
 import dev.munit.domain.category.dto.CategoryResponse;
@@ -14,6 +15,7 @@ import dev.munit.domain.paymentmethod.dto.PaymentMethodResponse;
 import dev.munit.domain.transaction.dto.TransactionCreateRequest;
 import dev.munit.domain.transaction.dto.TransactionPageResponse;
 import dev.munit.domain.transaction.dto.TransactionResponse;
+import dev.munit.domain.transaction.dto.TransactionSaveResponse;
 import dev.munit.domain.transaction.dto.TransactionUpdateRequest;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -37,6 +39,7 @@ public class TransactionService {
     private final CategoryRepository categoryRepository;
     private final PaymentMethodRepository paymentMethodRepository;
     private final AttachmentService attachmentService;
+    private final BudgetAlertService budgetAlertService;
 
     @Transactional(readOnly = true)
     public TransactionPageResponse search(Long userId, TransactionSearchCondition condition) {
@@ -60,15 +63,18 @@ public class TransactionService {
     }
 
     @Transactional
-    public TransactionResponse create(Long userId, TransactionCreateRequest request) {
+    public TransactionSaveResponse create(Long userId, TransactionCreateRequest request) {
         requireMatchingCategory(userId, request.categoryId(), request.type());
         requireOwnedPaymentMethod(userId, request.paymentMethodId());
+        Map<Long, Long> before = budgetAlertService.snapshot(userId);
 
         Transaction transaction = Transaction.create(userId, request.type(), request.amount(),
                 request.categoryId(), request.paymentMethodId(), request.occurredAt(),
                 normalizeMemo(request.memo()));
+        Transaction saved = transactionRepository.saveAndFlush(transaction);
 
-        return toResponses(userId, List.of(transactionRepository.save(transaction))).get(0);
+        return new TransactionSaveResponse(toResponses(userId, List.of(saved)).get(0),
+                budgetAlertService.alerts(userId, before));
     }
 
     /**
@@ -77,15 +83,19 @@ public class TransactionService {
      * 규칙과의 연결과 스케줄러 멱등성은 그대로 유지된다.
      */
     @Transactional
-    public TransactionResponse update(Long userId, Long transactionId, TransactionUpdateRequest request) {
+    public TransactionSaveResponse update(Long userId, Long transactionId, TransactionUpdateRequest request) {
         Transaction transaction = findActive(userId, transactionId);
         requireMatchingCategory(userId, request.categoryId(), request.type());
         requireOwnedPaymentMethod(userId, request.paymentMethodId());
+        Map<Long, Long> before = budgetAlertService.snapshot(userId);
 
         transaction.update(request.type(), request.amount(), request.categoryId(),
                 request.paymentMethodId(), request.occurredAt(), normalizeMemo(request.memo()));
+        // 경고 집계는 JDBC 라 변경을 먼저 DB 에 내려야 보인다
+        transactionRepository.flush();
 
-        return toResponses(userId, List.of(transaction)).get(0);
+        return new TransactionSaveResponse(toResponses(userId, List.of(transaction)).get(0),
+                budgetAlertService.alerts(userId, before));
     }
 
     /**
