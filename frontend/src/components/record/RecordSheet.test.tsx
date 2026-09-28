@@ -80,7 +80,7 @@ function renderSheet(props: Partial<Parameters<typeof RecordSheet>[0]>) {
 describe('RecordSheet 저장 후 쿼리 무효화', () => {
   beforeEach(() => {
     vi.mocked(recurringApi.update).mockResolvedValue(RULE);
-    vi.mocked(transactionApi.update).mockResolvedValue(TRANSACTION);
+    vi.mocked(transactionApi.update).mockResolvedValue({ ...TRANSACTION, budgetAlerts: [] });
   });
 
   it('반복 규칙 저장은 규칙 목록만 다시 불러온다', async () => {
@@ -127,8 +127,8 @@ describe('RecordSheet 사진 첨부', () => {
     // 이 블록의 여러 테스트가 같은 목(transactionApi.create 등)의 호출 횟수를 확인한다 —
     // restoreMocks 가 구현은 되돌려도 호출 기록까지 지운다는 보장이 없어 직접 비운다
     vi.clearAllMocks();
-    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99 });
-    vi.mocked(transactionApi.update).mockResolvedValue(TRANSACTION);
+    vi.mocked(transactionApi.create).mockResolvedValue({ ...TRANSACTION, id: 99, budgetAlerts: [] });
+    vi.mocked(transactionApi.update).mockResolvedValue({ ...TRANSACTION, budgetAlerts: [] });
     vi.mocked(uploadAttachment).mockResolvedValue(attachment(1));
     vi.mocked(attachmentApi.remove).mockResolvedValue(undefined);
   });
