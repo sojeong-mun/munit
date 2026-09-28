@@ -1,6 +1,7 @@
 package dev.munit.budget;
 
 import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -172,12 +173,61 @@ class BudgetApiTest extends IntegrationTestBase {
                     VALUES (?, ?, ?, 100000, 40000, 'SUCCESS', 60000)
                     """, id, thisMonth.minusMonths(back), thisMonth.minusMonths(back - 1).minusDays(1));
         }
+        // 매달 1~3일은 직전 달이 아직 유예 중이라 맨 앞에 확정 전(confirmed=false) 항목이 낀다 —
+        // 확정분만 걸러 순서를 검증해 날짜에 관계없이 통과하게 한다.
         mockMvc.perform(authed(get("/api/budgets/" + id + "/results?limit=12")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].periodStart").value(thisMonth.minusMonths(2).toString()))
-                .andExpect(jsonPath("$[0].confirmed").value(true))
+                .andExpect(jsonPath("$[?(@.confirmed == true)].periodStart").value(contains(
+                        thisMonth.minusMonths(2).toString(), thisMonth.minusMonths(3).toString())))
+                .andExpect(jsonPath("$[?(@.confirmed == true)].outcome").value(contains("SUCCESS", "SUCCESS")))
+                .andExpect(jsonPath("$[?(@.confirmed == true)].savedAmount").value(contains(60_000, 60_000)));
+    }
+
+    @Test
+    @DisplayName("결과 이력은 유예 중인 최근 기간을 확정 전 상태로 먼저 낸다")
+    void pendingResultsIncludeGracePeriods() throws Exception {
+        LocalDate today = LocalDate.now(SEOUL);
+        long id = seedDayBudget(100_000, today.minusDays(10), LocalTime.of(9, 0));
+        insertExpense(foodId, 50_000, today.minusDays(1).atTime(12, 0).atZone(SEOUL).toInstant());
+        // T-2 는 의도적으로 아무 기록도 넣지 않는다 — hasAnyRecord 가 사용자 단위라 다른 기록이 섞이면 안 된다.
+
+        mockMvc.perform(authed(get("/api/budgets/" + id + "/results?limit=12")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].periodStart").value(today.minusDays(1).toString()))
+                .andExpect(jsonPath("$[0].confirmed").value(false))
                 .andExpect(jsonPath("$[0].outcome").value("SUCCESS"))
-                .andExpect(jsonPath("$[0].savedAmount").value(60_000));
+                .andExpect(jsonPath("$[1].periodStart").value(today.minusDays(2).toString()))
+                .andExpect(jsonPath("$[1].confirmed").value(false))
+                .andExpect(jsonPath("$[1].outcome").value("NO_RECORD"))
+                .andExpect(jsonPath("$[2].periodStart").value(today.minusDays(3).toString()))
+                .andExpect(jsonPath("$[2].confirmed").value(false));
+    }
+
+    @Test
+    @DisplayName("지난 날짜(확정 전)를 목록으로 보면 실시간 계산한 확정 전 결과를 낸다")
+    void pastDayNotYetConfirmedShowsLiveResult() throws Exception {
+        LocalDate today = LocalDate.now(SEOUL);
+        long id = seedDayBudget(100_000, today.minusDays(10), LocalTime.of(9, 0));
+        insertExpense(foodId, 50_000, today.minusDays(1).atTime(12, 0).atZone(SEOUL).toInstant());
+
+        list("DAY", today.minusDays(1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budgets[0].applicable").value(true))
+                .andExpect(jsonPath("$.budgets[0].result.confirmed").value(false))
+                .andExpect(jsonPath("$.budgets[0].result.outcome").value("SUCCESS"));
+    }
+
+    @Test
+    @DisplayName("예산을 만들기 전 날짜는 적용 대상이 아니다")
+    void applicableFalseBeforeFirstHistory() throws Exception {
+        LocalDate today = LocalDate.now(SEOUL);
+        long id = seedDayBudget(100_000, today.minusDays(10), LocalTime.of(9, 0));
+
+        list("DAY", today.minusDays(15))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budgets[0].applicable").value(false))
+                .andExpect(jsonPath("$.budgets[0].result").doesNotExist());
     }
 
     @Test
@@ -219,6 +269,15 @@ class BudgetApiTest extends IntegrationTestBase {
                 VALUES (?, ?, ?, ?, ?) RETURNING id
                 """, Long.class, userId, scope, targetId, unit, amount);
         addHistory(id, amount, createdOn.atStartOfDay(SEOUL).toInstant());
+        return id;
+    }
+
+    private long seedDayBudget(long amount, LocalDate historyDate, LocalTime historyTime) {
+        long id = jdbcTemplate.queryForObject("""
+                INSERT INTO budgets (user_id, scope, target_id, period_unit, amount)
+                VALUES (?, 'TOTAL', NULL, 'DAY', ?) RETURNING id
+                """, Long.class, userId, amount);
+        addHistory(id, amount, historyDate.atTime(historyTime).atZone(SEOUL).toInstant());
         return id;
     }
 
