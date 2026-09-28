@@ -3,6 +3,8 @@ package dev.munit.domain.paymentmethod;
 import dev.munit.common.error.BusinessException;
 import dev.munit.common.error.ErrorCode;
 import dev.munit.config.MunitProperties;
+import dev.munit.domain.budget.BudgetRepository;
+import dev.munit.domain.budget.BudgetScope;
 import dev.munit.domain.paymentmethod.dto.PaymentMethodCreateRequest;
 import dev.munit.domain.paymentmethod.dto.PaymentMethodResponse;
 import dev.munit.domain.paymentmethod.dto.PaymentMethodUpdateRequest;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentMethodService {
 
     private final PaymentMethodRepository paymentMethodRepository;
+    private final BudgetRepository budgetRepository;
     private final MunitProperties properties;
 
     @Transactional(readOnly = true)
@@ -67,7 +70,9 @@ public class PaymentMethodService {
      */
     @Transactional
     public void delete(Long userId, Long id) {
-        findActive(userId, id).softDelete(Instant.now());
+        Instant now = Instant.now();
+        findActive(userId, id).softDelete(now);
+        budgetRepository.softDeleteByTarget(userId, BudgetScope.PAYMENT_METHOD, id, now);
     }
 
     private PaymentMethod findActive(Long userId, Long id) {
