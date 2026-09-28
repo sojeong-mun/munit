@@ -10,6 +10,7 @@ import { formatWon, isoDate } from './home/dateUtils';
 import { toRecordSearch } from './home/recordConditions';
 import { BreakdownBars } from './stats/BreakdownBars';
 import { BreakdownTiles } from './stats/BreakdownTiles';
+import { BudgetView } from './stats/budget/BudgetView';
 import { StatsFilterBar, type StatsView } from './stats/StatsFilterBar';
 import { SummaryView, type BasisMode } from './stats/SummaryView';
 import { TrendPace } from './stats/TrendPace';
@@ -86,8 +87,16 @@ export function StatsPage() {
 
   const categoriesQuery = useQuery({ queryKey: ['categories', 'all'], queryFn: () => categoryApi.list() });
   const paymentMethodsQuery = useQuery({ queryKey: ['paymentMethods'], queryFn: paymentMethodApi.list });
-  const summaryQuery = useQuery({ queryKey: [...key, 'summary'], queryFn: () => statsApi.summary(query) });
-  const compareQuery = useQuery({ queryKey: [...key, 'compare'], queryFn: () => statsApi.compare(query) });
+  const summaryQuery = useQuery({
+    queryKey: [...key, 'summary'],
+    queryFn: () => statsApi.summary(query),
+    enabled: view !== 'budget',
+  });
+  const compareQuery = useQuery({
+    queryKey: [...key, 'compare'],
+    queryFn: () => statsApi.compare(query),
+    enabled: view !== 'budget',
+  });
   const trendQuery = useQuery({
     queryKey: [...key, 'trend'],
     queryFn: () => statsApi.trend(query),
@@ -187,9 +196,12 @@ export function StatsPage() {
         paymentMethods={paymentMethodsQuery.data ?? []}
         selectedPaymentMethodIds={paymentMethodIds}
         onTogglePaymentMethod={(id) => setPaymentMethodIds((ids) => toggleId(ids, id))}
+        dataFiltersHidden={view === 'budget'}
       />
 
-      {view === 'summary' ? (
+      {view === 'budget' ? (
+        <BudgetView periodUnit={period} anchorIso={anchorIso} />
+      ) : view === 'summary' ? (
         <Card>
           {summaryQuery.isPending ? (
             <Skeleton lines={2} label="요약을 불러오는 중" />
@@ -299,32 +311,34 @@ export function StatsPage() {
       {/* 같은 조건을 기록 화면에 넘긴다. 기간 단위 [주] 는 R1 주간, [월]·[일] 은 R1 월간으로 연다 —
           R1 에는 일 보기가 없어, 그날을 고른 월간(옆 일간 기록이 그날)이 가장 가깝다.
           주 경계는 두 화면 모두 일요일 시작이라 같은 '주'가 열린다.
-          결과 0건이면 넘어가 봐야 빈 화면이라 끈다(§9). 로딩·에러 중에는 켜 둔다 */}
-      {summaryQuery.data?.count === 0 ? (
-        // role 없는 span 의 aria-disabled 는 보조기기가 무시한다 — 링크 역할에 비활성과 이유를 싣는다
-        <span role="link" aria-disabled="true" className={`${styles.related} ${styles.relatedDisabled}`}>
-          같은 조건의 기록 보기
-          <span className="visually-hidden"> (이 조건에 맞는 기록이 없어요)</span>
-          <ArrowRight size={16} aria-hidden />
-        </span>
-      ) : (
-        <Link
-          className={styles.related}
-          to={{
-            pathname: '/',
-            search: toRecordSearch({
-              view: period === 'WEEK' ? 'week' : 'month',
-              date: anchorIso,
-              type,
-              categoryIds,
-              paymentMethodIds,
-            }),
-          }}
-        >
-          같은 조건의 기록 보기
-          <ArrowRight size={16} aria-hidden />
-        </Link>
-      )}
+          결과 0건이면 넘어가 봐야 빈 화면이라 끈다(§9). 로딩·에러 중에는 켜 둔다.
+          예산 보기는 카드가 자기 링크를 가지므로 이 블록을 두지 않는다 */}
+      {view !== 'budget' &&
+        (summaryQuery.data?.count === 0 ? (
+          // role 없는 span 의 aria-disabled 는 보조기기가 무시한다 — 링크 역할에 비활성과 이유를 싣는다
+          <span role="link" aria-disabled="true" className={`${styles.related} ${styles.relatedDisabled}`}>
+            같은 조건의 기록 보기
+            <span className="visually-hidden"> (이 조건에 맞는 기록이 없어요)</span>
+            <ArrowRight size={16} aria-hidden />
+          </span>
+        ) : (
+          <Link
+            className={styles.related}
+            to={{
+              pathname: '/',
+              search: toRecordSearch({
+                view: period === 'WEEK' ? 'week' : 'month',
+                date: anchorIso,
+                type,
+                categoryIds,
+                paymentMethodIds,
+              }),
+            }}
+          >
+            같은 조건의 기록 보기
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        ))}
     </div>
   );
 }

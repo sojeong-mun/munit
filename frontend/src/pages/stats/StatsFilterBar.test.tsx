@@ -26,7 +26,7 @@ function narrowScreen() {
   }));
 }
 
-function renderBar(categoryIds: number[], methodIds: number[]) {
+function renderBar(categoryIds: number[], methodIds: number[], dataFiltersHidden = false) {
   return render(
     <StatsFilterBar
       anchorIso="2026-09-22"
@@ -43,6 +43,7 @@ function renderBar(categoryIds: number[], methodIds: number[]) {
       paymentMethods={[METHOD]}
       selectedPaymentMethodIds={methodIds}
       onTogglePaymentMethod={vi.fn()}
+      dataFiltersHidden={dataFiltersHidden}
     />,
   );
 }
@@ -70,5 +71,17 @@ describe('StatsFilterBar — 좁은 화면', () => {
     expect(screen.getByRole('group', { name: '기간 단위' })).toHaveAttribute('data-dense', 'true');
     expect(screen.getByRole('group', { name: '거래 유형' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '식비' })).toBeInTheDocument();
+  });
+});
+
+describe('StatsFilterBar — dataFiltersHidden', () => {
+  // 예산 보기는 예산마다 대상이 정해져 있어 유형·카테고리·결제수단 필터가 의미 없다
+  it('true 면 유형·카테고리·결제수단 필터를 숨기고 필터 수를 0으로 본다', () => {
+    renderBar([1], [2], true);
+
+    expect(screen.queryByRole('group', { name: '거래 유형' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '카테고리 필터' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '결제수단 필터' })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: '기간 단위' })).toBeInTheDocument();
   });
 });
