@@ -5,8 +5,12 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -47,6 +51,22 @@ public class BudgetResultRepository {
                 SELECT * FROM budget_period_results WHERE budget_id = :budgetId AND period_start = :start
                 """, new MapSqlParameterSource().addValue("budgetId", budgetId).addValue("start", periodStart),
                 BudgetResultRepository::map).stream().findFirst();
+    }
+
+    /** 목록 화면용 — 예산마다 따로 부르면 N+1 이 된다(설계서 §5) */
+    public Map<Long, Row> findAll(Collection<Long> budgetIds, LocalDate periodStart) {
+        if (budgetIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Row> rows = jdbc.query("""
+                SELECT id, budget_id, period_start, period_end, judged_amount, spent, outcome, saved_amount,
+                       confirmed_at
+                  FROM budget_period_results
+                 WHERE budget_id IN (:budgetIds) AND period_start = :start
+                """,
+                new MapSqlParameterSource().addValue("budgetIds", budgetIds).addValue("start", periodStart),
+                BudgetResultRepository::map);
+        return rows.stream().collect(Collectors.toMap(Row::budgetId, Function.identity()));
     }
 
     public List<Row> recent(long budgetId, int limit) {

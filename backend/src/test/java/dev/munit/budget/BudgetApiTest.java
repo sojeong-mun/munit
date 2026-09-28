@@ -62,7 +62,7 @@ class BudgetApiTest extends IntegrationTestBase {
     @Test
     @DisplayName("만든 예산은 이번 기간을 판정하지 않고 진행률만 낸다")
     void createdBudgetShowsProgressWithoutJudgement() throws Exception {
-        insertExpense(foodId, 85_000, Instant.now().minusSeconds(60));
+        insertExpense(foodId, 85_000, recentInstant(thisMonth));
 
         create(Map.of("scope", "TOTAL", "periodUnit", "MONTH", "amount", 100_000))
                 .andExpect(status().isCreated())
@@ -80,7 +80,7 @@ class BudgetApiTest extends IntegrationTestBase {
     @DisplayName("기간 전에 있던 예산은 판정 금액이 기간 시작 시점 금액이다 — 기간 중 올린 금액은 진행률에만")
     void judgedAmountComesFromPeriodStart() throws Exception {
         long id = seedBudget("TOTAL", null, "MONTH", 350_000, thisMonth.minusMonths(2));
-        addHistory(id, 400_000, Instant.now().minusSeconds(60));
+        addHistory(id, 400_000, recentInstant(thisMonth));
         jdbcTemplate.update("UPDATE budgets SET amount = 400000 WHERE id = ?", id);
 
         list("MONTH", LocalDate.now(SEOUL))
@@ -247,6 +247,84 @@ class BudgetApiTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.budgets[0].applicable").value(true));
     }
 
+    @Test
+    @DisplayName("지난 하루 기간에 예산이 둘이면 확정 결과를 한 번에 구해 둘 다 낸다")
+    void pastDayListWithTwoBudgetsCarriesBothResults() throws Exception {
+        LocalDate today = LocalDate.now(SEOUL);
+        LocalDate past = today.minusDays(10);
+        long totalId = seedDayBudget(100_000, today.minusDays(20), LocalTime.of(9, 0));
+        long categoryId = jdbcTemplate.queryForObject("""
+                INSERT INTO budgets (user_id, scope, target_id, period_unit, amount)
+                VALUES (?, 'CATEGORY', ?, 'DAY', ?) RETURNING id
+                """, Long.class, userId, foodId, 50_000);
+        addHistory(categoryId, 50_000, today.minusDays(20).atStartOfDay(SEOUL).toInstant());
+
+        jdbcTemplate.update("""
+                INSERT INTO budget_period_results
+                    (budget_id, period_start, period_end, judged_amount, spent, outcome, saved_amount)
+                VALUES (?, ?, ?, 100000, 40000, 'SUCCESS', 60000)
+                """, totalId, past, past);
+        jdbcTemplate.update("""
+                INSERT INTO budget_period_results
+                    (budget_id, period_start, period_end, judged_amount, spent, outcome, saved_amount)
+                VALUES (?, ?, ?, 50000, 60000, 'OVER', 0)
+                """, categoryId, past, past);
+
+        // DISPLAY_ORDER 로 TOTAL 이 먼저, CATEGORY 가 다음이다
+        list("DAY", past)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.budgets.length()").value(2))
+                .andExpect(jsonPath("$.budgets[0].id").value(totalId))
+                .andExpect(jsonPath("$.budgets[0].result.outcome").value("SUCCESS"))
+                .andExpect(jsonPath("$.budgets[0].result.confirmed").value(true))
+                .andExpect(jsonPath("$.budgets[1].id").value(categoryId))
+                .andExpect(jsonPath("$.budgets[1].result.outcome").value("OVER"))
+                .andExpect(jsonPath("$.budgets[1].result.confirmed").value(true));
+    }
+
+    @Test
+    @DisplayName("남의 예산은 수정·삭제·결과 조회 모두 못 찾음으로 막는다")
+    void rejectsAccessToAnotherUsersBudget() throws Exception {
+        long id = seedBudget("TOTAL", null, "MONTH", 100_000, thisMonth.minusMonths(1));
+        String otherToken = signUp("budget-other@munit.dev");
+
+        mockMvc.perform(patch("/api/budgets/" + id)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("amount", 200_000))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("BUDGET_NOT_FOUND"));
+
+        mockMvc.perform(delete("/api/budgets/" + id)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("BUDGET_NOT_FOUND"));
+
+        mockMvc.perform(get("/api/budgets/" + id + "/results")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("BUDGET_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("지운 카테고리는 예산 대상이 될 수 없다")
+    void rejectsDeletedCategoryTarget() throws Exception {
+        jdbcTemplate.update("UPDATE categories SET deleted_at = now() WHERE id = ?", foodId);
+
+        create(Map.of("scope", "CATEGORY", "targetId", foodId, "periodUnit", "MONTH", "amount", 1000))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BUDGET_TARGET_INVALID"));
+    }
+
+    private String signUp(String email) throws Exception {
+        String response = mockMvc.perform(post("/api/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", "munit-pass-1234"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).get("accessToken").asText();
+    }
+
     // --- 도우미 -----------------------------------------------------------
 
     private ResultActions create(Map<String, Object> body) throws Exception {
@@ -279,6 +357,13 @@ class BudgetApiTest extends IntegrationTestBase {
                 """, Long.class, userId, amount);
         addHistory(id, amount, historyDate.atTime(historyTime).atZone(SEOUL).toInstant());
         return id;
+    }
+
+    // 월 첫 60초 안에 돌면 now - 60s 가 지난달로 넘어간다 — 기간 시작 1초 뒤를 바닥으로 둔다
+    private Instant recentInstant(LocalDate periodStart) {
+        Instant candidate = Instant.now().minusSeconds(60);
+        Instant floor = periodStart.atStartOfDay(SEOUL).toInstant().plusSeconds(1);
+        return candidate.isBefore(floor) ? floor : candidate;
     }
 
     private void addHistory(long budgetId, long amount, Instant at) {

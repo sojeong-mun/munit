@@ -145,6 +145,11 @@ public class BudgetService {
         Map<Long, BudgetUsageRepository.Usage> usage = usageRepository.usage(userId, budgets, start, end, now);
         Map<Long, Category> categories = loadCategories(userId, budgets);
         Map<Long, PaymentMethod> paymentMethods = loadPaymentMethods(userId, budgets);
+        // 지난 기간이면 확정 결과·기록 여부를 예산마다 따로 묻지 않고 한 번에 구한다(설계서 §5)
+        Map<Long, BudgetResultRepository.Row> confirmedResults = past
+                ? resultRepository.findAll(budgets.stream().map(Budget::getId).toList(), range.start())
+                : Map.of();
+        boolean recorded = past && usageRepository.hasAnyRecord(userId, start, end);
 
         List<BudgetStatusResponse> responses = new ArrayList<>();
         for (Budget budget : budgets) {
@@ -156,10 +161,11 @@ public class BudgetService {
 
             BudgetStatusResponse.Result result = null;
             if (past && applicable && judged != null) {
-                result = resultRepository.find(budget.getId(), range.start())
-                        .map(row -> new BudgetStatusResponse.Result(row.outcome(), true,
-                                row.judgedAmount(), row.spent(), row.savedAmount()))
-                        .orElseGet(() -> liveResult(userId, budget, changes, range));
+                BudgetResultRepository.Row row = confirmedResults.get(budget.getId());
+                result = row != null
+                        ? new BudgetStatusResponse.Result(row.outcome(), true,
+                                row.judgedAmount(), row.spent(), row.savedAmount())
+                        : liveResult(judged, used.spent(), recorded);
             }
 
             responses.add(new BudgetStatusResponse(
@@ -181,7 +187,8 @@ public class BudgetService {
         return responses;
     }
 
-    /** 아직 확정하지 않은 지난 기간의 결과. 확정 서비스와 같은 규칙이라 확정 뒤 값과 같다 */
+    /** 아직 확정하지 않은 지난 기간의 결과. 확정 서비스와 같은 규칙이라 확정 뒤 값과 같다 — results() 는 예산 하나에 여러
+     * 기간을 훑어야 해서 기간별 헬퍼를 그대로 쓴다 */
     BudgetStatusResponse.Result liveResult(Long userId, Budget budget, List<BudgetAmountChange> history,
                                            PeriodRange range) {
         ZoneId zone = properties.timezone();
@@ -190,6 +197,11 @@ public class BudgetService {
         long judged = BudgetRules.judgedAmount(history, start).orElseThrow();
         long spent = usageRepository.usage(userId, List.of(budget), start, end, end).get(budget.getId()).spent();
         boolean recorded = usageRepository.hasAnyRecord(userId, start, end);
+        return liveResult(judged, spent, recorded);
+    }
+
+    /** 목록 화면용 — 같은 기간의 예산 여럿에 걸쳐 이미 구해 둔 사용액·기록 여부를 재사용한다 */
+    private BudgetStatusResponse.Result liveResult(long judged, long spent, boolean recorded) {
         BudgetOutcome outcome = BudgetRules.judge(judged, spent, recorded);
         return new BudgetStatusResponse.Result(outcome, false, judged, spent, BudgetRules.saved(judged, spent));
     }

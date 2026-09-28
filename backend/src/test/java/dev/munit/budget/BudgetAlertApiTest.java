@@ -109,8 +109,15 @@ class BudgetAlertApiTest extends IntegrationTestBase {
         Map<String, Object> body = new HashMap<>();
         body.put("type", "EXPENSE");
         body.put("categoryId", foodId);
-        body.put("occurredAt", Instant.now().minusSeconds(60).toString());
+        body.put("occurredAt", recentInstant().toString());
         return body;
+    }
+
+    // 월 첫 60초 안에 돌면 now - 60s 가 지난달로 넘어간다 — 기간 시작 1초 뒤를 바닥으로 둔다
+    private Instant recentInstant() {
+        Instant candidate = Instant.now().minusSeconds(60);
+        Instant floor = LocalDate.now(SEOUL).withDayOfMonth(1).atStartOfDay(SEOUL).toInstant().plusSeconds(1);
+        return candidate.isBefore(floor) ? floor : candidate;
     }
 
     private ResultActions save(Map<String, Object> overrides) throws Exception {

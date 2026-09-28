@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -81,8 +82,8 @@ public class BudgetAlertService {
         return budgets.stream().filter(b -> b.getScope() == scope).map(Budget::getTargetId).toList();
     }
 
-    // 빈 IN 절은 Hibernate 파생 쿼리에서 오류를 내므로 호출 전에 걸러낸다(브리프 대비 편차 — 본문 참고)
-    private static Map<Long, String> loadNames(List<Long> ids, java.util.function.Function<List<Long>, Map<Long, String>> query) {
+    // 빈 IN 목록 쿼리를 피한다
+    private static Map<Long, String> loadNames(List<Long> ids, Function<List<Long>, Map<Long, String>> query) {
         return ids.isEmpty() ? Map.of() : query.apply(ids);
     }
 }
