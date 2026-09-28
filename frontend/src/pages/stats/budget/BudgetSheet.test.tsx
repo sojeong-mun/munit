@@ -62,6 +62,20 @@ describe('BudgetSheet', () => {
     expect(screen.getByLabelText('금액')).not.toHaveAccessibleDescription(/대상을 골라 주세요/);
   });
 
+  it('대상·금액 오류를 함께 보이고, 고친 칸의 오류는 다음 저장에서 지운다', async () => {
+    renderSheet();
+    await userEvent.click(screen.getByRole('button', { name: '카테고리' }));
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByLabelText('대상')).toHaveAccessibleDescription(/대상을 골라 주세요/);
+    expect(screen.getByLabelText('금액')).toHaveAccessibleDescription(/금액을 입력해 주세요/);
+
+    await userEvent.type(screen.getByLabelText('금액'), '400000');
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByLabelText('대상')).toHaveAccessibleDescription(/대상을 골라 주세요/);
+    expect(screen.getByLabelText('금액')).not.toHaveAccessibleDescription(/금액을 입력해 주세요/);
+    expect(budgetApi.create).not.toHaveBeenCalled();
+  });
+
   it('서버가 저장을 거절하면 금액 칸이 아니라 시트 알림으로 보인다', async () => {
     vi.mocked(budgetApi.create).mockRejectedValue(new ApiError(409, 'BUDGET_LIMIT', '예산은 최대 30개까지 만들 수 있어요'));
     const { onClose } = renderSheet();

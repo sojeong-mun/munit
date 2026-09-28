@@ -31,6 +31,7 @@
 ### 1. 서버 저장 에러가 금액 칸 아래에 표시됨 — ✅ 수정
 - 위치: `BudgetSheet.tsx`
 - 수정: `amountError`(클라이언트 검증)와 `submitError`(서버 거절)를 분리, `submitError` 는 시트 안 `role="alert"` 문단.
+- 함께 수정: 대상·금액을 한 번에 검사 — 대상 미선택으로 끊기면 이전 금액 오류가 남던 문제(설계서 §15 후속 항목).
 
 ### 2. 결과 시트 행 모양·배지 색 로직 중복 — ✅ 수정
 - 위치: `BudgetResultsSheet.tsx`, `BudgetCard.tsx`

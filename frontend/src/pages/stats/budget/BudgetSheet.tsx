@@ -91,18 +91,14 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     remove.reset();
   };
 
+  // 두 칸을 함께 검사한다 — 하나씩 끊어 검사하면 고친 칸의 이전 오류가 남거나 다음 오류가 한 번 더 눌러야 보인다
   const submit = () => {
-    if (!existing && scope !== 'TOTAL' && targetId === '') {
-      setTargetError('대상을 골라 주세요');
-      return;
-    }
-    setTargetError(null);
+    const nextTargetError = !existing && scope !== 'TOTAL' && targetId === '' ? '대상을 골라 주세요' : null;
+    const nextAmountError = amount < 1 ? '금액을 입력해 주세요' : null;
+    setTargetError(nextTargetError);
+    setAmountError(nextAmountError);
     setSubmitError(null);
-    if (amount < 1) {
-      setAmountError('금액을 입력해 주세요');
-      return;
-    }
-    setAmountError(null);
+    if (nextTargetError || nextAmountError) return;
     save.mutate();
   };
 
