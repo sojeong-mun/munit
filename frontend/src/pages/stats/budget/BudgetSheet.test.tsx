@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { budgetApi, type BudgetStatus } from '@/features/budget/api';
+import { ApiError } from '@/lib/apiClient';
 import { BudgetSheet } from './BudgetSheet';
 
 vi.mock('@/features/budget/api', () => ({
@@ -21,12 +22,18 @@ vi.mock('@/features/paymentMethod/api', () => ({ paymentMethodApi: { list: vi.fn
 function renderSheet(props: Partial<Parameters<typeof BudgetSheet>[0]> = {}) {
   const onClose = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  const view = render(
     <QueryClientProvider client={client}>
       <BudgetSheet open onClose={onClose} periodUnit="MONTH" existing={null} takenKeys={new Set()} {...props} />
     </QueryClientProvider>,
   );
-  return { onClose };
+  const rerenderSheet = (nextProps: Partial<Parameters<typeof BudgetSheet>[0]>) =>
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <BudgetSheet open onClose={onClose} periodUnit="MONTH" existing={null} takenKeys={new Set()} {...props} {...nextProps} />
+      </QueryClientProvider>,
+    );
+  return { onClose, rerenderSheet };
 }
 
 describe('BudgetSheet', () => {
@@ -77,5 +84,27 @@ describe('BudgetSheet', () => {
     expect(screen.getByText('지난 결과는 남아요')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '삭제하기' }));
     await waitFor(() => expect(budgetApi.remove).toHaveBeenCalledWith(7));
+  });
+
+  it('삭제 실패는 확인 창 안에 알림으로 보인다', async () => {
+    vi.mocked(budgetApi.remove).mockRejectedValue(new ApiError(409, 'BUDGET_IN_USE', '연결된 기록이 있어 삭제할 수 없어요'));
+    const existing = { id: 7, scope: 'TOTAL', periodUnit: 'MONTH', amount: 300000 } as BudgetStatus;
+    renderSheet({ existing });
+    await userEvent.click(screen.getByRole('button', { name: '삭제' }));
+    await userEvent.click(screen.getByRole('button', { name: '삭제하기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('연결된 기록이 있어 삭제할 수 없어요');
+  });
+
+  it('시트가 다른 예산으로 다시 열리면 삭제 확인 창이 닫혀 있다', async () => {
+    const existingA = { id: 7, scope: 'TOTAL', periodUnit: 'MONTH', amount: 300000 } as BudgetStatus;
+    const existingB = { id: 8, scope: 'TOTAL', periodUnit: 'MONTH', amount: 100000 } as BudgetStatus;
+    const { rerenderSheet } = renderSheet({ existing: existingA });
+    await userEvent.click(screen.getByRole('button', { name: '삭제' }));
+    expect(screen.getByText('지난 결과는 남아요')).toBeInTheDocument();
+
+    rerenderSheet({ open: false, existing: existingA });
+    rerenderSheet({ open: true, existing: existingB });
+
+    expect(screen.queryByText('지난 결과는 남아요')).not.toBeInTheDocument();
   });
 });

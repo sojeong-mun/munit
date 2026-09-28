@@ -39,6 +39,7 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
     setTargetId(existing?.target ? String(existing.target.id) : '');
     setAmount(existing?.amount ?? 0);
     setError(null);
+    setConfirmingDelete(false);
   }, [open, existing]);
 
   const categoriesQuery = useQuery({
@@ -78,8 +79,12 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
       setConfirmingDelete(false);
       done();
     },
-    onError: fail,
   });
+
+  const closeDelete = () => {
+    setConfirmingDelete(false);
+    remove.reset();
+  };
 
   const submit = () => {
     if (!existing && scope !== 'TOTAL' && targetId === '') {
@@ -151,11 +156,11 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
 
       <Modal
         open={confirmingDelete}
-        onClose={() => setConfirmingDelete(false)}
+        onClose={closeDelete}
         title="예산을 삭제할까요?"
         footer={
           <>
-            <Button variant="outline" onClick={() => setConfirmingDelete(false)}>
+            <Button variant="outline" onClick={closeDelete}>
               취소
             </Button>
             <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>
@@ -165,6 +170,11 @@ export function BudgetSheet({ open, onClose, periodUnit, existing, takenKeys }: 
         }
       >
         <p>지난 결과는 남아요</p>
+        {remove.isError && (
+          <p role="alert" className={styles.error}>
+            {remove.error instanceof ApiError ? remove.error.message : '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.'}
+          </p>
+        )}
       </Modal>
     </>
   );

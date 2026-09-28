@@ -9,3 +9,8 @@
   color: var(--content-muted);
   font-size: var(--text-body-sm);
 }
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--danger);
+}
